@@ -23,4 +23,6 @@ OUT_DIR="${RUNNER_TEMP:-/tmp}/play-screenshots"
 rm -rf "$RAW_DIR" "$OUT_DIR"
 mkdir -p "$RAW_DIR" "$OUT_DIR"
 adb pull /data/local/tmp/micdrop-screenshots/. "$RAW_DIR/"
+echo "Forced failure: scratch test of the failure artifact, not for merging." >&2
+exit 1
 python3 ../../tools/play_store_screenshots.py normalize "$RAW_DIR" "$OUT_DIR"
