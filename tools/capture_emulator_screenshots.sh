@@ -18,11 +18,11 @@ adb shell mkdir -p /data/local/tmp/micdrop-screenshots
   -Pandroid.testInstrumentationRunnerArguments.class=com.maskarauder.micdrop.PlayStoreScreenshotsTest \
   -Pandroid.testInstrumentationRunnerArguments.micdropScreenshots=true
 
+echo "=== scratch: window focus recorded by the test ==="
+adb logcat -d -s MicDropShots:I | tail -n 80 || true
 RAW_DIR="${RUNNER_TEMP:-/tmp}/raw-screenshots"
 OUT_DIR="${RUNNER_TEMP:-/tmp}/play-screenshots"
 rm -rf "$RAW_DIR" "$OUT_DIR"
 mkdir -p "$RAW_DIR" "$OUT_DIR"
 adb pull /data/local/tmp/micdrop-screenshots/. "$RAW_DIR/"
-echo "Forced failure: scratch test of the failure artifact, not for merging." >&2
-exit 1
 python3 ../../tools/play_store_screenshots.py normalize "$RAW_DIR" "$OUT_DIR"

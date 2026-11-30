@@ -24,6 +24,10 @@ jobs:
     name: Capture 1080x1920 Play Store phone screenshots
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -72,10 +76,13 @@ jobs:
           disable-animations: true
           working-directory: apps/android
           script: bash ../../tools/capture_emulator_screenshots.sh
+      - name: Scratch diagnostics for the raw screenshots
+        if: always()
+        run: python3 tools/scratch_screenshot_diag.py "$RUNNER_TEMP/raw-screenshots"
       - name: Upload Play Store 24-bit RGB phone screenshots
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: android-play-screenshots
+          name: android-play-screenshots-${{ matrix.sample }}
           path: ${{ runner.temp }}/play-screenshots/*.png
           if-no-files-found: error
           retention-days: 14
@@ -84,7 +91,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: android-screenshots-test-reports
+          name: android-screenshots-test-reports-${{ matrix.sample }}
           path: |
             apps/android/app/build/reports/androidTests/
             apps/android/app/build/outputs/androidTest-results/
@@ -95,7 +102,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: android-screenshots-raw
+          name: android-screenshots-raw-${{ matrix.sample }}
           path: ${{ runner.temp }}/raw-screenshots/*.png
           if-no-files-found: ignore
           retention-days: 7

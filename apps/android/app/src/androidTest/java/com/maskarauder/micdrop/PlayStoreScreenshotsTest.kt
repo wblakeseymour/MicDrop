@@ -5,6 +5,7 @@ import android.Manifest
 import android.content.Intent
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
+import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
@@ -21,6 +22,13 @@ class PlayStoreScreenshotsTest {
         return ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command)).use { stream ->
             stream.readBytes().toString(Charsets.UTF_8)
         }
+    }
+
+    private fun logFocus(label: String) {
+        val lines = shell("dumpsys window").lineSequence()
+            .filter { it.contains("mCurrentFocus") || it.contains("mFocusedApp") || it.contains("KeyguardShowing") || it.contains("mTopFocusedDisplayId") }
+            .map { it.trim() }.distinct().take(8).joinToString(" || ")
+        Log.i("MicDropShots", "$label: $lines")
     }
 
     @After
@@ -97,6 +105,7 @@ class PlayStoreScreenshotsTest {
 
             val remotePath = "$outputDir/$fileName"
             shell("screencap -p $remotePath")
+            logFocus("after $fileName")
             val bytes = shell("stat -c %s $remotePath").trim().toLongOrNull() ?: 0L
             assertTrue("Expected non-empty PNG for $fileName, got $bytes bytes", bytes > 15_000L)
         }
