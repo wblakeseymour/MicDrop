@@ -1,0 +1,15 @@
+// Scratch only, never for a PR: send every Maven Central request to the local stand-in.
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
+def swap = { repos ->
+    repos.withType(MavenArtifactRepository).configureEach { repo ->
+        if (repo.url.toString().startsWith('https://repo.maven.apache.org/maven2')) {
+            repo.url = 'http://127.0.0.1:18429/maven2/'
+            repo.allowInsecureProtocol = true
+        }
+    }
+}
+settingsEvaluated { settings ->
+    swap(settings.pluginManagement.repositories)
+    swap(settings.dependencyResolutionManagement.repositories)
+}

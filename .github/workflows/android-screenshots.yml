@@ -1,16 +1,9 @@
 # SPDX-License-Identifier: MPL-2.0
+# Scratch only, never for a PR: times the real Android build while Maven Central refuses every request.
 name: Android Play Store screenshots
 
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [main]
-    paths:
-      - '.github/workflows/android-screenshots.yml'
-      - 'apps/android/**'
-      - 'tools/*play_store_screenshots*'
-      - 'tools/capture_emulator_screenshots.sh'
-      - 'tools/ci_sdkmanager_install.sh'
 
 permissions:
   contents: read
@@ -21,13 +14,13 @@ concurrency:
 
 jobs:
   screenshots:
-    name: Capture 1080x1920 Play Store phone screenshots
+    name: Scratch throttled Maven Central (${{ matrix.settings }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        sample: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+        settings: [gradle-defaults, pr27]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -39,8 +32,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
         with:
           cache-disabled: true
-      - name: Validate screenshot normalization and Play Store checks
-        run: python3 -m unittest discover -s tools -p 'test_play_store_screenshots.py' -v
       - name: Install pinned Android packages
         run: |
           mkdir -p "$RUNNER_TEMP/.android"
@@ -48,62 +39,36 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           bash tools/ci_sdkmanager_install.sh \
             "platforms;android-36" "build-tools;35.0.0" \
-            "ndk;27.0.12077973" "platform-tools" "emulator"
+            "ndk;27.0.12077973" "platform-tools"
       - name: Fetch verified Android WebRTC
         run: python3 tools/fetch_webrtc.py android
-      - name: Compile debug app and screenshot instrumentation APKs
+      - name: Scratch build while Maven Central answers 429 to everything
         working-directory: apps/android
-        run: ./gradlew --no-daemon -PmicdropEmulatorScreenshots=true :app:assembleDebug :app:assembleDebugAndroidTest
-      - name: Enable KVM permissions on Ubuntu runner
+        env:
+          SETTINGS: ${{ matrix.settings }}
         run: |
-          if [ -e /dev/kvm ] && { [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; }; then
-            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
-            sudo udevadm control --reload-rules
-            sudo udevadm trigger --name-match=kvm
+          set +e
+          if [ "$SETTINGS" = gradle-defaults ]; then
+            sed -i '/org\.gradle\.internal\.repository\./d' gradle.properties
           fi
-      - name: Check emulator acceleration and disk space
-        run: |
-          test -r /dev/kvm && test -w /dev/kvm || { echo '::error::The Linux runner requires hardware virtualization (/dev/kvm) for Android emulator screenshots.'; exit 1; }
-          "$ANDROID_HOME/emulator/emulator" -accel-check
-          df -h "$ANDROID_HOME" "$RUNNER_TEMP"
-      - name: Boot emulator and capture Play Store phone screenshots
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel
-          disable-animations: true
-          working-directory: apps/android
-          script: bash ../../tools/capture_emulator_screenshots.sh
-      - name: Scratch diagnostics for the raw screenshots
-        if: always()
-        run: python3 tools/scratch_screenshot_diag.py "$RUNNER_TEMP/raw-screenshots"
-      - name: Upload Play Store 24-bit RGB phone screenshots
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: android-play-screenshots-${{ matrix.sample }}
-          path: ${{ runner.temp }}/play-screenshots/*.png
-          if-no-files-found: error
-          retention-days: 14
-          overwrite: true
-      - name: Retain instrumentation reports on failure
-        if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: android-screenshots-test-reports-${{ matrix.sample }}
-          path: |
-            apps/android/app/build/reports/androidTests/
-            apps/android/app/build/outputs/androidTest-results/
-          if-no-files-found: warn
-          retention-days: 7
-          overwrite: true
-      - name: Retain raw emulator screenshots on failure
-        if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: android-screenshots-raw-${{ matrix.sample }}
-          path: ${{ runner.temp }}/raw-screenshots/*.png
-          if-no-files-found: ignore
-          retention-days: 7
-          overwrite: true
+          grep -n 'internal\.repository' gradle.properties || echo "RESULT no repository retry properties are set (Gradle defaults)"
+          nproc
+          python3 "$GITHUB_WORKSPACE/tools/scratch_429_server.py" 18429 "$RUNNER_TEMP/requests.log" &
+          sleep 1
+          started=$(date +%s)
+          timeout --signal=TERM 30m ./gradlew --no-daemon --init-script "$GITHUB_WORKSPACE/tools/scratch_throttle.init.gradle" \
+            -PmicdropEmulatorScreenshots=true :app:assembleDebug :app:assembleDebugAndroidTest 2>&1 \
+            | python3 -u -c "import sys, time; t = time.time(); [sys.stdout.write(f'{time.time() - t:7.1f}s {line}') for line in sys.stdin]" \
+            > "$RUNNER_TEMP/gradle.out"
+          status=${PIPESTATUS[0]}
+          elapsed=$(( $(date +%s) - started ))
+          echo "RESULT settings=$SETTINGS gradle_exit=$status elapsed_seconds=$elapsed (exit 124: stopped by the 30 minute limit)"
+          touch "$RUNNER_TEMP/requests.log"
+          python3 "$GITHUB_WORKSPACE/tools/scratch_429_summary.py" "$RUNNER_TEMP/requests.log"
+          echo "--- Gradle output: progress lines"
+          grep -n -E "Configure project|> Task :app:(preBuild|compileDebugKotlin|assembleDebug)|BUILD|What went wrong|Could not resolve all" "$RUNNER_TEMP/gradle.out" | head -40
+          echo "--- Gradle output: how many 429 errors it reports"
+          grep -c "status code 429" "$RUNNER_TEMP/gradle.out"
+          echo "--- Gradle output: last 25 lines"
+          tail -n 25 "$RUNNER_TEMP/gradle.out" | cut -c1-300
+          exit 0
