@@ -49,10 +49,37 @@ for name in p.EXPECTED_SCREENSHOTS:
         print(f"[scratch] {label} pixels: {name} missing"); continue
     w, h, ct, px = p.decode_png_full(f.read_bytes())
     bpp = 4 if ct == 6 else 3
+    (raw / (name + ".px")).write_bytes(px)
+    (raw / (name + ".dim")).write_text(f"{w} {h} {bpp}")
     at = lambda x, y: tuple(px[(y * w + x) * bpp:(y * w + x) * bpp + 3])
     slate = sum(1 for y in range(0, h, 8) for x in range(0, w, 8)
                 if 20 <= px[(y*w+x)*bpp] <= 56 and 28 <= px[(y*w+x)*bpp+1] <= 68 and 36 <= px[(y*w+x)*bpp+2] <= 82)
     print(f"[scratch] {label} pixels: {name} {w}x{h} corner={at(20, 90)} left-mid={at(15, 1000)} centre={at(540, 1000)} slate={slate}/{(h // 8) * (w // 8)}")
+PY
+}
+
+compare() { # labelA labelB
+  python3 - "$TMP/raw-$1" "$TMP/raw-$2" "$1" "$2" <<'PY'
+import sys
+from pathlib import Path
+a, b, la, lb = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], sys.argv[4]
+for name in ("01-connection-setup.png", "02-connected-audio-output.png", "03-microphone-controls.png", "04-diagnostics-local-test.png"):
+    fa, fb = a / (name + ".px"), b / (name + ".px")
+    if not (fa.is_file() and fb.is_file()):
+        print(f"[scratch] diff {la} vs {lb}: {name} missing"); continue
+    w, h, bpp = map(int, (a / (name + ".dim")).read_text().split())
+    pa, pb = fa.read_bytes(), fb.read_bytes()
+    if pa == pb:
+        print(f"[scratch] diff {la} vs {lb}: {name} identical"); continue
+    n = 0; x0 = y0 = 10**9; x1 = y1 = -1
+    row = w * bpp
+    for y in range(h):
+        ra, rb = pa[y * row:(y + 1) * row], pb[y * row:(y + 1) * row]
+        if ra == rb: continue
+        for x in range(w):
+            if ra[x * bpp:(x + 1) * bpp] != rb[x * bpp:(x + 1) * bpp]:
+                n += 1; x0 = min(x0, x); x1 = max(x1, x); y0 = min(y0, y); y1 = max(y1, y)
+    print(f"[scratch] diff {la} vs {lb}: {name} {n} pixels differ, within x {x0}..{x1}, y {y0}..{y1}")
 PY
 }
 
@@ -68,7 +95,7 @@ TEST_RC[normal]=$?
 grep -rhs -A4 '<failure' app/build/outputs/androidTest-results/ 2>/dev/null | head -n 12 | sed "s/^/[scratch] normal test failure: /"
 collect normal
 
-# The forced-prompt phases run the instrumentation directly, so nothing is installed
+# The later phases run the instrumentation directly, so nothing is installed
 # (and no package broadcast reaches the frozen launcher) between the prompt and the capture.
 APP_APK="$(find app/build/outputs/apk -path '*/debug/*' -name '*.apk' ! -path '*androidTest*' | head -n 1)"
 TEST_APK="$(find app/build/outputs/apk -path '*androidTest*' -name '*.apk' | head -n 1)"
@@ -83,7 +110,7 @@ instrument() { # label [extra am-instrument args...]
   reset_device_dir
   log "$label: focus before the test: $(focus)"
   adb shell am instrument -w -e class $TEST_CLASS -e micdropScreenshots true "$@" "$COMPONENT" > "$TMP/instrument-$label.txt" 2>&1
-  tr -d '\r' < "$TMP/instrument-$label.txt" | grep -v '^$' | head -n 25 | sed "s/^/[scratch] $label instrument: /"
+  tr -d '\r' < "$TMP/instrument-$label.txt" | grep -v '^$' | head -n 14 | cut -c1-600 | sed "s/^/[scratch] $label instrument: /"
   if grep -q '^OK (' "$TMP/instrument-$label.txt"; then TEST_RC[$label]=0; else TEST_RC[$label]=1; fi
   collect "$label"
 }
@@ -113,6 +140,10 @@ inject_anr() {
   return 1
 }
 
+# Phases P1 and P2: no prompt, guard on, first and second run after a fresh install.
+instrument plain1
+instrument plain2
+
 # Phase A: prompt up, capture WITHOUT the guard (the old behaviour).
 INJECT_A=1; inject_anr && INJECT_A=0
 instrument noguard -e micdropScratchNoGuard true
@@ -125,18 +156,41 @@ case "$(focus)" in
 esac
 instrument guard
 
-[ -n "${LAUNCHER_PID:-}" ] && adb shell "su 0 kill -CONT $LAUNCHER_PID" >/dev/null 2>&1 || true
+# Phase C: a window the guard cannot close (another app's activity) arrives mid-run.
+(
+  for _ in $(seq 1 150); do
+    case "$(focus)" in
+      *"mCurrentFocus="*"micdrop"*"MainActivity"*) adb shell am start -a android.settings.SETTINGS >/dev/null 2>&1; break ;;
+    esac
+    sleep 0.2
+  done
+) &
+STARTER=$!
+instrument blocked
+wait "$STARTER" 2>/dev/null || true
+adb shell am force-stop com.android.settings >/dev/null 2>&1 || true
+adb shell input keyevent KEYCODE_HOME
+
+compare normal plain1
+compare plain1 plain2
+compare plain2 guard
 
 rm -rf "$TMP/play-screenshots"; mkdir -p "$TMP/play-screenshots"
 cp "$TMP/out-guard/"*.png "$TMP/play-screenshots/" 2>/dev/null || cp "$TMP/out-normal/"*.png "$TMP/play-screenshots/" 2>/dev/null || true
 
-log "SUMMARY normal:  test=${TEST_RC[normal]} check=${CHECK_RC[normal]} ${CHECK_MSG[normal]}"
+for label in normal plain1 plain2; do
+  log "SUMMARY $label: test=${TEST_RC[$label]} check=${CHECK_RC[$label]} ${CHECK_MSG[$label]}"
+done
 log "SUMMARY noguard: inject=$INJECT_A test=${TEST_RC[noguard]} check=${CHECK_RC[noguard]} ${CHECK_MSG[noguard]}"
 log "SUMMARY guard:   inject=$INJECT_B test=${TEST_RC[guard]} check=${CHECK_RC[guard]} ${CHECK_MSG[guard]}"
+BLOCKED_MSG="$(tr -d '\r' < "$TMP/instrument-blocked.txt" | grep -m1 -E 'AssertionError|did not become ready' | cut -c1-500)"
+log "SUMMARY blocked: test=${TEST_RC[blocked]} $BLOCKED_MSG"
 
 ok=0
-[ "${TEST_RC[normal]}" = 0 ] && [ "${CHECK_RC[normal]}" = 0 ] || ok=1
+for label in normal plain1 plain2 guard; do
+  [ "${TEST_RC[$label]}" = 0 ] && [ "${CHECK_RC[$label]}" = 0 ] || ok=1
+done
 [ "$INJECT_A" = 0 ] && [ "${CHECK_RC[noguard]}" != 0 ] || ok=1
-[ "${TEST_RC[guard]}" = 0 ] && [ "${CHECK_RC[guard]}" = 0 ] || ok=1
+[ "${TEST_RC[blocked]}" = 1 ] && case "$BLOCKED_MSG" in *"Another window still covers MicDrop"*) true ;; *) false ;; esac || ok=1
 log "SUMMARY result: $([ $ok = 0 ] && echo 'as expected' || echo 'NOT as expected')"
 exit $ok
