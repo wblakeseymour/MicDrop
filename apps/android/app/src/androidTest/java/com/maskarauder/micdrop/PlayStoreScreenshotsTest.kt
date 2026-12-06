@@ -126,7 +126,8 @@ class PlayStoreScreenshotsTest {
             instrumentation.runOnMainSync { launched.finalizeDebugScreenshotScene(scene) }
             instrumentation.waitForIdleSync()
             Thread.sleep(350)
-            awaitWindowFocus(launched, fileName)
+            // SCRATCH ONLY: lets the capture run without the guard to reproduce the failure.
+            if (args.getString("micdropScratchNoGuard") != "true") awaitWindowFocus(launched, fileName)
 
             val remotePath = "$outputDir/$fileName"
             shell("screencap -p $remotePath")
