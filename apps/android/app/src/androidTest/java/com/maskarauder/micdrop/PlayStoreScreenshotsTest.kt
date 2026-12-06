@@ -31,9 +31,9 @@ class PlayStoreScreenshotsTest {
             .filter { it.startsWith("mCurrentFocus=") || it.startsWith("mFocusedApp=") }
             .distinct().joinToString(" ")
 
-    // "Wait" keeps the app an "isn't responding" prompt is about. Closing that prompt any
-    // other way force-closes the app, and when the app is the launcher the navigation bar
-    // goes with it for a moment.
+    // "Wait" keeps the app that an "isn't responding" prompt is about. The broadcast below
+    // would force-close that app instead, and when it is the launcher the navigation bar
+    // is missing from the next capture.
     private fun pressWaitOnNotRespondingPrompt(): Boolean {
         val root = InstrumentationRegistry.getInstrumentation().uiAutomation.rootInActiveWindow ?: return false
         val wait = root.findAccessibilityNodeInfosByViewId("android:id/aerr_wait").firstOrNull() ?: return false
@@ -41,8 +41,8 @@ class PlayStoreScreenshotsTest {
     }
 
     // A system dialog over the app takes the activity's window focus and dims the screen
-    // behind it; the emulator's "Pixel Launcher isn't responding" prompt has spoiled a CI
-    // capture that way. Close such dialogs and wait for the focus to return.
+    // behind it; the emulator's "Pixel Launcher isn't responding" prompt has spoiled CI
+    // captures that way. Close such dialogs and wait for the focus to return.
     private fun awaitWindowFocus(activity: MainActivity, fileName: String) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val deadline = SystemClock.elapsedRealtime() + 10_000L
@@ -55,8 +55,8 @@ class PlayStoreScreenshotsTest {
             val pressedWait = pressWaitOnNotRespondingPrompt()
             if (!pressedWait) shell("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS")
             if (!closedDialogs) {
-                val how = if (pressedWait) "Pressed Wait on" else "Closed"
-                Log.w("PlayStoreScreenshots", "$how a system dialog before $fileName: $covering")
+                val how = if (pressedWait) "Pressed Wait on" else "Broadcast CLOSE_SYSTEM_DIALOGS for"
+                Log.w("PlayStoreScreenshots", "$how the window covering MicDrop before $fileName: $covering")
                 closedDialogs = true
             }
             Thread.sleep(500)
