@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
@@ -30,6 +31,15 @@ class PlayStoreScreenshotsTest {
             .filter { it.startsWith("mCurrentFocus=") || it.startsWith("mFocusedApp=") }
             .distinct().joinToString(" ")
 
+    // "Wait" keeps the app an "isn't responding" prompt is about. Closing that prompt any
+    // other way force-closes the app, and when the app is the launcher the navigation bar
+    // goes with it for a moment.
+    private fun pressWaitOnNotRespondingPrompt(): Boolean {
+        val root = InstrumentationRegistry.getInstrumentation().uiAutomation.rootInActiveWindow ?: return false
+        val wait = root.findAccessibilityNodeInfosByViewId("android:id/aerr_wait").firstOrNull() ?: return false
+        return wait.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+    }
+
     // A system dialog over the app takes the activity's window focus and dims the screen
     // behind it; the emulator's "Pixel Launcher isn't responding" prompt has spoiled a CI
     // capture that way. Close such dialogs and wait for the focus to return.
@@ -41,11 +51,14 @@ class PlayStoreScreenshotsTest {
         while (true) {
             instrumentation.runOnMainSync { focused = activity.hasWindowFocus() }
             if (focused || SystemClock.elapsedRealtime() >= deadline) break
+            val covering = if (closedDialogs) "" else focusedWindow()
+            val pressedWait = pressWaitOnNotRespondingPrompt()
+            if (!pressedWait) shell("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS")
             if (!closedDialogs) {
-                Log.w("PlayStoreScreenshots", "Closing system dialogs before $fileName: ${focusedWindow()}")
+                val how = if (pressedWait) "Pressed Wait on" else "Closed"
+                Log.w("PlayStoreScreenshots", "$how a system dialog before $fileName: $covering")
                 closedDialogs = true
             }
-            shell("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS")
             Thread.sleep(500)
         }
         if (!focused) fail("Another window still covers MicDrop before $fileName: ${focusedWindow()}")
@@ -126,8 +139,6 @@ class PlayStoreScreenshotsTest {
             instrumentation.runOnMainSync { launched.finalizeDebugScreenshotScene(scene) }
             instrumentation.waitForIdleSync()
             Thread.sleep(350)
-            // SCRATCH ONLY: an optional delay before the first capture, to tell timing from the dialog.
-            if (fileName.startsWith("01")) args.getString("micdropScratchDelayMs")?.toLongOrNull()?.let { Thread.sleep(it) }
             // SCRATCH ONLY: lets the capture run without the guard to reproduce the failure.
             if (args.getString("micdropScratchNoGuard") != "true") awaitWindowFocus(launched, fileName)
 

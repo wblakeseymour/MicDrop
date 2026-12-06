@@ -133,9 +133,6 @@ inject_anr() {
 instrument plain1
 instrument plain2
 
-# Phase L: no prompt, guard on, but the first capture is taken 1.5 s later than usual.
-instrument late -e micdropScratchDelayMs 1500
-
 # Phase A: prompt up, capture WITHOUT the guard (the old behaviour).
 INJECT_A=1; inject_anr && INJECT_A=0
 instrument noguard -e micdropScratchNoGuard true
@@ -147,6 +144,26 @@ case "$(focus)" in
   *) log "phase B: the prompt is gone, forcing it again"; INJECT_B=1; inject_anr && INJECT_B=0 ;;
 esac
 instrument guard
+NOW_PID="$(adb shell pidof com.google.android.apps.nexuslauncher | tr -d '\r' | awk '{print $1}')"
+log "guard: launcher pid before=${LAUNCHER_PID:-none} after=${NOW_PID:-none} ($([ "${LAUNCHER_PID:-x}" = "${NOW_PID:-y}" ] && echo 'same process, still alive' || echo 'DIFFERENT process'))"
+[ -n "${LAUNCHER_PID:-}" ] && adb shell "su 0 kill -CONT $LAUNCHER_PID" >/dev/null 2>&1 || true
+sleep 8
+log "after thawing the launcher: $(focus)"
+
+# Phase S: a system window the broadcast can close (the notification shade) opens mid-run.
+(
+  for _ in $(seq 1 300); do
+    if adb shell ls /data/local/tmp/micdrop-screenshots/01-connection-setup.png >/dev/null 2>&1; then
+      adb shell cmd statusbar expand-notifications >/dev/null 2>&1
+      break
+    fi
+    sleep 0.1
+  done
+) &
+SHADE=$!
+instrument shade
+wait "$SHADE" 2>/dev/null || true
+adb shell cmd statusbar collapse >/dev/null 2>&1 || true
 
 # Phase C: a window the guard cannot close (another app's activity) arrives mid-run.
 (
@@ -165,9 +182,8 @@ adb shell am force-stop com.android.settings >/dev/null 2>&1 || true
 adb shell input keyevent KEYCODE_HOME
 
 compare plain1 plain2
-compare plain2 late
 compare plain2 guard
-compare late guard
+compare plain2 shade
 
 python3 - "$TMP" <<'PY'
 import base64, sys
@@ -185,7 +201,7 @@ def emit(tag, w, h, rgb):
     for i in range(0, len(data), 3000):
         print(f"[scratch-img {tag}] {data[i:i + 3000]}")
     print(f"[scratch-img {tag}] END {w}x{h}")
-for label in ("plain2", "late", "guard"):
+for label in ("plain2", "guard", "shade"):
     try:
         w, h, bpp, px = load(label)
     except OSError as e:
@@ -207,7 +223,7 @@ PY
 rm -rf "$TMP/play-screenshots"; mkdir -p "$TMP/play-screenshots"
 cp "$TMP/out-guard/"*.png "$TMP/play-screenshots/" 2>/dev/null || cp "$TMP/out-plain2/"*.png "$TMP/play-screenshots/" 2>/dev/null || true
 
-for label in plain1 plain2 late; do
+for label in plain1 plain2 shade; do
   log "SUMMARY $label: test=${TEST_RC[$label]} check=${CHECK_RC[$label]} ${CHECK_MSG[$label]}"
 done
 log "SUMMARY noguard: inject=$INJECT_A test=${TEST_RC[noguard]} check=${CHECK_RC[noguard]} ${CHECK_MSG[noguard]}"
@@ -216,7 +232,7 @@ BLOCKED_MSG="$(tr -d '\r' < "$TMP/instrument-blocked.txt" | grep -m1 -E 'Asserti
 log "SUMMARY blocked: test=${TEST_RC[blocked]} $BLOCKED_MSG"
 
 ok=0
-for label in plain1 plain2 late guard; do
+for label in plain1 plain2 guard shade; do
   [ "${TEST_RC[$label]}" = 0 ] && [ "${CHECK_RC[$label]}" = 0 ] || ok=1
 done
 [ "$INJECT_A" = 0 ] && [ "${CHECK_RC[noguard]}" != 0 ] || ok=1
