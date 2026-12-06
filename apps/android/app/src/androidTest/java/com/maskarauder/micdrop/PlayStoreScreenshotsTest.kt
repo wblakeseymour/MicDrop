@@ -126,6 +126,8 @@ class PlayStoreScreenshotsTest {
             instrumentation.runOnMainSync { launched.finalizeDebugScreenshotScene(scene) }
             instrumentation.waitForIdleSync()
             Thread.sleep(350)
+            // SCRATCH ONLY: an optional delay before the first capture, to tell timing from the dialog.
+            if (fileName.startsWith("01")) args.getString("micdropScratchDelayMs")?.toLongOrNull()?.let { Thread.sleep(it) }
             // SCRATCH ONLY: lets the capture run without the guard to reproduce the failure.
             if (args.getString("micdropScratchNoGuard") != "true") awaitWindowFocus(launched, fileName)
 

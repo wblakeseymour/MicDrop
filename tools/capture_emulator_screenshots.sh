@@ -83,17 +83,6 @@ for name in ("01-connection-setup.png", "02-connected-audio-output.png", "03-mic
 PY
 }
 
-# Phase 0: the normal flow through Gradle with the guard, no prompt.
-reset_device_dir
-log "normal: focus before the test: $(focus)"
-./gradlew --no-daemon \
-  -PmicdropEmulatorScreenshots=true \
-  :app:connectedDebugAndroidTest \
-  -Pandroid.testInstrumentationRunnerArguments.class=$TEST_CLASS \
-  -Pandroid.testInstrumentationRunnerArguments.micdropScreenshots=true
-TEST_RC[normal]=$?
-grep -rhs -A4 '<failure' app/build/outputs/androidTest-results/ 2>/dev/null | head -n 12 | sed "s/^/[scratch] normal test failure: /"
-collect normal
 
 # The later phases run the instrumentation directly, so nothing is installed
 # (and no package broadcast reaches the frozen launcher) between the prompt and the capture.
@@ -144,6 +133,9 @@ inject_anr() {
 instrument plain1
 instrument plain2
 
+# Phase L: no prompt, guard on, but the first capture is taken 1.5 s later than usual.
+instrument late -e micdropScratchDelayMs 1500
+
 # Phase A: prompt up, capture WITHOUT the guard (the old behaviour).
 INJECT_A=1; inject_anr && INJECT_A=0
 instrument noguard -e micdropScratchNoGuard true
@@ -158,11 +150,12 @@ instrument guard
 
 # Phase C: a window the guard cannot close (another app's activity) arrives mid-run.
 (
-  for _ in $(seq 1 150); do
-    case "$(focus)" in
-      *"mCurrentFocus="*"micdrop"*"MainActivity"*) adb shell am start -a android.settings.SETTINGS >/dev/null 2>&1; break ;;
-    esac
-    sleep 0.2
+  for _ in $(seq 1 300); do
+    if adb shell ls /data/local/tmp/micdrop-screenshots/01-connection-setup.png >/dev/null 2>&1; then
+      adb shell am start -a android.settings.SETTINGS >/dev/null 2>&1
+      break
+    fi
+    sleep 0.1
   done
 ) &
 STARTER=$!
@@ -171,14 +164,50 @@ wait "$STARTER" 2>/dev/null || true
 adb shell am force-stop com.android.settings >/dev/null 2>&1 || true
 adb shell input keyevent KEYCODE_HOME
 
-compare normal plain1
 compare plain1 plain2
+compare plain2 late
 compare plain2 guard
+compare late guard
+
+python3 - "$TMP" <<'PY'
+import base64, sys
+from pathlib import Path
+sys.path.insert(0, str(Path("../../tools").resolve()))
+import generate_apple_icons as icons
+tmp = Path(sys.argv[1])
+name = "01-connection-setup.png"
+def load(label):
+    d = tmp / f"raw-{label}"
+    w, h, bpp = map(int, (d / (name + ".dim")).read_text().split())
+    return w, h, bpp, (d / (name + ".px")).read_bytes()
+def emit(tag, w, h, rgb):
+    data = base64.b64encode(icons.encode_png(w, h, bytes(rgb), rgba=False)).decode()
+    for i in range(0, len(data), 3000):
+        print(f"[scratch-img {tag}] {data[i:i + 3000]}")
+    print(f"[scratch-img {tag}] END {w}x{h}")
+for label in ("plain2", "late", "guard"):
+    try:
+        w, h, bpp, px = load(label)
+    except OSError as e:
+        print(f"[scratch] image {label}: {e}"); continue
+    at = lambda x, y: tuple(px[(y * w + x) * bpp:(y * w + x) * bpp + 3])
+    print(f"[scratch] buttons {label}: reconnect-centre={at(286, 1752)} reconnect-edge={at(60, 1712)} stop-centre={at(794, 1752)} stop-edge={at(570, 1712)} between={at(540, 1752)} above={at(540, 1695)} below={at(540, 1840)} handle={at(540, 1889)}")
+    small = bytearray()
+    for y in range(0, h, 3):
+        for x in range(0, w, 3):
+            small += px[(y * w + x) * bpp:(y * w + x) * bpp + 3]
+    emit(f"{label}-small", len(range(0, w, 3)), len(range(0, h, 3)), small)
+    band = bytearray()
+    for y in range(1660, 1920):
+        for x in range(0, w):
+            band += px[(y * w + x) * bpp:(y * w + x) * bpp + 3]
+    emit(f"{label}-band", w, 260, band)
+PY
 
 rm -rf "$TMP/play-screenshots"; mkdir -p "$TMP/play-screenshots"
-cp "$TMP/out-guard/"*.png "$TMP/play-screenshots/" 2>/dev/null || cp "$TMP/out-normal/"*.png "$TMP/play-screenshots/" 2>/dev/null || true
+cp "$TMP/out-guard/"*.png "$TMP/play-screenshots/" 2>/dev/null || cp "$TMP/out-plain2/"*.png "$TMP/play-screenshots/" 2>/dev/null || true
 
-for label in normal plain1 plain2; do
+for label in plain1 plain2 late; do
   log "SUMMARY $label: test=${TEST_RC[$label]} check=${CHECK_RC[$label]} ${CHECK_MSG[$label]}"
 done
 log "SUMMARY noguard: inject=$INJECT_A test=${TEST_RC[noguard]} check=${CHECK_RC[noguard]} ${CHECK_MSG[noguard]}"
@@ -187,7 +216,7 @@ BLOCKED_MSG="$(tr -d '\r' < "$TMP/instrument-blocked.txt" | grep -m1 -E 'Asserti
 log "SUMMARY blocked: test=${TEST_RC[blocked]} $BLOCKED_MSG"
 
 ok=0
-for label in normal plain1 plain2 guard; do
+for label in plain1 plain2 late guard; do
   [ "${TEST_RC[$label]}" = 0 ] && [ "${CHECK_RC[$label]}" = 0 ] || ok=1
 done
 [ "$INJECT_A" = 0 ] && [ "${CHECK_RC[noguard]}" != 0 ] || ok=1
