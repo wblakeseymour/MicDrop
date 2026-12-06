@@ -133,22 +133,36 @@ inject_anr() {
 instrument plain1
 instrument plain2
 
-# Phase A: prompt up, capture WITHOUT the guard (the old behaviour).
-INJECT_A=1; inject_anr && INJECT_A=0
-instrument noguard -e micdropScratchNoGuard true
+thaw() { # brings the launcher back and waits for the home screen without a prompt
+  [ -n "${LAUNCHER_PID:-}" ] && adb shell "su 0 kill -CONT $LAUNCHER_PID" >/dev/null 2>&1 || true
+  local i f
+  for i in $(seq 1 30); do
+    sleep 2
+    adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+    f="$(focus)"
+    case "$f" in
+      *"Application Not Responding"*) ;;
+      *"mCurrentFocus="*"NexusLauncherActivity"*) log "thaw: home is back after about $((i * 2)) s"; return 0 ;;
+    esac
+  done
+  log "thaw: home did not come back: $(focus)"
+  return 1
+}
 
-# Phase B: prompt up (forced again if it went away), capture WITH the guard.
-INJECT_B=0
-case "$(focus)" in
-  *"Application Not Responding"*) log "phase B: the prompt from phase A is still up" ;;
-  *) log "phase B: the prompt is gone, forcing it again"; INJECT_B=1; inject_anr && INJECT_B=0 ;;
-esac
+# Phase B: prompt up, FIRST launch after the freeze, capture WITH the guard.
+INJECT_B=1; inject_anr && INJECT_B=0
 instrument guard
 NOW_PID="$(adb shell pidof com.google.android.apps.nexuslauncher | tr -d '\r' | awk '{print $1}')"
 log "guard: launcher pid before=${LAUNCHER_PID:-none} after=${NOW_PID:-none} ($([ "${LAUNCHER_PID:-x}" = "${NOW_PID:-y}" ] && echo 'same process, still alive' || echo 'DIFFERENT process'))"
-[ -n "${LAUNCHER_PID:-}" ] && adb shell "su 0 kill -CONT $LAUNCHER_PID" >/dev/null 2>&1 || true
-sleep 8
-log "after thawing the launcher: $(focus)"
+thaw
+sleep 5
+
+# Phase A: prompt up again, first launch after the second freeze, capture WITHOUT the guard (the old behaviour).
+INJECT_A=1; inject_anr && INJECT_A=0
+instrument noguard -e micdropScratchNoGuard true
+thaw
+sleep 5
+log "before the shade phase: $(focus)"
 
 # Phase S: a system window the broadcast can close (the notification shade) opens mid-run.
 (
