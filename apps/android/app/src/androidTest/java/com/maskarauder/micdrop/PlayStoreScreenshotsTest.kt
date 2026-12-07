@@ -102,13 +102,27 @@ class PlayStoreScreenshotsTest {
         shell("settings put global transition_animation_scale 0")
         shell("settings put global animator_duration_scale 0")
         shell("settings put global sysui_demo_allowed 1")
-        shell("am broadcast -a com.android.systemui.demo -e command enter")
-        shell("am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0930")
-        shell("am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4 -e fully true")
-        shell("am broadcast -a com.android.systemui.demo -e command network -e mobile hide")
-        shell("am broadcast -a com.android.systemui.demo -e command status -e bluetooth hide -e alarm hide -e zen hide -e volume hide")
-        shell("am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false")
-        shell("am broadcast -a com.android.systemui.demo -e command notifications -e visible false")
+        val demoCommands = listOf(
+            "enter",
+            "clock -e hhmm 0930",
+            "network -e wifi show -e level 4 -e fully true",
+            "network -e mobile hide",
+            "status -e bluetooth hide -e alarm hide -e zen hide -e volume hide",
+            "battery -e level 100 -e plugged false",
+            "notifications -e visible false"
+        )
+        // SCRATCH ONLY: old = once, straight away (as on main); wait = once after 1.5 s; new = three rounds.
+        when (args.getString("micdropScratchDemo") ?: "new") {
+            "old" -> demoCommands.forEach { shell("am broadcast -a com.android.systemui.demo -e command $it") }
+            "wait" -> {
+                Thread.sleep(1500)
+                demoCommands.forEach { shell("am broadcast -a com.android.systemui.demo -e command $it") }
+            }
+            else -> repeat(3) {
+                Thread.sleep(500)
+                demoCommands.forEach { shell("am broadcast -a com.android.systemui.demo -e command $it") }
+            }
+        }
 
         val launchIntent = Intent(targetContext, MainActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)

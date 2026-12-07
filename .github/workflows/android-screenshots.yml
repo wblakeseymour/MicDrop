@@ -22,9 +22,19 @@ concurrency:
 
 jobs:
   screenshots:
-    name: Capture 1080x1920 Play Store phone screenshots
+    name: SCRATCH status bar sample ${{ matrix.sample }} (${{ matrix.first }}, ${{ matrix.second }})
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { sample: 1, first: old, second: new }
+          - { sample: 2, first: new, second: old }
+          - { sample: 3, first: old, second: wait }
+          - { sample: 4, first: wait, second: old }
+          - { sample: 5, first: new, second: wait }
+          - { sample: 6, first: wait, second: new }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -67,7 +77,7 @@ jobs:
           test -r /dev/kvm && test -w /dev/kvm || { echo '::error::The Linux runner requires hardware virtualization (/dev/kvm) for Android emulator screenshots.'; exit 1; }
           "$ANDROID_HOME/emulator/emulator" -accel-check
           df -h "$ANDROID_HOME" "$RUNNER_TEMP"
-      - name: Boot emulator and capture Play Store phone screenshots
+      - name: SCRATCH first fresh boot
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 35
@@ -76,23 +86,14 @@ jobs:
           profile: pixel
           disable-animations: true
           working-directory: apps/android
-          script: bash ../../tools/capture_emulator_screenshots.sh
-      - name: Upload Play Store 24-bit RGB phone screenshots
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+          script: bash ../../tools/capture_emulator_screenshots.sh ${{ matrix.first }} boot1
+      - name: SCRATCH second fresh boot
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
-          name: android-play-screenshots
-          path: ${{ runner.temp }}/play-screenshots/*.png
-          if-no-files-found: error
-          retention-days: 14
-          overwrite: true
-      - name: Retain instrumentation reports on failure
-        if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: android-screenshots-test-reports
-          path: |
-            apps/android/app/build/reports/androidTests/
-            apps/android/app/build/outputs/androidTest-results/
-          if-no-files-found: warn
-          retention-days: 7
-          overwrite: true
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel
+          disable-animations: true
+          working-directory: apps/android
+          script: bash ../../tools/capture_emulator_screenshots.sh ${{ matrix.second }} boot2
