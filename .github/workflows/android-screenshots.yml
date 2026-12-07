@@ -29,12 +29,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { sample: 1, first: old, second: new }
-          - { sample: 2, first: new, second: old }
-          - { sample: 3, first: old, second: wait }
-          - { sample: 4, first: wait, second: old }
-          - { sample: 5, first: new, second: wait }
-          - { sample: 6, first: wait, second: new }
+          - { sample: 1, first: old, second: wifilast }
+          - { sample: 2, first: wifilast, second: gap }
+          - { sample: 3, first: gap, second: nomobile }
+          - { sample: 4, first: nomobile, second: wifilast }
+          - { sample: 5, first: wifilast, second: gap }
+          - { sample: 6, first: nomobile, second: old }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

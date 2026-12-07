@@ -102,27 +102,34 @@ class PlayStoreScreenshotsTest {
         shell("settings put global transition_animation_scale 0")
         shell("settings put global animator_duration_scale 0")
         shell("settings put global sysui_demo_allowed 1")
-        val demoCommands = listOf(
-            "enter",
-            "clock -e hhmm 0930",
-            "network -e wifi show -e level 4 -e fully true",
-            "network -e mobile hide",
+        // SCRATCH ONLY: four ways of sending the status-bar commands.
+        //   old      = as on main (wifi show, then mobile hide)
+        //   wifilast = mobile hide first, wifi show last of the two network commands
+        //   gap      = as on main, with one second between wifi show and mobile hide
+        //   nomobile = as on main without the mobile hide command
+        val scratchVariant = args.getString("micdropScratchDemo") ?: "wifilast"
+        val wifi = "network -e wifi show -e level 4 -e fully true"
+        val mobile = "network -e mobile hide"
+        val networkCommands = when (scratchVariant) {
+            "old", "gap" -> listOf(wifi, mobile)
+            "nomobile" -> listOf(wifi)
+            else -> listOf(mobile, wifi)
+        }
+        val demoCommands = listOf("enter", "clock -e hhmm 0930") + networkCommands + listOf(
             "status -e bluetooth hide -e alarm hide -e zen hide -e volume hide",
             "battery -e level 100 -e plugged false",
             "notifications -e visible false"
         )
-        // SCRATCH ONLY: old = once, straight away (as on main); wait = once after 1.5 s; new = three rounds.
-        when (args.getString("micdropScratchDemo") ?: "new") {
-            "old" -> demoCommands.forEach { shell("am broadcast -a com.android.systemui.demo -e command $it") }
-            "wait" -> {
-                Thread.sleep(1500)
-                demoCommands.forEach { shell("am broadcast -a com.android.systemui.demo -e command $it") }
-            }
-            else -> repeat(3) {
-                Thread.sleep(500)
-                demoCommands.forEach { shell("am broadcast -a com.android.systemui.demo -e command $it") }
-            }
+        val demoStart = SystemClock.elapsedRealtime()
+        val demoTimes = StringBuilder()
+        demoCommands.forEach {
+            val before = SystemClock.elapsedRealtime()
+            shell("am broadcast -a com.android.systemui.demo -e command $it")
+            demoTimes.append(' ').append(it.substringBefore(' ')).append('@').append(before - demoStart)
+                .append('+').append(SystemClock.elapsedRealtime() - before)
+            if (scratchVariant == "gap" && it == wifi) Thread.sleep(1000)
         }
+        Log.i("PlayStoreScreenshots", "[scratch] variant=$scratchVariant uptime=${SystemClock.elapsedRealtime() / 1000}s demo commands (start@ms+duration):$demoTimes")
 
         val launchIntent = Intent(targetContext, MainActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
@@ -153,13 +160,19 @@ class PlayStoreScreenshotsTest {
             instrumentation.runOnMainSync { launched.finalizeDebugScreenshotScene(scene) }
             instrumentation.waitForIdleSync()
             Thread.sleep(350)
-            // SCRATCH ONLY: lets the capture run without the guard to reproduce the failure.
-            if (args.getString("micdropScratchNoGuard") != "true") awaitWindowFocus(launched, fileName)
+            awaitWindowFocus(launched, fileName)
 
             val remotePath = "$outputDir/$fileName"
             shell("screencap -p $remotePath")
             val bytes = shell("stat -c %s $remotePath").trim().toLongOrNull() ?: 0L
             assertTrue("Expected non-empty PNG for $fileName, got $bytes bytes", bytes > 15_000L)
+        }
+        // SCRATCH ONLY: what SystemUI recorded about the Wi-Fi icon, read while still in demo mode.
+        listOf("WifiTableLog", "WifiInputLog").forEach { name ->
+            val lines = runCatching { shell("dumpsys activity service com.android.systemui/.SystemUIService $name") }
+                .getOrDefault("dump failed").lines().filter { it.isNotBlank() }
+            Log.i("PlayStoreScreenshots", "[scratch] $name: ${lines.size} lines")
+            lines.takeLast(22).forEach { Log.i("PlayStoreScreenshots", "[scratch] $name| ${it.take(300)}") }
         }
     }
 }

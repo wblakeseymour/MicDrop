@@ -27,7 +27,7 @@ adb logcat -c >/dev/null 2>&1 || true
   -Pandroid.testInstrumentationRunnerArguments.micdropScreenshots=true \
   -Pandroid.testInstrumentationRunnerArguments.micdropScratchDemo="$VARIANT"
 log "gradle exit $?"
-adb logcat -d -s PlayStoreScreenshots:V 2>/dev/null | grep -v '^-----' | tail -n 5 | sed "s/^/[scratch] $BOOT $VARIANT logcat: /"
+adb logcat -d -s PlayStoreScreenshots:V 2>/dev/null | grep -v '^-----' | tail -n 70 | cut -c1-420 | sed "s/^/[scratch] $BOOT $VARIANT logcat: /"
 
 RAW="$TMP/raw-$BOOT"; OUT="$TMP/out-$BOOT"
 rm -rf "$RAW" "$OUT"; mkdir -p "$RAW" "$OUT"
