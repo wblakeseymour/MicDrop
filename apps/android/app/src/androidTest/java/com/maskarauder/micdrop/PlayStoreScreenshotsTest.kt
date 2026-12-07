@@ -102,47 +102,38 @@ class PlayStoreScreenshotsTest {
         shell("settings put global transition_animation_scale 0")
         shell("settings put global animator_duration_scale 0")
         shell("settings put global sysui_demo_allowed 1")
-        // SCRATCH ONLY: three ways of sending the status-bar commands.
-        //   old    = as on main: every command once, straight after the setting
-        //   settle = wait for the setting, send everything but Wi-Fi, wait, then show Wi-Fi alone
-        //   toggle = as on main, then hide Wi-Fi and show it again with a second between the steps
+        // SCRATCH ONLY: "old" keeps main's sequence as the baseline; anything else runs the
+        // sequence proposed for the pull request, copied here verbatim.
         val scratchVariant = args.getString("micdropScratchDemo") ?: "settle"
-        val clock = "clock -e hhmm 0930"
-        val wifi = "network -e wifi show -e level 4 -e fully true"
-        val wifiHide = "network -e wifi hide"
-        val mobile = "network -e mobile hide"
-        val rest = listOf(
-            "status -e bluetooth hide -e alarm hide -e zen hide -e volume hide",
-            "battery -e level 100 -e plugged false",
-            "notifications -e visible false"
-        )
-        val demoStart = SystemClock.elapsedRealtime()
-        val demoTimes = StringBuilder()
-        fun send(commands: List<String>) = commands.forEach {
-            val before = SystemClock.elapsedRealtime()
-            shell("am broadcast -a com.android.systemui.demo -e command $it")
-            demoTimes.append(' ').append(it.substringBefore(' ')).append('@').append(before - demoStart)
-                .append('+').append(SystemClock.elapsedRealtime() - before)
+        if (scratchVariant == "old") {
+            shell("am broadcast -a com.android.systemui.demo -e command enter")
+            shell("am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0930")
+            shell("am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4 -e fully true")
+            shell("am broadcast -a com.android.systemui.demo -e command network -e mobile hide")
+            shell("am broadcast -a com.android.systemui.demo -e command status -e bluetooth hide -e alarm hide -e zen hide -e volume hide")
+            shell("am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false")
+            shell("am broadcast -a com.android.systemui.demo -e command notifications -e visible false")
+        } else {
+            // SystemUI notices the setting a moment later and ignores demo commands until then:
+            // captures taken straight away have shown the real clock and battery.
+            Thread.sleep(1_000)
+            listOf(
+                "enter",
+                "clock -e hhmm 0930",
+                "network -e mobile hide",
+                "network -e wifi hide",
+                "status -e bluetooth hide -e alarm hide -e zen hide -e volume hide",
+                "battery -e level 100 -e plugged false",
+                "notifications -e visible false"
+            ).forEach { shell("am broadcast -a com.android.systemui.demo -e command $it") }
+            // The Wi-Fi icon is drawn reliably only when it appears on its own, after the rest of
+            // the status bar has settled. Shown together with the other commands it was missing
+            // from most captures on a freshly booted emulator.
+            Thread.sleep(1_000)
+            shell("am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4 -e fully true")
+            Thread.sleep(1_000)
         }
-        when (scratchVariant) {
-            "old" -> send(listOf("enter", clock, wifi, mobile) + rest)
-            "toggle" -> {
-                send(listOf("enter", clock, wifi, mobile) + rest)
-                Thread.sleep(1000)
-                send(listOf(wifiHide))
-                Thread.sleep(1000)
-                send(listOf(wifi))
-                Thread.sleep(1000)
-            }
-            else -> {
-                Thread.sleep(1000)
-                send(listOf("enter", clock, mobile) + rest + wifiHide)
-                Thread.sleep(1000)
-                send(listOf(wifi))
-                Thread.sleep(1000)
-            }
-        }
-        Log.i("PlayStoreScreenshots", "[scratch] variant=$scratchVariant uptime=${SystemClock.elapsedRealtime() / 1000}s demo commands (start@ms+duration):$demoTimes")
+        Log.i("PlayStoreScreenshots", "[scratch] variant=$scratchVariant uptime=${SystemClock.elapsedRealtime() / 1000}s demo commands sent")
 
         val launchIntent = Intent(targetContext, MainActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
