@@ -31,7 +31,9 @@ adb logcat -d -s PlayStoreScreenshots:V 2>/dev/null | grep -v '^-----' | tail -n
 
 RAW="$TMP/raw-$BOOT"; OUT="$TMP/out-$BOOT"
 rm -rf "$RAW" "$OUT"; mkdir -p "$RAW" "$OUT"
-adb pull /data/local/tmp/micdrop-screenshots/. "$RAW/" >/dev/null 2>&1
+adb pull /data/local/tmp/micdrop-screenshots/. "$RAW/" >"$TMP/pull-$BOOT.log" 2>&1 \
+  || log "adb pull failed: $(tail -n 3 "$TMP/pull-$BOOT.log" | tr '\n' ' ')"
+log "pulled: $(ls "$RAW" | tr '\n' ' ') | on device: $(adb shell ls -la /data/local/tmp/micdrop-screenshots 2>&1 | tr '\n' ' ' | cut -c1-300)"
 log "check: $(python3 ../../tools/play_store_screenshots.py normalize "$RAW" "$OUT" 2>&1 | tr '\n' ' ')"
 
 python3 - "$RAW" "$BOOT" "$VARIANT" <<'PY'

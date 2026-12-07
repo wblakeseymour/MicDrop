@@ -102,32 +102,45 @@ class PlayStoreScreenshotsTest {
         shell("settings put global transition_animation_scale 0")
         shell("settings put global animator_duration_scale 0")
         shell("settings put global sysui_demo_allowed 1")
-        // SCRATCH ONLY: four ways of sending the status-bar commands.
-        //   old      = as on main (wifi show, then mobile hide)
-        //   wifilast = mobile hide first, wifi show last of the two network commands
-        //   gap      = as on main, with one second between wifi show and mobile hide
-        //   nomobile = as on main without the mobile hide command
-        val scratchVariant = args.getString("micdropScratchDemo") ?: "wifilast"
+        // SCRATCH ONLY: three ways of sending the status-bar commands.
+        //   old    = as on main: every command once, straight after the setting
+        //   settle = wait for the setting, send everything but Wi-Fi, wait, then show Wi-Fi alone
+        //   toggle = as on main, then hide Wi-Fi and show it again with a second between the steps
+        val scratchVariant = args.getString("micdropScratchDemo") ?: "settle"
+        val clock = "clock -e hhmm 0930"
         val wifi = "network -e wifi show -e level 4 -e fully true"
+        val wifiHide = "network -e wifi hide"
         val mobile = "network -e mobile hide"
-        val networkCommands = when (scratchVariant) {
-            "old", "gap" -> listOf(wifi, mobile)
-            "nomobile" -> listOf(wifi)
-            else -> listOf(mobile, wifi)
-        }
-        val demoCommands = listOf("enter", "clock -e hhmm 0930") + networkCommands + listOf(
+        val rest = listOf(
             "status -e bluetooth hide -e alarm hide -e zen hide -e volume hide",
             "battery -e level 100 -e plugged false",
             "notifications -e visible false"
         )
         val demoStart = SystemClock.elapsedRealtime()
         val demoTimes = StringBuilder()
-        demoCommands.forEach {
+        fun send(commands: List<String>) = commands.forEach {
             val before = SystemClock.elapsedRealtime()
             shell("am broadcast -a com.android.systemui.demo -e command $it")
             demoTimes.append(' ').append(it.substringBefore(' ')).append('@').append(before - demoStart)
                 .append('+').append(SystemClock.elapsedRealtime() - before)
-            if (scratchVariant == "gap" && it == wifi) Thread.sleep(1000)
+        }
+        when (scratchVariant) {
+            "old" -> send(listOf("enter", clock, wifi, mobile) + rest)
+            "toggle" -> {
+                send(listOf("enter", clock, wifi, mobile) + rest)
+                Thread.sleep(1000)
+                send(listOf(wifiHide))
+                Thread.sleep(1000)
+                send(listOf(wifi))
+                Thread.sleep(1000)
+            }
+            else -> {
+                Thread.sleep(1000)
+                send(listOf("enter", clock, mobile) + rest + wifiHide)
+                Thread.sleep(1000)
+                send(listOf(wifi))
+                Thread.sleep(1000)
+            }
         }
         Log.i("PlayStoreScreenshots", "[scratch] variant=$scratchVariant uptime=${SystemClock.elapsedRealtime() / 1000}s demo commands (start@ms+duration):$demoTimes")
 
