@@ -65,4 +65,36 @@ for name in p.EXPECTED_SCREENSHOTS:
             print(f"[scratch-img {boot}-{variant}] {data[i:i + 3000]}")
         print(f"[scratch-img {boot}-{variant}] END {w}x{ROWS}")
 PY
+# SCRATCH ONLY: print every screenshot at half size so it can be looked at from the job log.
+python3 - "$RAW" "$BOOT" "$VARIANT" <<'PY'
+import base64, sys
+from pathlib import Path
+sys.path.insert(0, str(Path("../../tools").resolve()))
+import play_store_screenshots as p
+import generate_apple_icons as icons
+raw, boot, variant = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+for name in p.EXPECTED_SCREENSHOTS:
+    f = raw / name
+    if not f.is_file():
+        continue
+    w, h, ct, px = p.decode_png_full(f.read_bytes())
+    bpp = 4 if ct == 6 else 3
+    ow, oh = w // 2, h // 2
+    out = bytearray(ow * oh * 3)
+    for y in range(oh):
+        r0 = (2 * y) * w * bpp
+        r1 = (2 * y + 1) * w * bpp
+        o = y * ow * 3
+        for x in range(ow):
+            a = r0 + 2 * x * bpp; b = a + bpp; c = r1 + 2 * x * bpp; d = c + bpp
+            out[o] = (px[a] + px[b] + px[c] + px[d]) >> 2
+            out[o + 1] = (px[a + 1] + px[b + 1] + px[c + 1] + px[d + 1]) >> 2
+            out[o + 2] = (px[a + 2] + px[b + 2] + px[c + 2] + px[d + 2]) >> 2
+            o += 3
+    data = base64.b64encode(icons.encode_png(ow, oh, bytes(out), rgba=False)).decode()
+    tag = f"{boot}-{variant}-{name[:2]}"
+    for i in range(0, len(data), 3000):
+        print(f"[scratch-shot {tag}] {data[i:i + 3000]}")
+    print(f"[scratch-shot {tag}] END {ow}x{oh}")
+PY
 exit 0

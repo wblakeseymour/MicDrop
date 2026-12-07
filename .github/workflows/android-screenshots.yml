@@ -29,12 +29,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { sample: 1, first: old, second: settle }
-          - { sample: 2, first: settle, second: old }
-          - { sample: 3, first: old, second: settle }
-          - { sample: 4, first: settle, second: old }
-          - { sample: 5, first: old, second: settle }
-          - { sample: 6, first: settle, second: old }
+          - { sample: 1, first: settle, second: settle }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
