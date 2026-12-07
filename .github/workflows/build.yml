@@ -772,7 +772,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/.android"
           echo "ANDROID_USER_HOME=$RUNNER_TEMP/.android" >> "$GITHUB_ENV"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
-          bash tools/ci_sdkmanager_install.sh "platforms;android-36" "build-tools;35.0.0" "platform-tools" "emulator"
+          # The emulator step below would download the system image without a retry.
+          bash tools/ci_sdkmanager_install.sh "platforms;android-36" "build-tools;35.0.0" "platform-tools" "emulator" \
+            "system-images;android-35;google_apis;x86_64"
       - name: Enable KVM permissions on Ubuntu runner
         run: |
           if [ -e /dev/kvm ] && { [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; }; then
