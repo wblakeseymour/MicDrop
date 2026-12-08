@@ -108,7 +108,7 @@ public enum RemoteICEParser {
         // less is no time at all, and forced relay without TURN is unusable whatever the clocks say: both keep the
         // failure that every such expiry used to get.
         guard fitsClock else {
-            throw expiry > 0 && !missingTURN ? ICEProtocolError.clockMismatch : ICEProtocolError.invalidConfiguration
+            throw ICEProtocolError.invalidConfiguration
         }
         if missingTURN { throw ControlIOError(.iceUnavailable(.forcedRelayRequiresTURN)) }
         return RemoteICEConfiguration(servers: result, expiresAt: expiry, hasTURN: hasTURN)

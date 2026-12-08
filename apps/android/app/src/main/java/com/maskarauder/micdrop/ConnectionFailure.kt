@@ -79,8 +79,6 @@ internal object ConnectionFailure {
             }
             causes.any { it is CertificateExpiredException || it is CertificateNotYetValidException } || tls?.problem == TlsProblem.CERTIFICATE_TIME ->
                 "CERTIFICATE_TIME" to "A secure connection certificate is outside its validity period. Check device clocks and the server certificate, then try connecting again."
-            causes.any { it is IceClockFailure } ->
-                "ICE_CONFIGURATION_CLOCK" to "The STUN / TURN configuration from the rendezvous server is outside the time window this phone accepts. Check the date and time on this phone and on the server, then try connecting again."
             tls?.problem == TlsProblem.IDENTITY || causes.any { it is java.security.cert.CertificateException || it is javax.net.ssl.SSLPeerUnverifiedException } ->
                 "TLS_IDENTITY" to "The secure connection identity could not be verified. Check the saved connection and server certificate before trying again."
             causes.any { it is SSLException } ->

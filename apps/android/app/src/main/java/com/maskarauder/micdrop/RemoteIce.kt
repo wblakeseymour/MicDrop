@@ -107,7 +107,7 @@ internal object RemoteIce {
  */
 internal fun iceExpiryFault(expiry: Long, now: Long, turnMissing: Boolean): IllegalArgumentException? = when {
     expiry in (now + 61)..(now + 660) -> null
-    expiry > 0 && !turnMissing -> IceClockFailure()
+    expiry > 0 && !turnMissing -> IllegalArgumentException()
     else -> IllegalArgumentException()
 }
 

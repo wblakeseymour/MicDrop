@@ -218,9 +218,6 @@ public enum ConnectionFailure {
         if tls?.problem == .certificateTime {
             return ("CERTIFICATE_TIME", certificateTimeDetail)
         }
-        if chain.contains(where: { ($0 as? ICEProtocolError) == ICEProtocolError.clockMismatch }) {
-            return ("ICE_CONFIGURATION_CLOCK", iceClockDetail)
-        }
         if tls?.problem == .identity {
             return ("TLS_IDENTITY", tlsIdentityDetail)
         }
