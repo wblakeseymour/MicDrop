@@ -168,6 +168,7 @@ func TestVerifyAuthenticodeReturnsSignerSubject(t *testing.T) {
 	if err != nil {
 		t.Fatalf("verifyAuthenticode(%s): %v", path, err)
 	}
+	t.Logf("SCRATCH: verified %s, subject %d bytes", path, len(got))
 	if !bytes.Equal(got, want) {
 		t.Fatalf("verifyAuthenticode(%s) returned a subject other than the signer's", path)
 	}
@@ -203,7 +204,7 @@ func embeddedSignedExecutable(t *testing.T) string {
 			}
 		}
 	}
-	t.Skip("no embedded-signed browser executable (Microsoft Edge or Google Chrome) found")
+	t.Fatal("SCRATCH: no embedded-signed browser executable found")
 	return ""
 }
 
