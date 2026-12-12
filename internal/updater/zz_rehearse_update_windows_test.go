@@ -131,5 +131,5 @@ func TestZZRehearseInAppUpdate(t *testing.T) {
 		err := exec.Command(unins, "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART").Run()
 		note("silent uninstall: %v", err)
 	}
-	t.Fatalf("SCRATCH REHEARSAL COMPLETE (deliberate failure so the log is shown):\n  %s", strings.Join(report, "\n  "))
+	t.Logf("SCRATCH REHEARSAL COMPLETE:\n  %s", strings.Join(report, "\n  "))
 }

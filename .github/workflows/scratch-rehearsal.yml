@@ -1,0 +1,25 @@
+# SCRATCH, not for upstream: runs one scratch test on a Windows 11 based runner.
+name: Scratch rehearsal
+
+on:
+  push:
+    branches:
+      - scratch/rehearse-in-app-update
+
+permissions:
+  contents: read
+
+jobs:
+  rehearse:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Rehearse the in-app update with the published files
+        run: go test -count=1 -v -run TestZZRehearseInAppUpdate ./internal/updater
