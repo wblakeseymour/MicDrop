@@ -465,6 +465,108 @@ try {
     Assert-True (-not (Test-Path -LiteralPath (Join-Path $appRoot 'MicDrop.exe'))) 'Maintenance uninstall reinstalled the application.'
     Assert-True (-not $unrelated.HasExited) 'Maintenance uninstall stopped the unrelated fixture.'
     $checks.Add('Reinstall preserves data; setup maintenance uninstall removes the app while preserving unrelated portable startup')
+    # SCRATCH, not for upstream: click through the interactive wizard and see what Finish starts.
+    Add-Type -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Text;
+public static class ScratchWizard {
+    delegate bool EnumProc(IntPtr hwnd, IntPtr lparam);
+    [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc callback, IntPtr lparam);
+    [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr parent, EnumProc callback, IntPtr lparam);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr hwnd, StringBuilder text, int count);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr hwnd, StringBuilder text, int count);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hwnd);
+    [DllImport("user32.dll")] static extern bool IsWindowEnabled(IntPtr hwnd);
+    [DllImport("user32.dll")] static extern IntPtr GetParent(IntPtr hwnd);
+    [DllImport("user32.dll")] static extern int GetDlgCtrlID(IntPtr hwnd);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessage(IntPtr hwnd, uint message, IntPtr wparam, IntPtr lparam);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessage(IntPtr hwnd, uint message, IntPtr wparam, StringBuilder lparam);
+
+    static string ClassOf(IntPtr h) { var s = new StringBuilder(256); GetClassName(h, s, s.Capacity); return s.ToString(); }
+    static string TextOf(IntPtr h) { var s = new StringBuilder(512); GetWindowText(h, s, s.Capacity); return s.ToString(); }
+
+    // Describes the wizard page and clicks its forward button. Returns "" when no wizard is up.
+    public static string Step(string titlePart) {
+        IntPtr wizard = IntPtr.Zero;
+        var seen = new List<string>();
+        EnumWindows((h, l) => {
+            string cls = ClassOf(h);
+            if (cls.StartsWith("T") && cls.EndsWith("Form")) seen.Add(cls + ":" + TextOf(h));
+            if (cls == "TWizardForm" && TextOf(h).Contains(titlePart)) { wizard = h; return false; }
+            return true;
+        }, IntPtr.Zero);
+        if (wizard == IntPtr.Zero) return seen.Count == 0 ? "" : "no wizard yet; forms: " + string.Join(", ", seen);
+        var texts = new List<string>();
+        IntPtr forward = IntPtr.Zero; string forwardText = "";
+        EnumChildWindows(wizard, (h, l) => {
+            if (!IsWindowVisible(h)) return true;
+            string cls = ClassOf(h), text = TextOf(h);
+            if (cls == "TNewButton") {
+                texts.Add("(" + text + (IsWindowEnabled(h) ? ")" : " disabled)"));
+                if (IsWindowEnabled(h) && (text.StartsWith("&Next") || text.StartsWith("&Install") || text.StartsWith("&Finish"))) { forward = h; forwardText = text; }
+            } else if (cls == "TNewCheckListBox") {
+                int count = (int)SendMessage(h, 0x018B, IntPtr.Zero, IntPtr.Zero);
+                for (int i = 0; i < count && i < 8; i++) {
+                    int len = (int)SendMessage(h, 0x018A, (IntPtr)i, IntPtr.Zero);
+                    if (len <= 0 || len > 400) { texts.Add("[list item " + i + ": no text]"); continue; }
+                    var item = new StringBuilder(len + 2);
+                    SendMessage(h, 0x0189, (IntPtr)i, item);
+                    texts.Add("[list item " + i + ": " + item + "]");
+                }
+            } else if (cls == "TNewStaticText" && text.Length > 0) {
+                texts.Add(text.Length > 90 ? text.Substring(0, 90) + "..." : text);
+            }
+            return true;
+        }, IntPtr.Zero);
+        string description = string.Join(" | ", texts);
+        if (forward != IntPtr.Zero) {
+            SendMessage(GetParent(forward), 0x0111, (IntPtr)(GetDlgCtrlID(forward) & 0xFFFF), forward);
+            description += " => clicked " + forwardText;
+        }
+        return description;
+    }
+}
+'@
+    Write-Host 'SCRATCH click-through: starting the interactive wizard'
+    $clickLog = Join-Path $reportRoot 'scratch-click-through.log'
+    $clickStart = [Diagnostics.ProcessStartInfo]::new()
+    $clickStart.FileName = $setup1
+    $clickStart.UseShellExecute = $false
+    [void]$clickStart.ArgumentList.Add("/LOG=$clickLog")
+    [void]$clickStart.ArgumentList.Add('/NORESTART')
+    $clickProcess = [Diagnostics.Process]::Start($clickStart)
+    $clickDeadline = [DateTime]::UtcNow.AddSeconds(90)
+    $lastStep = ''
+    while (-not $clickProcess.HasExited -and [DateTime]::UtcNow -lt $clickDeadline) {
+        $step = [ScratchWizard]::Step($testId)
+        if ($step -and $step -ne $lastStep) { Write-Host "SCRATCH wizard: $step"; $lastStep = $step }
+        Start-Sleep -Milliseconds 500
+    }
+    if (-not $clickProcess.HasExited) {
+        $clickProcess.Kill($true); [void]$clickProcess.WaitForExit(5000)
+        if (Test-Path -LiteralPath $clickLog) { Get-Content -LiteralPath $clickLog -Tail 30 | ForEach-Object { Write-Host "SCRATCH LOG: $_" } }
+        throw 'SCRATCH: the wizard did not finish within 90 seconds.'
+    }
+    Write-Host "SCRATCH wizard exit code: $($clickProcess.ExitCode)"
+    Get-Content -LiteralPath $clickLog | Select-String -Pattern 'Run entry|Filename:|Type: Exec|Skipping|Installation process succeeded|Deinitializ' |
+        ForEach-Object { Write-Host "SCRATCH LOG: $($_.Line)" }
+    $appTimer = [Diagnostics.Stopwatch]::StartNew()
+    $startedApp = @()
+    while ($startedApp.Count -eq 0 -and $appTimer.Elapsed.TotalSeconds -lt 15) {
+        $startedApp = @(Get-Process | Where-Object { $_.Path -like "*$testId\app\MicDrop.exe" })
+        if ($startedApp.Count -eq 0) { Start-Sleep -Milliseconds 250 }
+    }
+    Write-Host "SCRATCH MicDrop.exe from the test install running after Finish: $($startedApp.Count) process(es), found after $([int]$appTimer.Elapsed.TotalMilliseconds) ms"
+    Start-Sleep -Seconds 3
+    $stillRunning = @(Get-Process | Where-Object { $_.Path -like "*$testId\app\MicDrop.exe" })
+    Write-Host "SCRATCH still running 3 s later: $($stillRunning.Count)"
+    foreach ($process in $stillRunning) { $process.Kill(); [void]$process.WaitForExit(5000) }
+    Invoke-Installer 'scratch-uninstall-after-click-through' $setup1 $true @('/MAINTENANCE=uninstall')
+    Assert-Unregistered
+    Assert-True ($startedApp.Count -eq 1 -and $stillRunning.Count -eq 1) 'SCRATCH: Finish did not leave one running MicDrop.exe.'
+
     $report.result = 'passed'
     Write-Host 'Windows installer lifecycle checks passed. Real interactive installation and audio remain workstation acceptance.'
 } catch {
