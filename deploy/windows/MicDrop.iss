@@ -124,6 +124,13 @@ Source: "{#PayloadDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 Name: "{#ProgramDirectory}\{#ProductName}\MicDrop"; Filename: "{app}\MicDrop.exe"; WorkingDir: "{app}"; Check: not IsRemoving
 Name: "{#DesktopDirectory}\{#ProductName}"; Filename: "{app}\MicDrop.exe"; WorkingDir: "{app}"; Tasks: desktopicon; Check: not IsRemoving
 
+[Run]
+#ifdef InstallerTest
+; SCRATCH probe, not for upstream: a silent-capable stand-in for the entry below.
+Filename: "{#TestRoot}\relaunch-probe\windows-host.exe"; Parameters: "--lock ""{#DataDirectory}\identity\paired-listener.lock"" --ready ""{#TestRoot}\relaunch-ready"""; Flags: nowait postinstall skipifdoesntexist; Check: not IsRemoving; BeforeInstall: ReleaseGuards
+#endif
+Filename: "{app}\MicDrop.exe"; Description: "Start MicDrop"; Flags: nowait postinstall skipifsilent; Check: not IsRemoving; BeforeInstall: ReleaseGuards
+
 [InstallDelete]
 ; Remove only known files shipped by previous packages, after ownership guards.
 Type: files; Name: "{app}\windows-host.exe"; Check: not IsRemoving
@@ -240,6 +247,7 @@ end;
 
 procedure ReleaseGuards;
 begin
+  Log('SCRATCH: ReleaseGuards called');
   if PairingLock <> 0 then begin
     WinCloseHandle(PairingLock);
     PairingLock := 0;

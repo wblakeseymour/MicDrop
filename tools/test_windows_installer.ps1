@@ -387,7 +387,20 @@ try {
         $checks.Add("Upgrade and uninstall reject $guard activity without changing files/data/startup")
     }
 
+    # SCRATCH, not for upstream: does the post-install entry start with the guards released?
+    $relaunchProbe = Build-HostFixture 'example.invalid/relaunch' 'relaunch-probe'
+    $relaunchReady = Join-Path $testRoot 'relaunch-ready'
     Invoke-Installer 'upgrade-after-cleanup' $setup1 $true
+    $relaunchTimer = [Diagnostics.Stopwatch]::StartNew()
+    while (-not (Test-Path -LiteralPath $relaunchReady) -and $relaunchTimer.Elapsed.TotalSeconds -lt 15) { Start-Sleep -Milliseconds 100 }
+    Write-Host "SCRATCH relaunch marker present: $(Test-Path -LiteralPath $relaunchReady) after $([int]$relaunchTimer.Elapsed.TotalMilliseconds) ms"
+    $relaunchLog = Join-Path $reportRoot ('{0:D2}-upgrade-after-cleanup.log' -f $operations.Count)
+    Get-Content -LiteralPath $relaunchLog | Select-String -Pattern 'SCRATCH|Run entry|Filename:|Type: Exec|Parameters:|Skipping|exit code|Installation process succeeded|Deinitializ|Need to restart' |
+        ForEach-Object { Write-Host "SCRATCH LOG: $($_.Line)" }
+    Get-Process | Where-Object { $_.Path -eq $relaunchProbe } | ForEach-Object { Write-Host "SCRATCH probe process $($_.Id) running"; $_.Kill(); [void]$_.WaitForExit(5000) }
+    Remove-Item -LiteralPath $relaunchProbe -Force
+    Assert-True (Test-Path -LiteralPath $relaunchReady) 'SCRATCH: the relaunch probe did not get the pairing lock.'
+    Assert-True (-not @(Get-Process | Where-Object { $_.Path -like (Join-Path $appRoot '*') })) 'SCRATCH: a silent install started the installed app.'
     Assert-InstalledPayload '0.1.1-dev' $revision1 $source1
     Assert-True ((Get-TreeFingerprint $dataRoot) -eq $dataBefore) 'Upgrade changed settings, pairing, remote configuration or logs.'
     Assert-True ((Get-RunValue) -eq $ownStartup) 'Upgrade changed the saved startup opt-in.'
