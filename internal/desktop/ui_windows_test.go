@@ -479,8 +479,36 @@ func TestWindowsUpdateBannerAndCheck(t *testing.T) {
 		}
 	}
 
+	// SCRATCH measurement, not for upstream.
+	measure := func(label string) {
+		var wr, cr, work rect
+		user32.NewProc("GetWindowRect").Call(hwnd, uintptr(unsafe.Pointer(&wr)))
+		getClientRect.Call(hwnd, uintptr(unsafe.Pointer(&cr)))
+		systemParameters.Call(0x30, 0, uintptr(unsafe.Pointer(&work)), 0)
+		dpi, _, _ := user32.NewProc("GetDpiForWindow").Call(hwnd)
+		t.Logf("MEASURE %s window=%dx%d client=%dx%d workarea=%dx%d dpi=%d", label, wr.Right-wr.Left, wr.Bottom-wr.Top, cr.Right, cr.Bottom, work.Right-work.Left, work.Bottom-work.Top, dpi)
+		for _, c := range []struct {
+			name string
+			id   int
+		}{{"expiry", idExpiry}, {"approve", idApprove}, {"copy", idCopy}, {"pending", idPending}, {"import", idImport}, {"updateStatus", idUpdateStatus}, {"checkNow", idCheckUpdatesNow}, {"phoneSettingsList", idPhoneSettingsList}, {"phoneSettingsStatus", idPhoneSettingsStatus}, {"message", idMessage}, {"save", idSave}} {
+			b := boundsOf(c.id)
+			t.Logf("MEASURE %s %s top=%d bottom=%d left=%d right=%d", label, c.name, b.Top, b.Bottom, b.Left, b.Right)
+		}
+	}
+	send(hwnd, 0x111, uintptr(idPhones), 0)
+	measure("banner-default-size")
+	setWindowPos.Call(hwnd, 0, 0, 0, 1, 1, 0x16)
+	measure("banner-minimum-size")
+	if target := os.Getenv("MICDROP_DESKTOP_PREVIEW_DIR"); target != "" {
+		if err := captureWindow(hwnd, target, "scratch-banner-minimum-phones"); err != nil {
+			t.Error(err)
+		}
+	}
+	send(hwnd, 0x111, uintptr(idOptions), 0)
+
 	send(hwnd, 0x111, uintptr(idUpdateBannerDismiss), 0)
 	wait(func() bool { return !isVisible(idUpdateBannerText) })
+	measure("no-banner-minimum-size")
 	titleDismissed := boundsOf(idTitle).Top
 	if titleDismissed >= titleWithBanner {
 		t.Fatalf("header title did not shift back up after dismiss: withBanner=%d dismissed=%d", titleWithBanner, titleDismissed)
