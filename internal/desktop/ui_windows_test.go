@@ -109,6 +109,7 @@ func TestWindowsDesktopControls(t *testing.T) {
 	user32.NewProc("GetWindowRect").Call(hwnd, uintptr(unsafe.Pointer(&frame)))
 	if work, ok := windowWorkArea(hwnd); !ok {
 		t.Fatal("no work area for the test window")
+	} else if t.Logf("SCRATCH start frame=%+v work=%+v", frame, work); false {
 	} else if frame.Left < work.Left || frame.Top < work.Top || frame.Right > work.Right || frame.Bottom > work.Bottom {
 		t.Fatalf("window %+v starts outside the work area %+v", frame, work)
 	}

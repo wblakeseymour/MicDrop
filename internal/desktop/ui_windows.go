@@ -251,7 +251,6 @@ func runWindow(backend Backend, directory string, background bool, className str
 		height = min(height, int(work.Bottom-work.Top)-24)
 	}
 	setWindowPos.Call(hwnd, 0, 0, 0, uintptr(width), uintptr(height), 0x16)
-	u.keepInsideWorkArea()
 	u.layout()
 	u.selectPage(0)
 	u.trayUpdate("Stopped")
