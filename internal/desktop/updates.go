@@ -259,6 +259,7 @@ func (m *updateManager) StartInstall(rel updater.Release) bool {
 	}
 	m.installing = true
 	m.dismissed = false
+	m.pendingErr = nil // An earlier install's failure is out of date now.
 	m.progressText = "Downloading MicDrop " + rel.Version + "…"
 	m.statusText = m.progressText
 	installFn := m.backend.InstallUpdate

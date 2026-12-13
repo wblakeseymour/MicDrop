@@ -125,8 +125,8 @@ type desktopWindow struct {
 	controller                          *Controller
 	updates                             *updateManager
 	updateBannerVisible                 bool
-	resumeHost                          *Settings // Start the host with these again if the pending install fails.
-	updateErr                           error     // That failure, until failedUpdate lets it be shown.
+	resumeHost                          *stoppedHost // The running host that an install stopped.
+	updateErr                           error        // That install's failure, until failedUpdate lets it be shown.
 	settings                            Settings
 	directory                           string
 	page, dpi, statusTone               int
@@ -703,9 +703,6 @@ func (u *desktopWindow) refresh() {
 	}
 	// Retain the user's unsaved choices while refreshing device inventories.
 	if s, err := u.preferences(); err == nil {
-		if s != u.settings {
-			u.resumeHost = nil // The host would come back with other settings than the window shows.
-		}
 		u.settings = s
 	}
 	u.work(func() uiResult {
@@ -958,23 +955,33 @@ func (u *desktopWindow) syncUpdate() {
 	u.showErr(u.failedUpdate())
 }
 
-// stopForUpdate stops the host for an install. Setup closes MicDrop once it
-// runs. If it never starts, failedUpdate puts the host back the way the user
-// had it: only a host that was running, and only while the user has not
-// stopped, started or reconfigured it since.
+// stoppedHost is a running host that an install stopped. If the installer
+// never starts, the host runs again unless the user has moved on by then.
+type stoppedHost struct {
+	settings Settings // What the host ran with.
+	shown    Settings // What the settings controls showed,
+	valid    bool     // and whether that could have been saved.
+}
+
+// stopForUpdate stops a running host for an install that has just begun. Setup
+// closes MicDrop once it runs; failedUpdate deals with the other outcome.
 func (u *desktopWindow) stopForUpdate(phase string) {
-	u.resumeHost = nil
+	u.updateErr = nil // An earlier install's failure is out of date now.
 	if phase == "ready" || phase == "starting" {
-		settings := u.settings
-		u.resumeHost = &settings
+		shown, err := u.preferences()
+		u.resumeHost = &stoppedHost{u.settings, shown, err == nil}
 		u.controller.Stop()
 	}
 }
 
 // failedUpdate returns a failed install's error when it is time to show it: no
-// other dialog is open, and the host is back if it is to come back. The host
-// starts once the old one has finished cleaning up and before the error, which
-// stays on screen until someone dismisses it.
+// other dialog is open, and the host that the install stopped is back if it is
+// to come back. That host starts once the old one has finished cleaning up and
+// before the error, which stays on screen until someone dismisses it. It does
+// not come back after a Stop, Start, Save, Import, Forget or Exit, nor while
+// the settings controls show anything other than they did when it stopped: the
+// user has moved on, and the window must not show settings that the host is
+// not running with.
 func (u *desktopWindow) failedUpdate() error {
 	if u.updateErr == nil {
 		u.updateErr = u.updates.TakeError()
@@ -982,14 +989,13 @@ func (u *desktopWindow) failedUpdate() error {
 	if u.updateErr == nil || u.modal || u.closing || u.destroyed {
 		return nil
 	}
-	if u.resumeHost != nil {
+	if host := u.resumeHost; host != nil {
 		if u.busy || u.controller.Snapshot().Phase != "stopped" {
 			return nil
 		}
-		settings := *u.resumeHost
 		u.resumeHost = nil
-		if err := u.controller.Start(settings); err != nil {
-			u.updateErr = errors.Join(u.updateErr, err)
+		if shown, err := u.preferences(); shown == host.shown && (err == nil) == host.valid {
+			_ = u.controller.Start(host.settings)
 		}
 	}
 	err := u.updateErr

@@ -154,6 +154,41 @@ func TestUpdateManagerReportsFailedInstallOnce(t *testing.T) {
 	}
 }
 
+// A failure that nobody has collected must not pass for the next install's.
+func TestUpdateManagerNewInstallDropsEarlierFailure(t *testing.T) {
+	outcomes := make(chan error)
+	m := newUpdateManager(Backend{
+		CanInstall: true,
+		InstallUpdate: func(ctx context.Context, _ updater.Release, _ func(string)) error {
+			select {
+			case err := <-outcomes:
+				return err
+			case <-ctx.Done():
+				return ctx.Err()
+			}
+		},
+	})
+	defer m.Close()
+
+	if !m.StartInstall(testUpdateRelease()) {
+		t.Fatal("StartInstall did not start the install")
+	}
+	outcomes <- errors.New("download interrupted")
+	deadline := time.Now().Add(2 * time.Second)
+	for m.Snapshot().Installing {
+		if time.Now().After(deadline) {
+			t.Fatal("Installing flag did not clear")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if !m.StartInstall(testUpdateRelease()) {
+		t.Fatal("a second install did not start after the first failed")
+	}
+	if err := m.TakeError(); err != nil {
+		t.Fatalf("the earlier failure was reported for a running install: %v", err)
+	}
+}
+
 func TestUpdateManagerReportsNothingAfterClose(t *testing.T) {
 	release := make(chan struct{})
 	m := newUpdateManager(Backend{
