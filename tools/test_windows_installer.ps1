@@ -456,6 +456,135 @@ try {
     Assert-True (-not (Test-Path -LiteralPath (Join-Path $appRoot 'MicDrop.exe'))) 'Maintenance uninstall reinstalled the application.'
     Assert-True (-not $unrelated.HasExited) 'Maintenance uninstall stopped the unrelated fixture.'
     $checks.Add('Reinstall preserves data; setup maintenance uninstall removes the app while preserving unrelated portable startup')
+    # SCRATCH, not for upstream: start the wizard the way MicDrop's Install update does, close it, and see
+    # what the process that MicDrop would be waiting for returns.
+    Add-Type -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Text;
+public static class ScratchCancel {
+    delegate bool EnumProc(IntPtr hwnd, IntPtr lparam);
+    [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc callback, IntPtr lparam);
+    [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr parent, EnumProc callback, IntPtr lparam);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr hwnd, StringBuilder text, int count);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr hwnd, StringBuilder text, int count);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hwnd);
+    [DllImport("user32.dll")] static extern bool IsWindowEnabled(IntPtr hwnd);
+    [DllImport("user32.dll")] static extern IntPtr GetParent(IntPtr hwnd);
+    [DllImport("user32.dll")] static extern int GetDlgCtrlID(IntPtr hwnd);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool PostMessage(IntPtr hwnd, uint message, IntPtr wparam, IntPtr lparam);
+
+    static string ClassOf(IntPtr h) { var s = new StringBuilder(256); GetClassName(h, s, s.Capacity); return s.ToString(); }
+    static string TextOf(IntPtr h) { var s = new StringBuilder(512); GetWindowText(h, s, s.Capacity); return s.ToString(); }
+
+    static IntPtr Wizard(string titlePart) {
+        IntPtr wizard = IntPtr.Zero;
+        EnumWindows((h, l) => {
+            if (ClassOf(h) == "TWizardForm" && TextOf(h).Contains(titlePart) && IsWindowVisible(h)) { wizard = h; return false; }
+            return true;
+        }, IntPtr.Zero);
+        return wizard;
+    }
+
+    // Lists the wizard's visible buttons and texts, or "" when no wizard is up.
+    public static string Describe(string titlePart) {
+        IntPtr wizard = Wizard(titlePart);
+        if (wizard == IntPtr.Zero) return "";
+        uint pid; GetWindowThreadProcessId(wizard, out pid);
+        var texts = new List<string>();
+        EnumChildWindows(wizard, (h, l) => {
+            if (!IsWindowVisible(h)) return true;
+            string cls = ClassOf(h), text = TextOf(h);
+            if (cls == "TNewButton") texts.Add("(" + text + (IsWindowEnabled(h) ? ")" : " disabled)"));
+            else if (cls == "TNewStaticText" && text.Length > 0) texts.Add(text.Length > 70 ? text.Substring(0, 70) + "..." : text);
+            return true;
+        }, IntPtr.Zero);
+        return "pid " + pid + ": " + string.Join(" | ", texts);
+    }
+
+    // Posts a click to the wizard button with this text. Posting does not wait for the box it opens.
+    public static string Click(string titlePart, string buttonText) {
+        IntPtr wizard = Wizard(titlePart);
+        if (wizard == IntPtr.Zero) return "no wizard";
+        IntPtr button = IntPtr.Zero;
+        EnumChildWindows(wizard, (h, l) => {
+            if (IsWindowVisible(h) && IsWindowEnabled(h) && ClassOf(h) == "TNewButton" && TextOf(h).Replace("&", "") == buttonText) { button = h; return false; }
+            return true;
+        }, IntPtr.Zero);
+        if (button == IntPtr.Zero) return "no enabled button " + buttonText;
+        PostMessage(GetParent(button), 0x0111, (IntPtr)(GetDlgCtrlID(button) & 0xFFFF), button);
+        return "clicked " + buttonText;
+    }
+
+    // Answers a standard message box with this title by posting the button id. Returns "" when none is up.
+    public static string Answer(string title, int buttonId) {
+        IntPtr box = IntPtr.Zero;
+        var seen = new List<string>();
+        EnumWindows((h, l) => {
+            if (!IsWindowVisible(h)) return true;
+            string cls = ClassOf(h), text = TextOf(h);
+            if (cls == "#32770" || cls.StartsWith("TMessage") || cls.StartsWith("TTaskDialog")) seen.Add(cls + ":" + text);
+            if (cls == "#32770" && text == title) { box = h; return false; }
+            return true;
+        }, IntPtr.Zero);
+        if (box == IntPtr.Zero) return seen.Count == 0 ? "" : "?other boxes: " + string.Join(", ", seen);
+        var texts = new List<string>();
+        EnumChildWindows(box, (h, l) => { string t = TextOf(h); if (t.Length > 0) texts.Add(ClassOf(h) + ":" + (t.Length > 80 ? t.Substring(0, 80) + "..." : t)); return true; }, IntPtr.Zero);
+        PostMessage(box, 0x0111, (IntPtr)buttonId, IntPtr.Zero);
+        return "answered id " + buttonId + " in box [" + string.Join(" | ", texts) + "]";
+    }
+}
+'@
+    Invoke-Installer 'scratch-install-before-cancel' $setup1 $true
+    foreach ($closeWith in @('Cancel', 'WM_CLOSE')) {
+        Write-Host "SCRATCH cancel ($closeWith): starting the interactive wizard over the installed copy"
+        $cancelLog = Join-Path $reportRoot "scratch-cancel-$closeWith.log"
+        $cancelStart = [Diagnostics.ProcessStartInfo]::new()
+        $cancelStart.FileName = $setup1
+        $cancelStart.UseShellExecute = $false
+        [void]$cancelStart.ArgumentList.Add("/LOG=$cancelLog")
+        $cancelProcess = [Diagnostics.Process]::Start($cancelStart)
+        $page = ''
+        $pageTimer = [Diagnostics.Stopwatch]::StartNew()
+        while (-not $cancelProcess.HasExited -and -not $page -and $pageTimer.Elapsed.TotalSeconds -lt 60) {
+            $page = [ScratchCancel]::Describe($testId)
+            if (-not $page) { Start-Sleep -Milliseconds 250 }
+        }
+        Write-Host "SCRATCH cancel ($closeWith): started pid $($cancelProcess.Id); wizard after $([int]$pageTimer.Elapsed.TotalMilliseconds) ms: $page"
+        Start-Sleep -Seconds 4
+        Write-Host "SCRATCH cancel ($closeWith): the started process has exited while the wizard is open: $($cancelProcess.HasExited)"
+        if ($closeWith -eq 'Cancel') {
+            Write-Host "SCRATCH cancel ($closeWith): $([ScratchCancel]::Click($testId, 'Cancel'))"
+        } else {
+            $wizardProcess = Get-Process | Where-Object { $_.MainWindowTitle -like "*$testId*" } | Select-Object -First 1
+            Write-Host "SCRATCH cancel ($closeWith): CloseMainWindow on pid $($wizardProcess.Id): $($wizardProcess.CloseMainWindow())"
+        }
+        $answer = ''
+        $answerDeadline = [DateTime]::UtcNow.AddSeconds(15)
+        while ((-not $answer -or $answer.StartsWith('?')) -and [DateTime]::UtcNow -lt $answerDeadline -and -not $cancelProcess.HasExited) {
+            $answer = [ScratchCancel]::Answer('Exit Setup', 6)
+            if (-not $answer -or $answer.StartsWith('?')) { Start-Sleep -Milliseconds 200 }
+        }
+        Write-Host "SCRATCH cancel ($closeWith): $answer"
+        $exitTimer = [Diagnostics.Stopwatch]::StartNew()
+        $exited = $cancelProcess.WaitForExit(20000)
+        if (-not $exited) {
+            $cancelProcess.Kill($true); [void]$cancelProcess.WaitForExit(5000)
+            if (Test-Path -LiteralPath $cancelLog) { Get-Content -LiteralPath $cancelLog -Tail 25 | ForEach-Object { Write-Host "SCRATCH LOG: $_" } }
+            throw "SCRATCH cancel ($closeWith): the started process did not exit within 20 seconds."
+        }
+        Write-Host "SCRATCH cancel ($closeWith): the started process exited $([int]$exitTimer.Elapsed.TotalMilliseconds) ms after the answer with code $($cancelProcess.ExitCode)"
+        if (Test-Path -LiteralPath $cancelLog) {
+            Get-Content -LiteralPath $cancelLog | Select-String -Pattern 'Message box|User chose|Got EAbort|Deinitializ|Setup version|exit code' |
+                ForEach-Object { Write-Host "SCRATCH LOG: $($_.Line)" }
+        }
+        Assert-True (Test-Path -LiteralPath (Join-Path $appRoot 'MicDrop.exe')) "SCRATCH cancel ($closeWith): the installed copy is gone."
+    }
+    Invoke-Installer 'scratch-uninstall-after-cancel' $setup1 $true @('/MAINTENANCE=uninstall')
+    Assert-Unregistered
+
     $report.result = 'passed'
     Write-Host 'Windows installer lifecycle checks passed. Real interactive installation and audio remain workstation acceptance.'
 } catch {
