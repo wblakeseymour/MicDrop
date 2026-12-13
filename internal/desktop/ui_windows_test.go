@@ -489,6 +489,58 @@ func TestWindowsUpdateBannerAndCheck(t *testing.T) {
 	beforeManual := checks.Load()
 	send(hwnd, 0x111, uintptr(idCheckUpdatesNow), 0)
 	wait(func() bool { return checks.Load() > beforeManual && isVisible(idUpdateBannerText) })
+
+	// With or without the banner, Phones and the phone settings stay on the
+	// content card at every window height, the minimum included. Under the
+	// banner a short window gives the pairing status the invitation title's row.
+	dpi, _, _ := getDPI.Call(hwnd)
+	overlap := func(a, b rect) bool {
+		return a.Top < b.Bottom && b.Top < a.Bottom && a.Left < b.Right && b.Left < a.Right
+	}
+	checkPhones := func(state string, short bool) {
+		t.Helper()
+		send(hwnd, 0, 0, 0) // Returns once a tick that is laying out has finished.
+		getClientRect.Call(hwnd, uintptr(unsafe.Pointer(&client)))
+		card := client.Bottom - int32(86*dpi/96)
+		for _, id := range []int{idExpiry, idCopy, idApprove, idReject, idPhoneSettingsList, idPhoneSettingsStatus} {
+			if b := boundsOf(id); b.Bottom > card {
+				t.Errorf("%s: control %d ends at %d, below the content card at %d", state, id, b.Bottom, card)
+			}
+		}
+		status, qr, copyLink := boundsOf(idExpiry), boundsOf(idQR), boundsOf(idCopy)
+		if !isVisible(idExpiry) || overlap(status, qr) || overlap(status, copyLink) {
+			t.Errorf("%s: pairing status %+v is hidden or on the QR code %+v or its button %+v", state, status, qr, copyLink)
+		}
+		if isVisible(idInvitationTitle) == short || (short && status.Bottom > qr.Top) || (!short && status.Top < copyLink.Bottom) {
+			t.Errorf("%s: short layout = %v, but the invitation title is visible = %v and the pairing status is at %+v", state, short, isVisible(idInvitationTitle), status)
+		}
+		if rows := (boundsOf(idPhoneList).Bottom - boundsOf(idPhoneList).Top) / int32(24*dpi/96); rows != 4 {
+			t.Errorf("%s: the approved phones list shows %d rows, want 4", state, rows)
+		}
+	}
+	send(hwnd, 0x111, uintptr(idPhones), 0)
+	for _, size := range []struct {
+		width, height uintptr
+		short         bool
+	}{{720, 700, true}, {880, 704, true}, {880, 750, false}} {
+		if ok, _, _ := setWindowPos.Call(hwnd, 0, 0, 0, size.width*dpi/96, size.height*dpi/96, 0x16); ok == 0 {
+			t.Fatal("resize failed")
+		}
+		state := fmt.Sprintf("%dx%d", size.width, size.height)
+		checkPhones(state+" with the banner", size.short)
+		if target := os.Getenv("MICDROP_DESKTOP_PREVIEW_DIR"); target != "" && size.height == 700 {
+			if err := captureWindow(hwnd, target, "update-banner-phones-minimum"); err != nil {
+				t.Error(err)
+			}
+		}
+		send(hwnd, 0x111, uintptr(idUpdateBannerDismiss), 0)
+		wait(func() bool { return !isVisible(idUpdateBannerText) })
+		checkPhones(state+" after Later", false)
+		before := checks.Load()
+		send(hwnd, 0x111, uintptr(idCheckUpdatesNow), 0)
+		wait(func() bool { return checks.Load() > before && isVisible(idUpdateBannerText) })
+		checkPhones(state+" with the banner again", size.short)
+	}
 }
 
 func captureWindow(hwnd uintptr, directory, name string) error {
