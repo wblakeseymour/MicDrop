@@ -47,7 +47,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mutation: [stop, save, arm-while-stopping, ignore-edits, ignore-validity, no-wait-dialog, no-wait-job, no-wait-cleanup, keep-stale-error, reset-on-new-install, exit]
+        mutation: [stop, save, save-then-crash, arm-while-stopping, ignore-edits, ignore-validity, no-wait-dialog, no-wait-job, no-wait-cleanup, keep-stale-error, reset-on-new-install, exit]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -74,3 +74,4 @@ jobs:
           if ($code -eq 0) { throw "Mutation survived: every test still passes." }
           if (-not $out.Contains("--- FAIL: $expect")) { throw "Expected '$expect' to fail." }
           Write-Host "OK: '$expect' fails without this part of the fix."
+          exit 0
