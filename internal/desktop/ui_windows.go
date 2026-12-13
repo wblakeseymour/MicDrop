@@ -1184,6 +1184,8 @@ func (u *desktopWindow) action(id int) {
 			}
 			if u.updates.StartInstall(*snap.Available) {
 				u.stopForUpdate(state.Phase)
+			} else {
+				u.showErr(errors.New("the update on offer changed while you were deciding, so nothing was installed; check the banner and try again"))
 			}
 		} else {
 			if err := updater.ValidateReleaseURL(snap.Available.PageURL); err != nil {
