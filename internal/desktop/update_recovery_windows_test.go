@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 //go:build windows
 
 package desktop
@@ -22,17 +23,17 @@ import (
 // the UI thread: it calls the window's own handlers and failedUpdate, the part
 // of a tick that deals with a failed install.
 type failedInstall struct {
-	t       *testing.T
-	u       *desktopWindow
-	runs    chan Settings // Settings of every host run, in order.
-	cleanup chan struct{} // Closed to let a stopping host finish.
-	fail    chan struct{} // Closed to make the installer fail.
-	failure error
+	t        *testing.T
+	u        *desktopWindow
+	runs     chan Settings // Settings of every host run, in order.
+	cleanup  chan struct{} // Closed to let a stopping host finish.
+	outcomes chan error    // How the running install ends.
+	failure  error
 }
 
 func newFailedInstall(t *testing.T) *failedInstall {
 	t.Helper()
-	f := &failedInstall{t: t, runs: make(chan Settings, 8), cleanup: make(chan struct{}), fail: make(chan struct{}),
+	f := &failedInstall{t: t, runs: make(chan Settings, 8), cleanup: make(chan struct{}), outcomes: make(chan error),
 		failure: errors.New("installer signature did not match")}
 	controller := NewController(Backend{Run: func(ctx context.Context, s Settings, _ <-chan Command, emit func(Event)) error {
 		f.runs <- s
@@ -41,9 +42,13 @@ func newFailedInstall(t *testing.T) *failedInstall {
 		<-f.cleanup
 		return nil
 	}})
-	updates := newUpdateManager(Backend{CanInstall: true, InstallUpdate: func(context.Context, updater.Release, func(string)) error {
-		<-f.fail
-		return f.failure
+	updates := newUpdateManager(Backend{CanInstall: true, InstallUpdate: func(ctx context.Context, _ updater.Release, _ func(string)) error {
+		select {
+		case err := <-f.outcomes:
+			return err
+		case <-ctx.Done(): // Exit cancels a running install.
+			return ctx.Err()
+		}
 	}})
 	f.u = &desktopWindow{controller: controller, updates: updates, settings: Defaults(), directory: t.TempDir()}
 	t.Cleanup(func() {
@@ -120,9 +125,15 @@ func (f *failedInstall) settled() {
 	f.await("the host to settle", func() bool { return f.phase() != "stopping" })
 }
 
-func (f *failedInstall) failInstall() {
+// failInstall ends the running install with err, if one is still running.
+func (f *failedInstall) failInstall(err error) {
 	f.t.Helper()
-	close(f.fail)
+	if f.u.updates.Snapshot().Installing {
+		select {
+		case f.outcomes <- err:
+		case <-f.u.updates.ctx.Done(): // Exit cancelled it.
+		}
+	}
 	f.await("the install to end", func() bool { return !f.u.updates.Snapshot().Installing })
 }
 
@@ -190,14 +201,20 @@ func TestFailedInstallPutsTheHostBackUnlessTheUserMovedOn(t *testing.T) {
 			}
 			f.nextRun(original)
 		}, phase: "ready"},
-		{name: "Exit", then: func(f *failedInstall) { f.u.action(idExit) }, phase: "stopped", quiet: true},
+		{name: "Exit while the failure waits for the old host", then: func(f *failedInstall) {
+			f.failInstall(f.failure)
+			if err := f.u.failedUpdate(); err != nil {
+				f.t.Fatalf("the failure was reported while the old host was cleaning up: %v", err)
+			}
+			f.u.action(idExit)
+		}, phase: "stopped", quiet: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newFailedInstall(t)
 			f.confirmInstall()
 			tc.then(f)
 			f.settled()
-			f.failInstall()
+			f.failInstall(f.failure)
 			err := f.u.failedUpdate()
 			if tc.quiet {
 				if err != nil {
@@ -229,7 +246,7 @@ func TestFailedInstallLeavesAStopThatWasUnderWay(t *testing.T) {
 	}
 	f.confirmInstall()
 	f.stopped()
-	f.failInstall()
+	f.failInstall(f.failure)
 	if err := f.u.failedUpdate(); !errors.Is(err, f.failure) {
 		t.Fatalf("the failure was not reported: %v", err)
 	}
@@ -237,6 +254,36 @@ func TestFailedInstallLeavesAStopThatWasUnderWay(t *testing.T) {
 	if f.phase() != "stopped" {
 		t.Fatal("the user's Stop was undone")
 	}
+}
+
+// A failure that has not been shown yet is out of date once the user starts
+// another install: it must neither be shown nor put the host back while that
+// install is running. The host is still owed its restart if that one fails.
+func TestFailedInstallYieldsToTheNextInstall(t *testing.T) {
+	f := newFailedInstall(t)
+	f.confirmInstall()
+	f.failInstall(errors.New("download interrupted"))
+	if err := f.u.failedUpdate(); err != nil {
+		t.Fatalf("the failure was reported while the old host was cleaning up: %v", err)
+	}
+	f.confirmInstall()
+	f.stopped()
+	for range 3 {
+		if err := f.u.failedUpdate(); err != nil {
+			t.Fatalf("the earlier failure was reported during the next install: %v", err)
+		}
+	}
+	select {
+	case s := <-f.runs:
+		t.Fatalf("host started on port %d during the next install", s.Port)
+	case <-time.After(50 * time.Millisecond):
+	}
+	f.failInstall(f.failure)
+	if err := f.u.failedUpdate(); !errors.Is(err, f.failure) {
+		t.Fatalf("the next install's failure was not reported: %v", err)
+	}
+	f.nextRun(Defaults().Port)
+	f.noRun()
 }
 
 // The restart waits for the old host's cleanup, for an open dialog and for a
@@ -254,7 +301,7 @@ func TestFailedInstallWaitsBeforeItPutsTheHostBack(t *testing.T) {
 				f.stopped()
 				f.u.busy = true
 			}
-			f.failInstall()
+			f.failInstall(f.failure)
 			for range 3 {
 				if err := f.u.failedUpdate(); err != nil {
 					t.Fatalf("the failure was reported during the %s: %v", hold, err)
@@ -278,8 +325,8 @@ func TestFailedInstallWaitsBeforeItPutsTheHostBack(t *testing.T) {
 
 // The same recovery in a real window, with its message boxes answered the way
 // a user would: the host is back while the error is still on screen, and an
-// edit that was never saved keeps the host stopped instead of leaving the
-// window showing a port that the host is not using.
+// edit that was never saved keeps the host stopped, so that the window never
+// shows a port that the host is not using.
 func TestWindowsFailedInstallRecovery(t *testing.T) {
 	prevDelay := updateAutoCheckDelay
 	updateAutoCheckDelay = 0
@@ -456,29 +503,34 @@ func TestWindowsFailedInstallRecovery(t *testing.T) {
 	answer(failure.Error(), dismiss)
 	status("Ready for a paired phone")
 
-	install()
-	status("Stopped")
-	wait("an editable port", func() bool {
-		style, _, _ := user32.NewProc("GetWindowLongPtrW").Call(child(idPort), ^uintptr(15)) // GWL_STYLE
-		return style&0x800 == 0                                                              // ES_READONLY
-	})
-	edited := first.Port + 1
-	setText(child(idPort), strconv.Itoa(edited))
-	failInstall()
-	answer(failure.Error(), dismiss)
-	select {
-	case s := <-runs:
-		t.Fatalf("host came back on port %d although the window shows %d", s.Port, edited)
-	case <-time.After(600 * time.Millisecond):
-	}
-	if got := textAt(child(idStatus)); got != "Stopped" {
-		t.Fatalf("status = %q, want Stopped", got)
-	}
-	if got := textAt(child(idPort)); got != strconv.Itoa(edited) {
-		t.Fatalf("the unsaved port became %q", got)
-	}
-	send(hwnd, 0x111, uintptr(idStart), 0)
-	if s := nextRun(); s.Port != edited {
-		t.Fatalf("Start used port %d, want the edited %d", s.Port, edited)
+	// The port was edited but never saved: once to another port, once to
+	// something that could not be saved at all.
+	for _, typed := range []string{strconv.Itoa(first.Port + 1), ""} {
+		install()
+		status("Stopped")
+		wait("an editable port", func() bool {
+			style, _, _ := user32.NewProc("GetWindowLongPtrW").Call(child(idPort), ^uintptr(15)) // GWL_STYLE
+			return style&0x800 == 0                                                              // ES_READONLY
+		})
+		setText(child(idPort), typed)
+		failInstall()
+		answer(failure.Error(), dismiss)
+		select {
+		case s := <-runs:
+			t.Fatalf("host came back on port %d although the window shows %q", s.Port, typed)
+		case <-time.After(300 * time.Millisecond):
+		}
+		if got := textAt(child(idStatus)); got != "Stopped" {
+			t.Fatalf("status = %q with the port showing %q, want Stopped", got, typed)
+		}
+		if got := textAt(child(idPort)); got != typed {
+			t.Fatalf("the unsaved port %q became %q", typed, got)
+		}
+		setText(child(idPort), strconv.Itoa(first.Port))
+		send(hwnd, 0x111, uintptr(idStart), 0)
+		if again := nextRun(); again.Port != first.Port {
+			t.Fatalf("Start ran the host on port %d, want %d", again.Port, first.Port)
+		}
+		status("Ready for a paired phone")
 	}
 }

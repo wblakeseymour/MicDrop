@@ -678,7 +678,7 @@ func (u *desktopWindow) saveSettings(s Settings) error {
 	if err := SaveSettings(u.directory, s); err != nil {
 		return err
 	}
-	u.resumeHost = nil // A Save or Start after the install began is the newer choice.
+	u.resumeHost = nil // See failedUpdate: a Save or Start is the newer choice.
 	u.settings = s
 	u.updates.SetAutoCheck(s.CheckUpdates)
 	return nil
@@ -977,11 +977,10 @@ func (u *desktopWindow) stopForUpdate(phase string) {
 // failedUpdate returns a failed install's error when it is time to show it: no
 // other dialog is open, and the host that the install stopped is back if it is
 // to come back. That host starts once the old one has finished cleaning up and
-// before the error, which stays on screen until someone dismisses it. It does
-// not come back after a Stop, Start, Save, Import, Forget or Exit, nor while
-// the settings controls show anything other than they did when it stopped: the
-// user has moved on, and the window must not show settings that the host is
-// not running with.
+// before the error, which stays on screen until someone dismisses it. A Stop,
+// Start, Save, Import, Forget or Exit since then is the user's newer choice,
+// and so is any edit to the settings controls, saved or not: the window must
+// not show settings that the host is not running with.
 func (u *desktopWindow) failedUpdate() error {
 	if u.updateErr == nil {
 		u.updateErr = u.updates.TakeError()
@@ -990,7 +989,7 @@ func (u *desktopWindow) failedUpdate() error {
 		return nil
 	}
 	if host := u.resumeHost; host != nil {
-		if u.busy || u.controller.Snapshot().Phase != "stopped" {
+		if u.busy || u.controller.Snapshot().Phase == "stopping" {
 			return nil
 		}
 		u.resumeHost = nil
