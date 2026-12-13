@@ -518,6 +518,42 @@ func TestWindowsUpdateBannerAndCheck(t *testing.T) {
 			t.Errorf("%s: the approved phones list shows %d rows, want 4", state, rows)
 		}
 	}
+	// SCRATCH (not for upstream): numbers and pictures.
+	scratchLog := func(state string) {
+		send(hwnd, 0, 0, 0)
+		getClientRect.Call(hwnd, uintptr(unsafe.Pointer(&client)))
+		ys := func(id int) string { b := boundsOf(id); return fmt.Sprintf("%d..%d", b.Top, b.Bottom) }
+		t.Logf("SCRATCH %s: client=%dx%d card=%d footer=%s | title(vis=%v)=%s status=%s qr=%s copy=%s | list=%s pair=%s pending=%s approve=%s | settingsList=%s settingsStatus=%s(w=%d) | options=%s connection=%s",
+			state, client.Right, client.Bottom, client.Bottom-int32(86*dpi/96), ys(idMessage), isVisible(idInvitationTitle), ys(idInvitationTitle), ys(idExpiry), ys(idQR), ys(idCopy),
+			ys(idPhoneList), ys(idPair), ys(idPending), ys(idApprove), ys(idPhoneSettingsList), ys(idPhoneSettingsStatus), boundsOf(idPhoneSettingsStatus).Right-boundsOf(idPhoneSettingsStatus).Left, ys(idCheckUpdatesNow), ys(idForget))
+	}
+	scratchText := func(state string) {
+		h := child(idPhoneSettingsStatus)
+		b := boundsOf(idPhoneSettingsStatus)
+		dc, _, _ := user32.NewProc("GetDC").Call(h)
+		font := send(h, 0x31, 0, 0)
+		old, _, _ := gdi32.NewProc("SelectObject").Call(dc, font)
+		for _, text := range []string{
+			"Only this setting is sent; mic consent and phone permissions stay on the phone.",
+			"Enable ‘Allow computer to change phone settings’ on the phone to edit here.",
+			"Settings changed or unconfirmed. Reload before making another change.",
+			"The phone did not confirm the update. Reload its settings before trying again.",
+			"Update MicDrop on the phone and reconnect to edit settings from this computer.",
+			"Available only while connected. Resume or reconnect it to make changes.",
+			"‘Allow computer to change phone settings’ was disabled on the phone.",
+			"the phone connection changed; reload its settings before saving",
+			"Some settings could not be applied. Reload the phone settings.",
+			strings.Repeat("Three hundred characters of acknowledgment text from the phone. ", 5)[:300],
+		} {
+			r := rect{Right: b.Right - b.Left}
+			w := wide(text)
+			user32.NewProc("DrawTextW").Call(dc, uintptr(unsafe.Pointer(w)), ^uintptr(0), uintptr(unsafe.Pointer(&r)), 0x400|0x10)
+			runtime.KeepAlive(w)
+			t.Logf("SCRATCH %s: status text needs %dx%d in %dx%d: %.40s", state, r.Right, r.Bottom, b.Right-b.Left, b.Bottom-b.Top, text)
+		}
+		gdi32.NewProc("SelectObject").Call(dc, old)
+		user32.NewProc("ReleaseDC").Call(h, dc)
+	}
 	send(hwnd, 0x111, uintptr(idPhones), 0)
 	for _, size := range []struct {
 		width, height uintptr
@@ -528,6 +564,13 @@ func TestWindowsUpdateBannerAndCheck(t *testing.T) {
 		}
 		state := fmt.Sprintf("%dx%d", size.width, size.height)
 		checkPhones(state+" with the banner", size.short)
+		scratchLog(state + " banner")
+		scratchText(state + " banner")
+		if target := os.Getenv("MICDROP_DESKTOP_PREVIEW_DIR"); target != "" {
+			if err := captureWindow(hwnd, target, fmt.Sprintf("scratch-phones-%dx%d-banner", size.width, size.height)); err != nil {
+				t.Error(err)
+			}
+		}
 		if target := os.Getenv("MICDROP_DESKTOP_PREVIEW_DIR"); target != "" && size.height == 700 {
 			if err := captureWindow(hwnd, target, "update-banner-phones-minimum"); err != nil {
 				t.Error(err)
@@ -536,6 +579,12 @@ func TestWindowsUpdateBannerAndCheck(t *testing.T) {
 		send(hwnd, 0x111, uintptr(idUpdateBannerDismiss), 0)
 		wait(func() bool { return !isVisible(idUpdateBannerText) })
 		checkPhones(state+" after Later", false)
+		scratchLog(state + " no banner")
+		if target := os.Getenv("MICDROP_DESKTOP_PREVIEW_DIR"); target != "" && size.height == 700 {
+			if err := captureWindow(hwnd, target, "scratch-phones-720x700-no-banner"); err != nil {
+				t.Error(err)
+			}
+		}
 		before := checks.Load()
 		send(hwnd, 0x111, uintptr(idCheckUpdatesNow), 0)
 		wait(func() bool { return checks.Load() > before && isVisible(idUpdateBannerText) })
