@@ -1,4 +1,5 @@
-# SCRATCH, not for upstream: runs the desktop package's Windows tests quickly.
+# SCRATCH, not for upstream: runs the desktop package's Windows tests quickly,
+# and checks that each new test fails when its part of the fix is broken.
 name: Scratch desktop tests
 
 on:
@@ -39,3 +40,37 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'A repeat failed.' }
           go test -count=1 ./internal/desktop ./internal/updater
           if ($LASTEXITCODE -ne 0) { throw 'The packages failed.' }
+
+  mutations:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        mutation: [stop, save, arm-while-stopping, ignore-edits, ignore-validity, no-wait-dialog, no-wait-job, no-wait-cleanup, keep-stale-error, reset-on-new-install, exit]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: The matching test fails without this part of the fix
+        shell: pwsh
+        run: |
+          $DesktopTestResource = Join-Path $PWD 'internal/desktop/desktop_test_windows_amd64.syso'
+          Push-Location apps/windows-host/resources
+          try {
+            windres desktop.rc -O coff -o $DesktopTestResource
+            if ($LASTEXITCODE -ne 0) { throw 'Could not compile the desktop test manifest.' }
+          } finally { Pop-Location }
+          $expect = python scratch_mutate.py '${{ matrix.mutation }}'
+          if ($LASTEXITCODE -ne 0) { throw 'The mutation did not apply.' }
+          git diff --stat
+          $out = (go test -count=1 -v -run 'FailedInstall' ./internal/desktop 2>&1 | Out-String)
+          $code = $LASTEXITCODE
+          Write-Host $out
+          if ($code -eq 0) { throw "Mutation survived: every test still passes." }
+          if (-not $out.Contains("--- FAIL: $expect")) { throw "Expected '$expect' to fail." }
+          Write-Host "OK: '$expect' fails without this part of the fix."
