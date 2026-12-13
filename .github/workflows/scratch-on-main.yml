@@ -1,0 +1,37 @@
+# SCRATCH, not for upstream: runs the new real-window test against main's code.
+name: Scratch real-window test on main
+
+on:
+  push:
+    branches:
+      - 'scratch/failed-update-on-main'
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: The real-window test on main
+        shell: pwsh
+        run: |
+          $DesktopTestResource = Join-Path $PWD 'internal/desktop/desktop_test_windows_amd64.syso'
+          Push-Location apps/windows-host/resources
+          try {
+            windres desktop.rc -O coff -o $DesktopTestResource
+            if ($LASTEXITCODE -ne 0) { throw 'Could not compile the desktop test manifest.' }
+          } finally { Pop-Location }
+          $out = (go test -count=1 -v -run 'TestWindowsFailedInstallRecovery' ./internal/desktop 2>&1 | Out-String)
+          $code = $LASTEXITCODE
+          Write-Host $out
+          Write-Host "go test exit code on main: $code"
+          exit 0
