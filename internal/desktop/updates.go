@@ -188,6 +188,13 @@ func (m *updateManager) runCheck(manual bool) {
 		m.mu.Unlock()
 		return
 	}
+	if m.installing {
+		// An install began while this check was under way. The banner and the
+		// status are its progress now, and the user confirmed that release.
+		m.mu.Unlock()
+		m.notifyWake()
+		return
+	}
 	if err != nil {
 		if manual {
 			m.statusText = "Update check failed: " + err.Error()
@@ -245,15 +252,16 @@ func (m *updateManager) Dismiss() {
 }
 
 // StartInstall downloads, verifies, and launches the platform installer in the background.
-// It reports whether an install was started. If the installer then does not start (a failed
-// download, check or launch) and the manager is not closing, TakeError returns the reason once
-// Installing has cleared.
+// It reports whether an install was started. rel must still be the release on offer: a check
+// can end while the user is being asked, and what they confirmed may have been withdrawn or
+// replaced by then. If the installer then does not start (a failed download, check or launch)
+// and the manager is not closing, TakeError returns the reason once Installing has cleared.
 func (m *updateManager) StartInstall(rel updater.Release) bool {
 	if m == nil || m.backend.InstallUpdate == nil {
 		return false
 	}
 	m.mu.Lock()
-	if m.installing || m.ctx.Err() != nil {
+	if m.installing || m.ctx.Err() != nil || m.available == nil || *m.available != rel {
 		m.mu.Unlock()
 		return false
 	}

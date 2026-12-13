@@ -11,6 +11,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 	"unsafe"
@@ -47,7 +48,7 @@ func newFailedInstall(t *testing.T) *failedInstall {
 		<-f.cleanup
 		return nil
 	}})
-	updates := newUpdateManager(Backend{CanInstall: true, InstallUpdate: func(ctx context.Context, _ updater.Release, _ func(string)) error {
+	updates := offering(Backend{CanInstall: true, InstallUpdate: func(ctx context.Context, _ updater.Release, _ func(string)) error {
 		select {
 		case err := <-f.outcomes:
 			return err
@@ -346,24 +347,37 @@ func TestFailedInstallWaitsBeforeItPutsTheHostBack(t *testing.T) {
 	}
 }
 
-// The same recovery in a real window, with its message boxes answered the way
-// a user would: the host is back while the error is still on screen, and an
-// edit that was never saved keeps the host stopped, so that the window never
-// shows a port that the host is not using.
-func TestWindowsFailedInstallRecovery(t *testing.T) {
+// installWindow is a real window with its host running and an update on offer.
+// Its tests answer the message boxes the way a user would.
+type installWindow struct {
+	t         *testing.T
+	hwnd      uintptr
+	runs      chan Settings // Settings of every host run, in order.
+	outcomes  chan error    // How the running install ends.
+	installs  atomic.Int32  // Installs that reached the installer.
+	withdrawn atomic.Bool   // The next check finds nothing newer.
+	finished  chan error    // The window's message loop has ended.
+	first     Settings      // What the host was started with.
+	failure   error
+}
+
+const (
+	boxYes     = 6 // IDYES
+	boxDismiss = 2 // Windows files the only button of an OK box under IDCANCEL.
+)
+
+func newInstallWindow(t *testing.T) *installWindow {
+	t.Helper()
 	prevDelay := updateAutoCheckDelay
 	updateAutoCheckDelay = 0
-	defer func() { updateAutoCheckDelay = prevDelay }()
+	t.Cleanup(func() { updateAutoCheckDelay = prevDelay })
 
-	class := fmt.Sprintf("MicDrop.Desktop.RecoveryTest.%d.%d", os.Getpid(), time.Now().UnixNano())
-	runs := make(chan Settings, 8)
-	fail := make(chan struct{})
-	finished := make(chan error, 1)
-	failure := errors.New("installer signature did not match (test fixture)")
+	w := &installWindow{t: t, runs: make(chan Settings, 8), outcomes: make(chan error), finished: make(chan error, 1),
+		failure: errors.New("installer signature did not match (test fixture)")}
 	backend := Backend{
 		Run: func(ctx context.Context, s Settings, _ <-chan Command, emit func(Event)) error {
 			emit(Event{Kind: "ready", Message: "LAN control ready (test host)"})
-			runs <- s
+			w.runs <- s
 			<-ctx.Done()
 			return nil
 		},
@@ -373,13 +387,17 @@ func TestWindowsFailedInstallRecovery(t *testing.T) {
 		RemoteStatus: func() (string, error) { return "No remote configuration imported", nil },
 		CanInstall:   true,
 		CheckUpdate: func(context.Context, bool) (*updater.Release, error) {
+			if w.withdrawn.Load() {
+				return nil, nil
+			}
 			release := testUpdateRelease()
 			return &release, nil
 		},
 		InstallUpdate: func(ctx context.Context, _ updater.Release, _ func(string)) error {
+			w.installs.Add(1)
 			select {
-			case <-fail:
-				return failure
+			case err := <-w.outcomes:
+				return err
 			case <-ctx.Done():
 				return ctx.Err()
 			}
@@ -391,56 +409,19 @@ func TestWindowsFailedInstallRecovery(t *testing.T) {
 	if err := SaveSettings(directory, settings); err != nil {
 		t.Fatal(err)
 	}
-	go func() { finished <- runWindow(backend, directory, true, class) }()
-
-	nextRun := func() Settings {
-		t.Helper()
-		select {
-		case s := <-runs:
-			return s
-		case err := <-finished:
-			t.Fatalf("recovery test window closed: %v", err)
-		case <-time.After(10 * time.Second):
-			t.Fatal("the host did not start")
-		}
-		return Settings{}
-	}
-	first := nextRun()
+	class := fmt.Sprintf("MicDrop.Desktop.InstallTest.%d.%d", os.Getpid(), time.Now().UnixNano())
+	go func() { w.finished <- runWindow(backend, directory, true, class) }()
+	w.first = w.nextRun()
 	classPtr := wide(class)
-	hwnd, _, _ := findWindow.Call(uintptr(unsafe.Pointer(classPtr)), 0)
+	w.hwnd, _, _ = findWindow.Call(uintptr(unsafe.Pointer(classPtr)), 0)
 	runtime.KeepAlive(classPtr)
-	if hwnd == 0 {
-		t.Fatal("owned recovery test window missing")
+	if w.hwnd == 0 {
+		t.Fatal("owned install test window missing")
 	}
-	send(hwnd, wmShow, 0, 0)
-
-	findWindowEx, getWindow := user32.NewProc("FindWindowExW"), user32.NewProc("GetWindow")
-	// dialog returns the message box that the window has open and its text.
-	dialog := func() (uintptr, string) {
-		box, label := wide("#32770"), wide("Static")
-		defer runtime.KeepAlive(box)
-		defer runtime.KeepAlive(label)
-		for d := uintptr(0); ; {
-			d, _, _ = findWindowEx.Call(0, d, uintptr(unsafe.Pointer(box)), 0)
-			if d == 0 {
-				return 0, ""
-			}
-			if owner, _, _ := getWindow.Call(d, 4); owner != hwnd { // GW_OWNER
-				continue
-			}
-			var text strings.Builder
-			for c := uintptr(0); ; {
-				c, _, _ = findWindowEx.Call(d, c, uintptr(unsafe.Pointer(label)), 0)
-				if c == 0 {
-					return d, text.String()
-				}
-				text.WriteString(textAt(c))
-			}
-		}
-	}
-	defer func() {
+	send(w.hwnd, wmShow, 0, 0)
+	t.Cleanup(func() {
 		for range 20 {
-			d, _ := dialog()
+			d, _ := w.dialog()
 			if d == 0 {
 				break
 			}
@@ -449,111 +430,193 @@ func TestWindowsFailedInstallRecovery(t *testing.T) {
 			}
 			time.Sleep(50 * time.Millisecond)
 		}
-		postMessage.Call(hwnd, 0x111, uintptr(idExit), 0)
+		postMessage.Call(w.hwnd, 0x111, uintptr(idExit), 0)
 		select {
-		case err := <-finished:
+		case err := <-w.finished:
 			if err != nil {
 				t.Error(err)
 			}
 		case <-time.After(10 * time.Second):
-			t.Error("recovery test desktop Exit did not finish cleanup")
+			t.Error("install test desktop Exit did not finish cleanup")
 		}
-	}()
+	})
+	w.status("Ready for a paired phone")
+	return w
+}
 
-	child := func(id int) uintptr {
-		h, _, _ := user32.NewProc("GetDlgItem").Call(hwnd, uintptr(id))
-		if h == 0 {
-			t.Fatalf("missing native control %d", id)
-		}
-		return h
+func (w *installWindow) nextRun() Settings {
+	w.t.Helper()
+	select {
+	case s := <-w.runs:
+		return s
+	case err := <-w.finished:
+		w.t.Fatalf("install test window closed: %v", err)
+	case <-time.After(10 * time.Second):
+		w.t.Fatal("the host did not start")
 	}
-	wait := func(what string, condition func() bool) {
-		t.Helper()
-		end := time.Now().Add(5 * time.Second)
-		for !condition() {
-			if time.Now().After(end) {
-				_, open := dialog()
-				t.Fatalf("timed out waiting for %s (status %q, open message box %q)", what, textAt(child(idStatus)), open)
+	return Settings{}
+}
+
+// noRun fails if the host starts although the window gave it no reason to.
+func (w *installWindow) noRun(why string) {
+	w.t.Helper()
+	select {
+	case s := <-w.runs:
+		w.t.Fatalf("host came back on port %d although %s", s.Port, why)
+	case <-time.After(300 * time.Millisecond):
+	}
+}
+
+// dialog returns the message box that the window has open and its text.
+func (w *installWindow) dialog() (uintptr, string) {
+	findWindowEx, getWindow := user32.NewProc("FindWindowExW"), user32.NewProc("GetWindow")
+	box, label := wide("#32770"), wide("Static")
+	defer runtime.KeepAlive(box)
+	defer runtime.KeepAlive(label)
+	for d := uintptr(0); ; {
+		d, _, _ = findWindowEx.Call(0, d, uintptr(unsafe.Pointer(box)), 0)
+		if d == 0 {
+			return 0, ""
+		}
+		if owner, _, _ := getWindow.Call(d, 4); owner != w.hwnd { // GW_OWNER
+			continue
+		}
+		var text strings.Builder
+		for c := uintptr(0); ; {
+			c, _, _ = findWindowEx.Call(d, c, uintptr(unsafe.Pointer(label)), 0)
+			if c == 0 {
+				return d, text.String()
 			}
-			time.Sleep(20 * time.Millisecond)
+			text.WriteString(textAt(c))
 		}
 	}
-	// answer presses a button of the message box whose text contains want.
-	answer := func(want string, button uintptr) {
-		t.Helper()
-		var d uintptr
-		wait("a message box saying "+want, func() bool {
-			var text string
-			d, text = dialog()
-			return d != 0 && strings.Contains(text, want)
-		})
-		postMessage.Call(d, 0x111, button, 0)
-		wait("that message box to close", func() bool {
-			open, _ := dialog()
-			return open != d
-		})
-	}
-	const yes, dismiss = 6, 2 // IDYES; Windows files the only button of an OK box under IDCANCEL.
-	install := func() {
-		t.Helper()
-		wait("the Install update button", func() bool {
-			enabled, _, _ := user32.NewProc("IsWindowEnabled").Call(child(idUpdateBannerAction))
-			return enabled != 0 && textAt(child(idUpdateBannerAction)) == "Install update"
-		})
-		postMessage.Call(hwnd, 0x111, uintptr(idUpdateBannerAction), 0)
-		answer("Download and install MicDrop", yes)
-	}
-	failInstall := func() {
-		t.Helper()
-		select {
-		case fail <- struct{}{}:
-		case <-time.After(5 * time.Second):
-			t.Fatal("no install was running")
-		}
-	}
-	status := func(want string) {
-		t.Helper()
-		wait("the status "+want, func() bool { return textAt(child(idStatus)) == want })
-	}
+}
 
-	status("Ready for a paired phone")
-	install()
-	failInstall()
-	// The error box is still open when the host is back.
-	if again := nextRun(); again != first {
-		t.Fatalf("host came back with %+v, want %+v", again, first)
+func (w *installWindow) child(id int) uintptr {
+	h, _, _ := user32.NewProc("GetDlgItem").Call(w.hwnd, uintptr(id))
+	if h == 0 {
+		w.t.Fatalf("missing native control %d", id)
 	}
-	answer(failure.Error(), dismiss)
-	status("Ready for a paired phone")
+	return h
+}
+
+func (w *installWindow) wait(what string, condition func() bool) {
+	w.t.Helper()
+	end := time.Now().Add(5 * time.Second)
+	for !condition() {
+		if time.Now().After(end) {
+			_, open := w.dialog()
+			w.t.Fatalf("timed out waiting for %s (status %q, open message box %q)", what, textAt(w.child(idStatus)), open)
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+}
+
+func (w *installWindow) status(want string) {
+	w.t.Helper()
+	w.wait("the status "+want, func() bool { return textAt(w.child(idStatus)) == want })
+}
+
+// box waits for the message box whose text contains want.
+func (w *installWindow) box(want string) uintptr {
+	w.t.Helper()
+	var d uintptr
+	w.wait("a message box saying "+want, func() bool {
+		var text string
+		d, text = w.dialog()
+		return d != 0 && strings.Contains(text, want)
+	})
+	return d
+}
+
+// press presses a button of a message box and waits for the box to close.
+func (w *installWindow) press(d, button uintptr) {
+	w.t.Helper()
+	postMessage.Call(d, 0x111, button, 0)
+	w.wait("that message box to close", func() bool {
+		open, _ := w.dialog()
+		return open != d
+	})
+}
+
+// askToInstall presses Install update and returns the question it asks.
+func (w *installWindow) askToInstall() uintptr {
+	w.t.Helper()
+	w.wait("the Install update button", func() bool {
+		enabled, _, _ := user32.NewProc("IsWindowEnabled").Call(w.child(idUpdateBannerAction))
+		return enabled != 0 && textAt(w.child(idUpdateBannerAction)) == "Install update"
+	})
+	postMessage.Call(w.hwnd, 0x111, uintptr(idUpdateBannerAction), 0)
+	return w.box("Download and install MicDrop")
+}
+
+// failInstall makes the running install fail.
+func (w *installWindow) failInstall() {
+	w.t.Helper()
+	select {
+	case w.outcomes <- w.failure:
+	case <-time.After(5 * time.Second):
+		w.t.Fatal("no install was running")
+	}
+}
+
+// The same recovery in a real window: the host is back while the error is
+// still on screen, and an edit that was never saved keeps the host stopped, so
+// that the window never shows a port that the host is not using.
+func TestWindowsFailedInstallRecovery(t *testing.T) {
+	w := newInstallWindow(t)
+	w.press(w.askToInstall(), boxYes)
+	w.failInstall()
+	// The error box is still open when the host is back.
+	if again := w.nextRun(); again != w.first {
+		t.Fatalf("host came back with %+v, want %+v", again, w.first)
+	}
+	w.press(w.box(w.failure.Error()), boxDismiss)
+	w.status("Ready for a paired phone")
 
 	// The port was edited but never saved: once to another port, once to
 	// something that could not be saved at all.
-	for _, typed := range []string{strconv.Itoa(first.Port + 1), ""} {
-		install()
-		status("Stopped")
-		wait("an editable port", func() bool {
-			style, _, _ := user32.NewProc("GetWindowLongPtrW").Call(child(idPort), ^uintptr(15)) // GWL_STYLE
-			return style&0x800 == 0                                                              // ES_READONLY
+	for _, typed := range []string{strconv.Itoa(w.first.Port + 1), ""} {
+		w.press(w.askToInstall(), boxYes)
+		w.status("Stopped")
+		w.wait("an editable port", func() bool {
+			style, _, _ := user32.NewProc("GetWindowLongPtrW").Call(w.child(idPort), ^uintptr(15)) // GWL_STYLE
+			return style&0x800 == 0                                                                // ES_READONLY
 		})
-		setText(child(idPort), typed)
-		failInstall()
-		answer(failure.Error(), dismiss)
-		select {
-		case s := <-runs:
-			t.Fatalf("host came back on port %d although the window shows %q", s.Port, typed)
-		case <-time.After(300 * time.Millisecond):
-		}
-		if got := textAt(child(idStatus)); got != "Stopped" {
+		setText(w.child(idPort), typed)
+		w.failInstall()
+		w.press(w.box(w.failure.Error()), boxDismiss)
+		w.noRun(fmt.Sprintf("the window shows the port %q", typed))
+		if got := textAt(w.child(idStatus)); got != "Stopped" {
 			t.Fatalf("status = %q with the port showing %q, want Stopped", got, typed)
 		}
-		if got := textAt(child(idPort)); got != typed {
+		if got := textAt(w.child(idPort)); got != typed {
 			t.Fatalf("the unsaved port %q became %q", typed, got)
 		}
-		setText(child(idPort), strconv.Itoa(first.Port))
-		send(hwnd, 0x111, uintptr(idStart), 0)
-		if again := nextRun(); again.Port != first.Port {
-			t.Fatalf("Start ran the host on port %d, want %d", again.Port, first.Port)
+		setText(w.child(idPort), strconv.Itoa(w.first.Port))
+		send(w.hwnd, 0x111, uintptr(idStart), 0)
+		if again := w.nextRun(); again.Port != w.first.Port {
+			t.Fatalf("Start ran the host on port %d, want %d", again.Port, w.first.Port)
 		}
-		status("Ready for a paired phone")
+		w.status("Ready for a paired phone")
+	}
+}
+
+// A check can end while Install update is asking its question. If the release
+// in the question is no longer on offer by the time the answer is Yes, nothing
+// is installed, the host keeps running, and the window says why.
+func TestWindowsInstallUpdateOfferWithdrawnWhileAsking(t *testing.T) {
+	w := newInstallWindow(t)
+	question := w.askToInstall()
+	w.withdrawn.Store(true)
+	activeWindow.updates.runCheck(true)
+	w.press(question, boxYes)
+	w.press(w.box("changed while you were deciding"), boxDismiss)
+	w.noRun("nothing stopped it")
+	if got := textAt(w.child(idStatus)); got != "Ready for a paired phone" {
+		t.Fatalf("status = %q, want the host still running", got)
+	}
+	if n := w.installs.Load(); n != 0 {
+		t.Fatalf("%d installs reached the installer", n)
 	}
 }
