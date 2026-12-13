@@ -206,7 +206,7 @@ When a newer stable release is available, MicDrop shows a dismissible banner at 
 - **Installed, Authenticode-signed Windows copies** (installed via `MicDrop-<version>-windows-x64-setup.exe` with `unins000.exe` and `payload-manifest.json` alongside `MicDrop.exe`): clicking **Install update** refuses if a phone session is active, prompts for confirmation, stops the host (and starts it again if the installer does not start), downloads the new installer into `%LOCALAPPDATA%\MicDrop\updates\`, verifies its exact byte size, SHA-256 hash against `release-manifest.json`, Windows Authenticode trust chain, and matching publisher certificate subject against the running `MicDrop.exe`, then launches the verified installer to upgrade in place while preserving settings and pairings.
 - **Portable ZIP or unsigned local builds**: clicking **Download update** opens the verified GitHub Releases page for that tag in the default browser.
 
-If the installer does not start, MicDrop starts the host that **Install update** stopped again and says what went wrong. The host stays stopped if you have stopped or started it, or changed its settings, in the meantime.
+If the installer does not start, or you close setup without installing, MicDrop starts the host that **Install update** stopped again and says what went wrong. The host stays stopped if you have stopped or started it, or changed its settings, in the meantime.
 
 Check timestamps are stored in `%LOCALAPPDATA%\MicDrop\update-check.json`.
 
