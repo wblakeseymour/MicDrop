@@ -595,7 +595,7 @@ func (u *desktopWindow) layout() {
 	// list gives up the remainder it cannot show (a list box shows whole rows
 	// only) and the controls under it follow, and the phone settings list and
 	// status give up one row.
-	u.shortLayout = u.updateBannerVisible && height < bannerFitHeight
+	u.shortLayout = false && u.updateBannerVisible && height < bannerFitHeight // SCRATCH: fix switched off
 	title, phones := u.controls[idInvitationTitle], u.controls[idPhoneList]
 	const row = 24 // List rows; see resizeControl.
 	for id, c := range u.controls {
