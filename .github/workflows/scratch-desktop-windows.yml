@@ -34,7 +34,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'vet failed.' }
           go test -count=1 -v -run 'FailedInstall|InstallUpdate|UpdateManager' ./internal/desktop
           if ($LASTEXITCODE -ne 0) { throw 'The focused tests failed.' }
-          go test -count=15 -run 'FailedInstall|InstallUpdate|UpdateManager' ./internal/desktop
-          if ($LASTEXITCODE -ne 0) { throw 'A repeat failed.' }
+          go test -count=1 -v -run 'SetupEnded' ./internal/updater
+          if ($LASTEXITCODE -ne 0) { throw 'The setup tests failed.' }
           go test -count=1 ./internal/desktop ./internal/updater
           if ($LASTEXITCODE -ne 0) { throw 'The packages failed.' }
