@@ -1,0 +1,41 @@
+# SCRATCH, not for upstream: runs the desktop package's Windows tests quickly.
+name: Scratch desktop tests
+
+on:
+  push:
+    branches:
+      - 'scratch/failed-update-*'
+      - 'scratch/update-order-*'
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Desktop and updater tests with the packaged manifest
+        shell: pwsh
+        run: |
+          $DesktopTestResource = Join-Path $PWD 'internal/desktop/desktop_test_windows_amd64.syso'
+          Push-Location apps/windows-host/resources
+          try {
+            windres desktop.rc -O coff -o $DesktopTestResource
+            if ($LASTEXITCODE -ne 0) { throw 'Could not compile the desktop test manifest.' }
+          } finally { Pop-Location }
+          go vet ./internal/desktop ./internal/updater
+          if ($LASTEXITCODE -ne 0) { throw 'vet failed.' }
+          go test -count=1 -v -run 'FailedInstall|UpdateManager|Scratch|AutomaticRecheck|CheckFinishing|Confirm' ./internal/desktop
+          if ($LASTEXITCODE -ne 0) { throw 'The focused tests failed.' }
+          go test -count=20 -run 'FailedInstall|UpdateManager|AutomaticRecheck|CheckFinishing|Confirm' ./internal/desktop
+          if ($LASTEXITCODE -ne 0) { throw 'A repeat failed.' }
+          go test -count=1 ./internal/desktop ./internal/updater
+          if ($LASTEXITCODE -ne 0) { throw 'The packages failed.' }
