@@ -423,7 +423,7 @@ func TestWindowsFailedInstallRecovery(t *testing.T) {
 			return open != d
 		})
 	}
-	const yes, ok = 6, 1
+	const yes, dismiss = 6, 2 // IDYES; Windows files the only button of an OK box under IDCANCEL.
 	install := func() {
 		t.Helper()
 		wait("the Install update button", func() bool {
@@ -453,7 +453,7 @@ func TestWindowsFailedInstallRecovery(t *testing.T) {
 	if again := nextRun(); again != first {
 		t.Fatalf("host came back with %+v, want %+v", again, first)
 	}
-	answer(failure.Error(), ok)
+	answer(failure.Error(), dismiss)
 	status("Ready for a paired phone")
 
 	install()
@@ -465,7 +465,7 @@ func TestWindowsFailedInstallRecovery(t *testing.T) {
 	edited := first.Port + 1
 	setText(child(idPort), strconv.Itoa(edited))
 	failInstall()
-	answer(failure.Error(), ok)
+	answer(failure.Error(), dismiss)
 	select {
 	case s := <-runs:
 		t.Fatalf("host came back on port %d although the window shows %d", s.Port, edited)
