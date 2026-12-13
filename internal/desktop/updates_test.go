@@ -84,8 +84,9 @@ func TestUpdateManagerLifecycleBannerAndDeduplicatedNotice(t *testing.T) {
 	}
 
 	// Install runs in background and clears installing state cleanly.
-	var resumed atomic.Bool
-	m.StartInstall(*rel, func() { resumed.Store(true) })
+	if !m.StartInstall(*rel) {
+		t.Fatal("StartInstall did not start the install")
+	}
 	select {
 	case <-installDone:
 	case <-time.After(2 * time.Second):
@@ -101,9 +102,6 @@ func TestUpdateManagerLifecycleBannerAndDeduplicatedNotice(t *testing.T) {
 	if err := m.TakeError(); err != nil {
 		t.Fatalf("unexpected install error: %v", err)
 	}
-	if resumed.Load() {
-		t.Fatal("resume ran although the installer started")
-	}
 }
 
 func testUpdateRelease() updater.Release {
@@ -117,33 +115,46 @@ func testUpdateRelease() updater.Release {
 	}
 }
 
-// A host stopped for Install update must not stay stopped when the installer never starts.
-func TestUpdateManagerResumesAfterFailedInstall(t *testing.T) {
+// The window puts the host back when an install fails, so it must learn of the
+// failure exactly once, and not before Installing has cleared.
+func TestUpdateManagerReportsFailedInstallOnce(t *testing.T) {
 	failure := errors.New("installer signature did not match")
+	release := make(chan struct{})
 	m := newUpdateManager(Backend{
 		CanInstall: true,
 		InstallUpdate: func(context.Context, updater.Release, func(string)) error {
+			<-release
 			return failure
 		},
 	})
 	defer m.Close()
 
-	recorded := make(chan error, 1)
-	m.StartInstall(testUpdateRelease(), func() { recorded <- m.TakeError() })
-	select {
-	case err := <-recorded:
-		if !errors.Is(err, failure) {
-			t.Fatalf("resume ran before the failure was recorded: %v", err)
-		}
-	case <-time.After(2 * time.Second):
-		t.Fatal("resume did not run after a failed install")
+	if !m.StartInstall(testUpdateRelease()) {
+		t.Fatal("StartInstall did not start the install")
 	}
-	if m.Snapshot().Installing {
-		t.Fatal("Installing still set after the failed install")
+	if m.StartInstall(testUpdateRelease()) {
+		t.Fatal("a second install started while the first was running")
+	}
+	if err := m.TakeError(); err != nil || !m.Snapshot().Installing {
+		t.Fatalf("failure reported while installing: %v", err)
+	}
+	close(release)
+	deadline := time.Now().Add(2 * time.Second)
+	for m.Snapshot().Installing {
+		if time.Now().After(deadline) {
+			t.Fatal("Installing flag did not clear")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if err := m.TakeError(); !errors.Is(err, failure) {
+		t.Fatalf("failed install not reported once Installing cleared: %v", err)
+	}
+	if err := m.TakeError(); err != nil {
+		t.Fatalf("failed install reported twice: %v", err)
 	}
 }
 
-func TestUpdateManagerDoesNotResumeAfterClose(t *testing.T) {
+func TestUpdateManagerReportsNothingAfterClose(t *testing.T) {
 	release := make(chan struct{})
 	m := newUpdateManager(Backend{
 		CanInstall: true,
@@ -152,8 +163,9 @@ func TestUpdateManagerDoesNotResumeAfterClose(t *testing.T) {
 			return errors.New("download interrupted")
 		},
 	})
-	var resumed atomic.Bool
-	m.StartInstall(testUpdateRelease(), func() { resumed.Store(true) })
+	if !m.StartInstall(testUpdateRelease()) {
+		t.Fatal("StartInstall did not start the install")
+	}
 	m.Close()
 	close(release)
 	deadline := time.Now().Add(2 * time.Second)
@@ -163,9 +175,11 @@ func TestUpdateManagerDoesNotResumeAfterClose(t *testing.T) {
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
-	time.Sleep(50 * time.Millisecond)
-	if resumed.Load() {
-		t.Fatal("resume ran after the window closed")
+	if err := m.TakeError(); err != nil {
+		t.Fatalf("a failure was reported after the window closed: %v", err)
+	}
+	if m.StartInstall(testUpdateRelease()) {
+		t.Fatal("an install started after the window closed")
 	}
 }
 

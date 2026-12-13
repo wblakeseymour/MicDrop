@@ -125,6 +125,8 @@ type desktopWindow struct {
 	controller                          *Controller
 	updates                             *updateManager
 	updateBannerVisible                 bool
+	resumeHost                          *Settings // Start the host with these again if the pending install fails.
+	updateErr                           error     // That failure, until failedUpdate lets it be shown.
 	settings                            Settings
 	directory                           string
 	page, dpi, statusTone               int
@@ -666,12 +668,19 @@ func (u *desktopWindow) save() error {
 	if err != nil {
 		return err
 	}
-	if err = SaveSettings(u.directory, s); err != nil {
+	if err = u.saveSettings(s); err != nil {
 		return err
 	}
+	setText(u.controls[idMessage].handle, "Settings saved.")
+	return nil
+}
+func (u *desktopWindow) saveSettings(s Settings) error {
+	if err := SaveSettings(u.directory, s); err != nil {
+		return err
+	}
+	u.resumeHost = nil // A Save or Start after the install began is the newer choice.
 	u.settings = s
 	u.updates.SetAutoCheck(s.CheckUpdates)
-	setText(u.controls[idMessage].handle, "Settings saved.")
 	return nil
 }
 func (u *desktopWindow) work(fn func() uiResult) {
@@ -694,6 +703,9 @@ func (u *desktopWindow) refresh() {
 	}
 	// Retain the user's unsaved choices while refreshing device inventories.
 	if s, err := u.preferences(); err == nil {
+		if s != u.settings {
+			u.resumeHost = nil // The host would come back with other settings than the window shows.
+		}
 		u.settings = s
 	}
 	u.work(func() uiResult {
@@ -943,9 +955,46 @@ func (u *desktopWindow) syncUpdate() {
 	if note := u.updates.TakeNotice(); note != nil && u.settings.Notifications {
 		u.notify(*note)
 	}
-	if err := u.updates.TakeError(); err != nil {
-		u.showErr(err)
+	u.showErr(u.failedUpdate())
+}
+
+// stopForUpdate stops the host for an install. Setup closes MicDrop once it
+// runs. If it never starts, failedUpdate puts the host back the way the user
+// had it: only a host that was running, and only while the user has not
+// stopped, started or reconfigured it since.
+func (u *desktopWindow) stopForUpdate(phase string) {
+	u.resumeHost = nil
+	if phase == "ready" || phase == "starting" {
+		settings := u.settings
+		u.resumeHost = &settings
+		u.controller.Stop()
 	}
+}
+
+// failedUpdate returns a failed install's error when it is time to show it: no
+// other dialog is open, and the host is back if it is to come back. The host
+// starts once the old one has finished cleaning up and before the error, which
+// stays on screen until someone dismisses it.
+func (u *desktopWindow) failedUpdate() error {
+	if u.updateErr == nil {
+		u.updateErr = u.updates.TakeError()
+	}
+	if u.updateErr == nil || u.modal || u.closing || u.destroyed {
+		return nil
+	}
+	if u.resumeHost != nil {
+		if u.busy || u.controller.Snapshot().Phase != "stopped" {
+			return nil
+		}
+		settings := *u.resumeHost
+		u.resumeHost = nil
+		if err := u.controller.Start(settings); err != nil {
+			u.updateErr = errors.Join(u.updateErr, err)
+		}
+	}
+	err := u.updateErr
+	u.updateErr = nil
+	return err
 }
 func (u *desktopWindow) action(id int) {
 	state := u.controller.Snapshot()
@@ -981,6 +1030,7 @@ func (u *desktopWindow) action(id int) {
 			u.showErr(err)
 		}
 	case idStop:
+		u.resumeHost = nil
 		u.controller.Stop()
 	case idSave:
 		if !u.busy && state.Phase == "stopped" {
@@ -1002,6 +1052,7 @@ func (u *desktopWindow) action(id int) {
 		if path == "" || u.closing || u.destroyed || u.busy || u.controller.Snapshot().Phase != "stopped" {
 			return
 		}
+		u.resumeHost = nil
 		u.work(func() uiResult {
 			return uiResult{err: u.backend.ImportRemote(path), message: "Remote config imported. Enable remote connections and save."}
 		})
@@ -1013,6 +1064,7 @@ func (u *desktopWindow) action(id int) {
 			if u.closing || u.destroyed || u.busy || u.controller.Snapshot().Phase != "stopped" {
 				return
 			}
+			u.resumeHost = nil
 			u.work(func() uiResult {
 				return uiResult{err: u.backend.ForgetRemote(), message: "Remote config removed."}
 			})
@@ -1125,18 +1177,9 @@ func (u *desktopWindow) action(id int) {
 				u.showErr(errors.New("disconnect or stop the active phone session before installing an update"))
 				return
 			}
-			var resume func()
-			if state.Phase != "stopped" {
-				// Setup closes MicDrop once it runs. If the installer never starts,
-				// put the host back the way the user had it.
-				stopped := u.controller.Stop()
-				settings := u.settings
-				resume = func() {
-					<-stopped
-					_ = u.controller.Start(settings)
-				}
+			if u.updates.StartInstall(*snap.Available) {
+				u.stopForUpdate(state.Phase)
 			}
-			u.updates.StartInstall(*snap.Available, resume)
 		} else {
 			if err := updater.ValidateReleaseURL(snap.Available.PageURL); err != nil {
 				u.showErr(err)
@@ -1440,6 +1483,7 @@ func desktopProcedure(hwnd uintptr, message uint32, wparam, lparam uintptr) uint
 	case 0x11:
 		// A normal Exit remains asynchronous. Windows logoff gets a bounded cleanup
 		// opportunity; process termination will release any remaining OS resources.
+		u.resumeHost = nil
 		select {
 		case <-u.controller.Stop():
 		case <-time.After(5 * time.Second):
