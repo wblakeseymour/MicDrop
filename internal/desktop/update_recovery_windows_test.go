@@ -26,6 +26,7 @@ type failedInstall struct {
 	t        *testing.T
 	u        *desktopWindow
 	runs     chan Settings // Settings of every host run, in order.
+	crash    chan error    // Makes the running host fail on its own.
 	cleanup  chan struct{} // Closed to let a stopping host finish.
 	outcomes chan error    // How the running install ends.
 	failure  error
@@ -33,12 +34,16 @@ type failedInstall struct {
 
 func newFailedInstall(t *testing.T) *failedInstall {
 	t.Helper()
-	f := &failedInstall{t: t, runs: make(chan Settings, 8), cleanup: make(chan struct{}), outcomes: make(chan error),
-		failure: errors.New("installer signature did not match")}
+	f := &failedInstall{t: t, runs: make(chan Settings, 8), crash: make(chan error), cleanup: make(chan struct{}),
+		outcomes: make(chan error), failure: errors.New("installer signature did not match")}
 	controller := NewController(Backend{Run: func(ctx context.Context, s Settings, _ <-chan Command, emit func(Event)) error {
 		f.runs <- s
 		emit(Event{Kind: "ready"})
-		<-ctx.Done()
+		select {
+		case err := <-f.crash:
+			return err
+		case <-ctx.Done():
+		}
 		<-f.cleanup
 		return nil
 	}})
@@ -157,7 +162,7 @@ func (f *failedInstall) noRun() {
 
 // A host stopped for Install update comes back when the installer never
 // starts, but a Stop, Start, Save or Exit after the install began is the newer
-// choice, and so is a Stop that was already under way.
+// choice. TestFailedInstallLeavesAStopThatWasUnderWay has the Stop before it.
 func TestFailedInstallPutsTheHostBackUnlessTheUserMovedOn(t *testing.T) {
 	const saved = 9876
 	original := Defaults().Port
@@ -174,6 +179,12 @@ func TestFailedInstallPutsTheHostBackUnlessTheUserMovedOn(t *testing.T) {
 			s := f.u.settings
 			s.Port = saved
 			if err := f.u.saveSettings(s); err != nil {
+				f.t.Fatal(err)
+			}
+		}, phase: "stopped"},
+		{name: "Save without a change", then: func(f *failedInstall) {
+			f.stopped()
+			if err := f.u.saveSettings(f.u.settings); err != nil {
 				f.t.Fatal(err)
 			}
 		}, phase: "stopped"},
@@ -201,6 +212,18 @@ func TestFailedInstallPutsTheHostBackUnlessTheUserMovedOn(t *testing.T) {
 			}
 			f.nextRun(original)
 		}, phase: "ready"},
+		{name: "Start, and that host fails on its own", then: func(f *failedInstall) {
+			f.stopped()
+			if err := f.u.saveSettings(f.u.settings); err != nil {
+				f.t.Fatal(err)
+			}
+			if err := f.u.controller.Start(f.u.settings); err != nil {
+				f.t.Fatal(err)
+			}
+			f.nextRun(original)
+			f.crash <- errors.New("audio device lost")
+			f.await("the host to fail", func() bool { return f.phase() == "stopped" })
+		}, phase: "stopped"},
 		{name: "Exit while the failure waits for the old host", then: func(f *failedInstall) {
 			f.failInstall(f.failure)
 			if err := f.u.failedUpdate(); err != nil {
