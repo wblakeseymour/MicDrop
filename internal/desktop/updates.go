@@ -197,8 +197,12 @@ func (m *updateManager) runCheck(manual bool) {
 		return
 	}
 	if rel == nil {
-		if manual {
+		// The manifest names no newer release. That answer ends an earlier
+		// offer whichever kind of check brought it; an automatic check with
+		// nothing to take back stays as quiet as before.
+		if manual || m.available != nil {
 			m.available = nil
+			m.pendingNote = nil
 			m.dismissed = false
 			m.statusText = "MicDrop " + m.currentVer + " is up to date."
 		}

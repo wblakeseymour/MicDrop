@@ -431,13 +431,19 @@ func (c *Client) recordCheck(now time.Time) {
 	}
 }
 
+// ErrCheckSkipped is what an automatic Check returns when it asks nothing
+// because the last one is less than AutoCheckInterval old. It says nothing
+// about which release is the latest, so whatever the last check found stands.
+var ErrCheckSkipped = errors.New("automatic update check is not due yet")
+
 // Check queries the latest published release manifest and returns a Release if
-// a newer stable version is available, or (nil, nil) if up to date (or throttled
-// during an automatic check within AutoCheckInterval).
+// a newer stable version is available, or (nil, nil) if the manifest says this
+// version is up to date. An automatic check within AutoCheckInterval of the
+// last one returns ErrCheckSkipped instead.
 func (c *Client) Check(ctx context.Context, manual bool) (*Release, error) {
 	now := c.now()
 	if !manual && !c.beginAutoCheck(now) {
-		return nil, nil
+		return nil, ErrCheckSkipped
 	}
 	manifestURL := c.ManifestURL
 	if manifestURL == "" {

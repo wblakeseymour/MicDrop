@@ -4,7 +4,10 @@ package desktop
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"io"
+	"net/http"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -337,5 +340,100 @@ func TestUpdateManagerChecksWhenAutomaticChecksAreTurnedOn(t *testing.T) {
 	time.Sleep(30 * time.Millisecond)
 	if calls.Load() != 1 {
 		t.Fatalf("saving an unchanged preference checked again: %d checks", calls.Load())
+	}
+}
+
+// latestRelease answers every update check with a manifest for the version it
+// returns, so that a test decides what the release page says and when.
+type latestRelease func() string
+
+func (latest latestRelease) RoundTrip(r *http.Request) (*http.Response, error) {
+	v := latest()
+	body, err := json.Marshal(updater.Manifest{Schema: 1, Version: v, Assets: []updater.Asset{
+		{Name: updater.PlatformAssetName(v, "windows", "amd64"), Bytes: 1024, SHA256: strings.Repeat("a", 64)},
+	}})
+	if err != nil {
+		return nil, err
+	}
+	return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(string(body))), Header: make(http.Header), Request: r}, nil
+}
+
+// A release can be withdrawn after MicDrop has offered it. The next automatic
+// check that gets an answer must take the offer back, as Check for updates
+// does; one that is not due yet has no answer and leaves the offer alone.
+func TestUpdateManagerAutomaticCheckTakesBackWithdrawnOffer(t *testing.T) {
+	now := time.Unix(1_800_000_000, 0)
+	latest, requests := "0.1.3", 0
+	client := updater.NewClient(t.TempDir())
+	client.CurrentVersion, client.GOOS, client.GOARCH = "0.1.2", "windows", "amd64"
+	client.Now = func() time.Time { return now }
+	client.HTTPClient = &http.Client{Transport: latestRelease(func() string {
+		requests++
+		return latest
+	})}
+	m := newUpdateManager(Backend{
+		CanInstall:    true,
+		CheckUpdate:   client.Check,
+		InstallUpdate: func(context.Context, updater.Release, func(string)) error { return nil },
+	})
+	defer m.Close()
+	m.SetAutoCheck(true)
+
+	m.runCheck(false)
+	offered := m.Snapshot()
+	if requests != 1 || !offered.BannerVisible || !offered.CanInstall || offered.Available.Version != "0.1.3" {
+		t.Fatalf("0.1.3 was not offered after %d requests: %+v", requests, offered)
+	}
+
+	// The release is withdrawn, but an hour later no check is due.
+	latest = "0.1.2"
+	now = now.Add(time.Hour)
+	m.runCheck(false)
+	if got := m.Snapshot(); requests != 1 || !got.BannerVisible || got.StatusText != offered.StatusText {
+		t.Fatalf("a check that was not due changed the offer after %d requests: %+v", requests, got)
+	}
+
+	now = now.Add(updater.AutoCheckInterval)
+	m.runCheck(false)
+	got := m.Snapshot()
+	if requests != 2 || got.Available != nil || got.BannerVisible || got.CanInstall {
+		t.Fatalf("the withdrawn release is still on offer after %d requests: %+v", requests, got)
+	}
+	if !strings.Contains(got.StatusText, "is up to date") {
+		t.Fatalf("status after the offer was taken back: %q", got.StatusText)
+	}
+	if note := m.TakeNotice(); note != nil {
+		t.Fatalf("the withdrawn release is still announced: %+v", note)
+	}
+}
+
+// What an automatic check may change besides taking an offer back: nothing.
+func TestUpdateManagerAutomaticCheckOtherwiseStaysQuiet(t *testing.T) {
+	rel := testUpdateRelease()
+	var answer func() (*updater.Release, error)
+	m := newUpdateManager(Backend{
+		CheckUpdate: func(context.Context, bool) (*updater.Release, error) { return answer() },
+	})
+	defer m.Close()
+	m.SetAutoCheck(true)
+	launched := m.Snapshot().StatusText
+
+	// Nothing newer, nothing on offer: the status stays as it was at launch.
+	answer = func() (*updater.Release, error) { return nil, nil }
+	m.runCheck(false)
+	if got := m.Snapshot().StatusText; got != launched {
+		t.Fatalf("an automatic check with nothing to report changed the status to %q", got)
+	}
+
+	// A check that fails knows nothing about the release that is on offer.
+	answer = func() (*updater.Release, error) { return &rel, nil }
+	m.runCheck(false)
+	offered := m.Snapshot()
+	answer = func() (*updater.Release, error) {
+		return nil, errors.New("could not reach GitHub to check for updates")
+	}
+	m.runCheck(false)
+	if got := m.Snapshot(); !got.BannerVisible || got.StatusText != offered.StatusText {
+		t.Fatalf("a failed automatic check changed the offer: %+v", got)
 	}
 }
