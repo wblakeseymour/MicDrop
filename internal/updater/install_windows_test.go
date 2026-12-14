@@ -19,7 +19,9 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -281,4 +283,48 @@ func peSignerSubject(path string) ([]byte, error) {
 		}
 	}
 	return nil, errors.New("signer certificate is not in the signature")
+}
+
+// Setup makes MicDrop exit before it replaces it, so a caller that is still
+// there when setup ends was not updated and has to hear of it.
+func TestSetupEndedReportsACopyThatWasNotUpdated(t *testing.T) {
+	for _, tc := range []struct {
+		name, exit, want string
+	}{
+		{"closed in the wizard", "2", "setup was closed before it installed MicDrop 0.9.9"},
+		{"finished without closing this copy", "0", "this copy is still running"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			setup := exec.Command("cmd", "/c", "exit", tc.exit)
+			if err := setup.Start(); err != nil {
+				t.Fatal(err)
+			}
+			if err := setupEnded(context.Background(), "0.9.9", setup.Wait); err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("setupEnded = %v, want an error saying %q", err, tc.want)
+			}
+		})
+	}
+}
+
+// Exit while setup is still open: nothing failed, and nobody waits for setup.
+func TestSetupEndedStopsWaitingWhenMicDropExits(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	open := make(chan struct{})
+	defer close(open)
+	ended := make(chan error, 1)
+	go func() {
+		ended <- setupEnded(ctx, "0.9.9", func() error {
+			<-open
+			return nil
+		})
+	}()
+	cancel()
+	select {
+	case err := <-ended:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("setupEnded = %v, want the cancellation", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("setupEnded kept waiting for setup")
+	}
 }
