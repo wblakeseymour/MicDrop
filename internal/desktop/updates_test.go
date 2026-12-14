@@ -118,12 +118,22 @@ func testUpdateRelease() updater.Release {
 	}
 }
 
+// offering returns a manager that has found testUpdateRelease, as the window's
+// has before anyone can press Install update.
+func offering(backend Backend) *updateManager {
+	rel := testUpdateRelease()
+	backend.CheckUpdate = func(context.Context, bool) (*updater.Release, error) { return &rel, nil }
+	m := newUpdateManager(backend)
+	m.runCheck(true)
+	return m
+}
+
 // The window puts the host back when an install fails, so it must learn of the
 // failure exactly once, and not before Installing has cleared.
 func TestUpdateManagerReportsFailedInstallOnce(t *testing.T) {
 	failure := errors.New("installer signature did not match")
 	release := make(chan struct{})
-	m := newUpdateManager(Backend{
+	m := offering(Backend{
 		CanInstall: true,
 		InstallUpdate: func(context.Context, updater.Release, func(string)) error {
 			<-release
@@ -160,7 +170,7 @@ func TestUpdateManagerReportsFailedInstallOnce(t *testing.T) {
 // A failure that nobody has collected must not pass for the next install's.
 func TestUpdateManagerNewInstallDropsEarlierFailure(t *testing.T) {
 	outcomes := make(chan error)
-	m := newUpdateManager(Backend{
+	m := offering(Backend{
 		CanInstall: true,
 		InstallUpdate: func(ctx context.Context, _ updater.Release, _ func(string)) error {
 			select {
@@ -194,7 +204,7 @@ func TestUpdateManagerNewInstallDropsEarlierFailure(t *testing.T) {
 
 func TestUpdateManagerReportsNothingAfterClose(t *testing.T) {
 	release := make(chan struct{})
-	m := newUpdateManager(Backend{
+	m := offering(Backend{
 		CanInstall: true,
 		InstallUpdate: func(context.Context, updater.Release, func(string)) error {
 			<-release
@@ -218,6 +228,120 @@ func TestUpdateManagerReportsNothingAfterClose(t *testing.T) {
 	}
 	if m.StartInstall(testUpdateRelease()) {
 		t.Fatal("an install started after the window closed")
+	}
+}
+
+// The user confirms one release. A check can end while they are being asked,
+// and what they confirmed must not go to the installer if it is no longer the
+// release on offer.
+func TestUpdateManagerInstallsOnlyTheReleaseOnOffer(t *testing.T) {
+	confirmed := testUpdateRelease()
+	newer := confirmed
+	newer.Version = "0.2.1"
+	newer.PageURL = updater.ReleasePageBaseURL + newer.Version
+	rebuilt := confirmed
+	rebuilt.AssetSHA256 = strings.Repeat("b", 64)
+	for _, tc := range []struct {
+		name   string
+		latest *updater.Release // What the check that ends during the confirmation finds.
+		starts bool
+	}{
+		{"withdrawn", nil, false},
+		{"replaced by a newer release", &newer, false},
+		{"published again with another installer", &rebuilt, false},
+		{"unchanged", &confirmed, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			latest := &confirmed
+			installed := make(chan updater.Release, 1)
+			m := newUpdateManager(Backend{
+				CanInstall:  true,
+				CheckUpdate: func(context.Context, bool) (*updater.Release, error) { return latest, nil },
+				InstallUpdate: func(_ context.Context, rel updater.Release, _ func(string)) error {
+					installed <- rel
+					return nil
+				},
+			})
+			defer m.Close()
+			m.runCheck(true)
+			latest = tc.latest
+			m.runCheck(true)
+
+			if started := m.StartInstall(confirmed); started != tc.starts {
+				t.Fatalf("StartInstall = %v, want %v", started, tc.starts)
+			}
+			wait := 50 * time.Millisecond
+			if tc.starts {
+				wait = 2 * time.Second
+			}
+			select {
+			case rel := <-installed:
+				if !tc.starts || rel != confirmed {
+					t.Fatalf("the installer got %+v", rel)
+				}
+			case <-time.After(wait):
+				if tc.starts {
+					t.Fatal("the installer did not run")
+				}
+			}
+		})
+	}
+}
+
+// A check can still be under way when an install begins. Its answer must not
+// take the place of the install's progress in the banner and the status.
+func TestUpdateManagerIgnoresCheckThatEndsDuringInstall(t *testing.T) {
+	rel := testUpdateRelease()
+	asked, answer := make(chan struct{}, 2), make(chan *updater.Release, 1)
+	answer <- &rel
+	finish := make(chan struct{})
+	m := newUpdateManager(Backend{
+		CanInstall: true,
+		CheckUpdate: func(ctx context.Context, _ bool) (*updater.Release, error) {
+			asked <- struct{}{}
+			select {
+			case latest := <-answer:
+				return latest, nil
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			}
+		},
+		InstallUpdate: func(ctx context.Context, _ updater.Release, _ func(string)) error {
+			select {
+			case <-finish:
+			case <-ctx.Done():
+			}
+			return nil
+		},
+	})
+	defer m.Close()
+	defer close(finish)
+	m.runCheck(true)
+	<-asked
+
+	done := make(chan struct{})
+	go func() {
+		m.runCheck(true)
+		close(done)
+	}()
+	select {
+	case <-asked:
+	case <-time.After(2 * time.Second):
+		t.Fatal("the second check did not start")
+	}
+	if !m.StartInstall(rel) {
+		t.Fatal("StartInstall did not start the install")
+	}
+	installing := m.Snapshot()
+	answer <- nil // Nothing newer any more.
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("the second check did not end")
+	}
+	got := m.Snapshot()
+	if !got.Installing || !got.BannerVisible || got.BannerText != installing.BannerText || got.StatusText != installing.StatusText {
+		t.Fatalf("a check that ended during the install changed its progress from %+v to %+v", installing, got)
 	}
 }
 
