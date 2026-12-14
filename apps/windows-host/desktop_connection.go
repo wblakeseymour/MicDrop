@@ -40,3 +40,14 @@ func desktopPhoneState(phone *session.PhoneStatus, native *rtc.Status) desktop.D
 func desktopSessionBegin(id uint64, offer session.OfferOptions) desktop.Event {
 	return desktop.Event{Kind: "session_begin", Session: id, PhoneKey: offer.ClientKey, Resuming: offer.Resuming, ResumeReason: offer.ResumeReason}
 }
+
+// A session that could not start also tells the desktop why. The reason alone
+// gives the person at the computer nothing to act on, and the phone can only
+// send them to this app. The cause follows session_end, which sets the message.
+func desktopSessionEnd(id uint64, ended string, setupErr error) []desktop.Event {
+	events := []desktop.Event{{Kind: "session_end", Session: id, Message: ended}}
+	if ended == "session_initialization_failed" && setupErr != nil {
+		events = append(events, desktop.Event{Kind: "message", Message: setupErr.Error()})
+	}
+	return events
+}

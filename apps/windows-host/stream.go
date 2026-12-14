@@ -218,13 +218,21 @@ func runStreamControlled(ctx context.Context, args []string, stdout, stderr io.W
 			if recorder != nil {
 				fmt.Fprintln(stdout, "Combined session log:", path)
 			}
+			// Why this session could not start. Set before the factory returns;
+			// End runs only after that.
+			var setupErr error
 			resources := session.Resources{ID: sessionID, Log: recorder, End: func(ended string, logError error, finalStatus *rtc.Status) {
 				retention.Request()
 				if logError != nil {
 					fmt.Fprintln(stderr, logError)
 				}
 				fmt.Fprintln(stdout, "Session ended:", ended)
-				ui.emit(desktop.Event{Kind: "session_end", Session: sessionID, Message: ended})
+				for _, event := range desktopSessionEnd(sessionID, ended, setupErr) {
+					ui.emit(event)
+				}
+				if ended == "session_initialization_failed" && setupErr != nil {
+					fmt.Fprintln(stderr, "Session could not start:", setupErr)
+				}
 				if ended == "offer_failed" {
 					if finalStatus != nil && finalStatus.ICEGathering != nil {
 						g := finalStatus.ICEGathering
@@ -269,6 +277,7 @@ func runStreamControlled(ctx context.Context, args []string, stdout, stderr io.W
 					deviceErr = desktop.ValidateDevices(desktop.Settings{CaptureDevice: *device, MicrophoneDevice: *microphoneDevice}, devices)
 				}
 				if deviceErr != nil {
+					setupErr = deviceErr
 					return resources, deviceErr
 				}
 			}
@@ -288,6 +297,7 @@ func runStreamControlled(ctx context.Context, args []string, stdout, stderr io.W
 				}))
 			}
 			resources.Peer = peer
+			setupErr = openErr
 			return resources, openErr
 		}
 	}

@@ -1,6 +1,8 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"net/http/httptest"
 	"strings"
 	"testing"
@@ -94,6 +96,78 @@ func TestSessionBeginForwardsOnlyTheHostsResumeLabel(t *testing.T) {
 		if w.Code != 200 || begun.Kind != "session_begin" || begun.Session != 7 || begun.PhoneKey != key ||
 			begun.Resuming != (tc.resume == "1") || begun.ResumeReason != tc.want {
 			t.Fatal(tc, w.Code, w.Body.String(), begun)
+		}
+	}
+}
+
+// The phone only learns "HTTP 500" and sends its owner to the desktop app, so
+// the desktop has to show the cause the host already knows.
+func TestDesktopSaysWhyASessionCouldNotStart(t *testing.T) {
+	key := strings.Repeat("b", 64)
+	manager := resetTestManager(t, &resetTestStore{data: resetTestState(strings.Repeat("a", 64), key)})
+	cause := desktop.ValidateDevices(desktop.Settings{CaptureDevice: "unplugged"}, []desktop.AudioDevice{{ID: "speakers", Default: true}})
+	if cause == nil {
+		t.Fatal("a missing endpoint passed validation")
+	}
+	ended, answered := make(chan struct{}), make(chan int, 1)
+	controller := desktop.NewController(desktop.Backend{Run: func(ctx context.Context, _ desktop.Settings, _ <-chan desktop.Command, emit func(desktop.Event)) error {
+		host, err := session.NewPairedHost(resetTestAuthority{manager}, func(_ time.Time, offer session.OfferOptions) (session.Resources, error) {
+			emit(desktopSessionBegin(7, offer))
+			return session.Resources{ID: 7, End: func(reason string, _ error, _ *rtc.Status) {
+				for _, event := range desktopSessionEnd(7, reason, cause) {
+					emit(event)
+				}
+				close(ended)
+			}}, cause
+		})
+		if err != nil {
+			return err
+		}
+		emit(desktop.Event{Kind: "ready"})
+		answered <- resetTestOffer(host, key).Code
+		<-ctx.Done()
+		host.Close("host_stopped")
+		return nil
+	}})
+	if err := controller.Start(desktop.Defaults()); err != nil {
+		t.Fatal(err)
+	}
+	defer func() { <-controller.Stop() }()
+	select {
+	case <-ended:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the failed session never ended")
+	}
+	state := controller.Snapshot()
+	if code := <-answered; code != 500 || state.Phase != "ready" || state.Status != "Ready for a paired phone" || state.Message != cause.Error() {
+		t.Fatal(code, state.Phase, state.Status, state.Message)
+	}
+}
+
+func TestOnlyAFailedSetupAddsItsCauseToTheSessionEnd(t *testing.T) {
+	cause := errors.New("setup failed")
+	for _, tc := range []struct {
+		ended string
+		cause error
+		extra bool
+	}{
+		{"session_initialization_failed", cause, true},
+		{"session_initialization_failed", nil, false},
+		// The host stopped, or the phone cancelled, before a failed setup was reported.
+		{"host_stopped", cause, false},
+		{"offer_cancelled", cause, false},
+		{"receiver_stop", nil, false},
+	} {
+		events := desktopSessionEnd(7, tc.ended, tc.cause)
+		if end := events[0]; end.Kind != "session_end" || end.Session != 7 || end.Message != tc.ended {
+			t.Fatal(tc, events)
+		}
+		if tc.extra {
+			if len(events) != 2 || events[1].Kind != "message" || events[1].Message != cause.Error() {
+				t.Fatal(tc, events)
+			}
+		} else if len(events) != 1 {
+			t.Fatal(tc, events)
 		}
 	}
 }
