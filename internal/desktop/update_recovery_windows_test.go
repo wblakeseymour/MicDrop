@@ -355,6 +355,8 @@ type installWindow struct {
 	runs      chan Settings // Settings of every host run, in order.
 	outcomes  chan error    // How the running install ends.
 	installs  atomic.Int32  // Installs that reached the installer.
+	stayOpen  atomic.Bool   // Setup stays open to the end of the test, whatever MicDrop does.
+	done      chan struct{} // Closed when the test ends.
 	withdrawn atomic.Bool   // The next check finds nothing newer.
 	finished  chan error    // The window's message loop has ended.
 	first     Settings      // What the host was started with.
@@ -373,7 +375,8 @@ func newInstallWindow(t *testing.T) *installWindow {
 	t.Cleanup(func() { updateAutoCheckDelay = prevDelay })
 
 	w := &installWindow{t: t, runs: make(chan Settings, 8), outcomes: make(chan error), finished: make(chan error, 1),
-		failure: errors.New("installer signature did not match (test fixture)")}
+		done: make(chan struct{}), failure: errors.New("installer signature did not match (test fixture)")}
+	t.Cleanup(func() { close(w.done) })
 	backend := Backend{
 		Run: func(ctx context.Context, s Settings, _ <-chan Command, emit func(Event)) error {
 			emit(Event{Kind: "ready", Message: "LAN control ready (test host)"})
@@ -395,6 +398,10 @@ func newInstallWindow(t *testing.T) *installWindow {
 		},
 		InstallUpdate: func(ctx context.Context, _ updater.Release, _ func(string)) error {
 			w.installs.Add(1)
+			if w.stayOpen.Load() {
+				<-w.done
+				return nil
+			}
 			select {
 			case err := <-w.outcomes:
 				return err
@@ -618,5 +625,25 @@ func TestWindowsInstallUpdateOfferWithdrawnWhileAsking(t *testing.T) {
 	}
 	if n := w.installs.Load(); n != 0 {
 		t.Fatalf("%d installs reached the installer", n)
+	}
+}
+
+// Setup asks a running MicDrop to exit, with the Exit command, before it
+// replaces any file. That has to work while Install update is still waiting
+// for setup, even for a wait that never ends.
+func TestWindowsExitDoesNotWaitForSetup(t *testing.T) {
+	w := newInstallWindow(t)
+	w.stayOpen.Store(true)
+	w.press(w.askToInstall(), boxYes)
+	w.wait("setup to be open", func() bool { return w.installs.Load() == 1 })
+	postMessage.Call(w.hwnd, 0x111, uintptr(idExit), 0)
+	select {
+	case err := <-w.finished:
+		if err != nil {
+			t.Fatal(err)
+		}
+		w.finished <- nil // The fixture's cleanup waits for the window too.
+	case <-time.After(5 * time.Second):
+		t.Fatal("Exit did not close MicDrop while setup was open")
 	}
 }
