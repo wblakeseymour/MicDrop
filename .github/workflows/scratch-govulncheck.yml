@@ -74,3 +74,57 @@ jobs:
           status=0
           "$(go env GOPATH)/bin/govulncheck" ./... >/dev/null 2>&1 || status=$?
           echo "SCRATCH vulnerable sample: installed binary exit=$status"
+
+  bump:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: '1.26.12'
+          cache: false
+      - name: What the fixed versions do to go.mod and go.sum
+        run: |
+          set -eu
+          go version
+          echo "SCRATCH x/net versions: $(go list -m -versions golang.org/x/net | tr ' ' '\n' | tail -8 | tr '\n' ' ')"
+          echo "SCRATCH x/sys versions: $(go list -m -versions golang.org/x/sys | tr ' ' '\n' | tail -6 | tr '\n' ' ')"
+          for v in v0.64.0 latest; do
+            go list -m -json "golang.org/x/net@$v" | jq -r '"SCRATCH x/net " + .Version + " published " + .Time'
+          done
+          go mod edit -go=1.26.12
+          go get golang.org/x/net@v0.64.0
+          go mod tidy
+          echo "::group::diff"
+          git diff -- go.mod go.sum
+          echo "::endgroup::"
+          echo "SCRATCH-BEGIN go.mod"; cat go.mod; echo "SCRATCH-END go.mod"
+          echo "SCRATCH-BEGIN go.sum"; cat go.sum; echo "SCRATCH-END go.sum"
+          go list -m all | sed 's/^/SCRATCH module /'
+          for m in golang.org/x/net golang.org/x/sys; do
+            go list -m -json "$m" | jq -r '"SCRATCH selected " + .Path + " " + .Version + " published " + .Time'
+          done
+      - name: Licence texts of the old and new versions
+        run: |
+          set -eu
+          cache="$(go env GOMODCACHE)"
+          go mod download golang.org/x/net@v0.59.0 golang.org/x/sys@v0.48.0
+          newnet="$(go list -m -f '{{.Version}}' golang.org/x/net)"
+          newsys="$(go list -m -f '{{.Version}}' golang.org/x/sys)"
+          for f in LICENSE PATENTS; do
+            sha256sum "$cache/golang.org/x/net@v0.59.0/$f" "$cache/golang.org/x/net@$newnet/$f" "$cache/golang.org/x/sys@v0.48.0/$f" "$cache/golang.org/x/sys@$newsys/$f" | sed 's/^/SCRATCH sha256 /'
+          done
+          echo "SCRATCH-BEGIN net LICENSE"; cat "$cache/golang.org/x/net@$newnet/LICENSE"; echo "SCRATCH-END net LICENSE"
+          echo "SCRATCH-BEGIN net PATENTS"; cat "$cache/golang.org/x/net@$newnet/PATENTS"; echo "SCRATCH-END net PATENTS"
+      - name: Known vulnerabilities with the fixed versions, per target
+        run: |
+          set -u
+          GOBIN="$RUNNER_TEMP/bin" go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+          for target in windows darwin; do
+            status=0
+            CGO_ENABLED=0 GOOS=$target "$RUNNER_TEMP/bin/govulncheck" ./... || status=$?
+            echo "SCRATCH fixed GOOS=$target cgo=0 exit=$status"
+          done
