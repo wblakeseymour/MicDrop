@@ -311,6 +311,7 @@ func (c *Client) DownloadAndVerifyInstaller(ctx context.Context, rel Release, pr
 // DownloadAndInstall downloads the verified Windows installer, confirms its
 // Authenticode signature matches the currently running signed MicDrop.exe's
 // publisher Subject DN, and launches the interactive per-user upgrade wizard.
+// It then waits for the wizard: see setupEnded for what its return means.
 func (c *Client) DownloadAndInstall(ctx context.Context, rel Release, progress func(string)) error {
 	exePath, err := os.Executable()
 	if err != nil || !hasInstallMarkers(exePath) {
@@ -361,10 +362,29 @@ func (c *Client) DownloadAndInstall(ctx context.Context, rel Release, progress f
 	if err := cmd.Start(); err != nil {
 		return errors.New("could not start the downloaded MicDrop installer")
 	}
-	if cmd.Process != nil {
-		_ = cmd.Process.Release()
+	releaseLock()
+	if progress != nil {
+		progress("Continue in the MicDrop " + rel.Version + " setup window.")
 	}
-	return nil
+	return setupEnded(ctx, rel.Version, cmd.Wait)
+}
+
+// setupEnded waits for setup and says what its end means for this process.
+// Setup makes MicDrop exit before it replaces any file, so a copy that is
+// still running when setup ends was not updated: the wizard was closed, or it
+// could not go on. The caller hears of that like any other failed install.
+func setupEnded(ctx context.Context, version string, wait func() error) error {
+	ended := make(chan error, 1)
+	go func() { ended <- wait() }()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case err := <-ended:
+		if err == nil {
+			return errors.New("MicDrop " + version + " setup finished, but this copy is still running; exit MicDrop and start it again")
+		}
+		return errors.New("setup was closed before it installed MicDrop " + version)
+	}
 }
 
 func cleanupStaleUpdates(dir string) {
