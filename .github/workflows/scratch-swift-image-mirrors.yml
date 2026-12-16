@@ -1,0 +1,48 @@
+# SCRATCH, not for upstream: which registries serve the pinned Swift image right now?
+name: Scratch Swift image mirrors
+
+on:
+  push:
+    branches:
+      - 'scratch/swift-image-*'
+
+permissions:
+  contents: read
+
+jobs:
+  pull:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DIGEST: sha256:cd45c27b3abc42310c33cfaf3008b18156cbdc9187834c9617e8f43a26d2675c
+    steps:
+      - name: Try each registry
+        run: |
+          set -u
+          for ref in \
+            "swift:6.3.3-noble@$DIGEST" \
+            "public.ecr.aws/docker/library/swift:6.3.3-noble@$DIGEST" \
+            "public.ecr.aws/docker/library/swift@$DIGEST" \
+            "mirror.gcr.io/library/swift:6.3.3-noble@$DIGEST" \
+            "mirror.gcr.io/library/swift@$DIGEST"; do
+            echo "::group::docker pull $ref"
+            start=$(date +%s)
+            if docker pull "$ref"; then
+              echo "SCRATCH RESULT ok $(( $(date +%s) - start ))s $ref"
+              docker image inspect "$ref" --format 'SCRATCH ID {{.Id}} {{.RepoDigests}}' || true
+            else
+              echo "SCRATCH RESULT FAILED $(( $(date +%s) - start ))s $ref"
+            fi
+            echo "::endgroup::"
+          done
+          docker images --digests | head -20
+      - name: Run Swift from a mirror reference
+        run: |
+          set -u
+          for ref in "public.ecr.aws/docker/library/swift@$DIGEST" "mirror.gcr.io/library/swift@$DIGEST"; do
+            if docker image inspect "$ref" >/dev/null 2>&1; then
+              docker run --rm "$ref" swift --version && echo "SCRATCH RUN ok $ref"
+            fi
+          done
+          echo "SCRATCH: does the Docker Hub reference resolve locally after a mirror pull?"
+          docker run --rm --pull=never "swift:6.3.3-noble@$DIGEST" swift --version && echo "SCRATCH LOCAL ok" || echo "SCRATCH LOCAL no"
