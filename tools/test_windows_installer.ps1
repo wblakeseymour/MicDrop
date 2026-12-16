@@ -231,7 +231,7 @@ function Build-HostFixture([string] $Module, [string] $Name) {
     $root = Join-Path $testRoot $Name
     $source = Join-Path $root 'apps\windows-host'
     New-Item -ItemType Directory -Force -Path $source | Out-Null
-    "module $Module`n`ngo 1.26.7" | Set-Content -LiteralPath (Join-Path $root 'go.mod')
+    "module $Module`n`ngo 1.26.12" | Set-Content -LiteralPath (Join-Path $root 'go.mod')
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'testdata\installer-host\main_windows.go') -Destination $source
     $exe = Join-Path $root 'windows-host.exe'
     & go -C $root build -buildvcs=false -o $exe ./apps/windows-host

@@ -21,7 +21,7 @@ Windows, Linux, and macOS.
 
 | Component | Version / requirement |
 | --- | --- |
-| Go | 1.26.7, pinned in `go.mod` |
+| Go | 1.26.12, pinned in `go.mod` |
 | Host C++ | C++20; Windows: MinGW-w64 GCC/G++ for cgo and MSVC 2022 x64 for `micdrop_rtc.dll`; Linux x64 / macOS arm64: system GCC or Xcode Clang for cgo and pinned Chromium Clang/libc++ for `libmicdrop_rtc.{so,dylib}` |
 | Host CMake | 3.22 or newer |
 | macOS host | macOS 14.2+ (Sonoma or newer) on Apple Silicon (`arm64`) with Xcode Command Line Tools / SDK |
@@ -102,7 +102,7 @@ Use `devices` / `revoke <full-phone-key>` to remove approval. Existing
 repeated Init keeps the same fingerprint. The commands below without `--paired`
 exercise the legacy ephemeral listener.
 
-Install Go 1.26.7 and a MinGW-w64 toolchain whose `gcc` and `g++` are on PATH.
+Install Go 1.26.12 and a MinGW-w64 toolchain whose `gcc` and `g++` are on PATH.
 From the repository root in PowerShell:
 
 ```powershell
