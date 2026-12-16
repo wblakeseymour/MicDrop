@@ -1,0 +1,71 @@
+# SCRATCH, not for upstream: what govulncheck says about each target today.
+name: Scratch govulncheck
+
+on:
+  push:
+    branches:
+      - 'scratch/govulncheck-*'
+
+permissions:
+  contents: read
+
+jobs:
+  explore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Tool version
+        run: |
+          go version
+          go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 -version || true
+      - name: Each target without cgo
+        run: |
+          set -u
+          for target in linux windows darwin; do
+            echo "::group::GOOS=$target CGO_ENABLED=0"
+            start=$(date +%s); status=0
+            GOOS=$target CGO_ENABLED=0 go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./... || status=$?
+            echo "::endgroup::"
+            echo "SCRATCH GOOS=$target cgo=0 exit=$status seconds=$(( $(date +%s) - start ))"
+          done
+      - name: A module with a known vulnerable call, to see what failing looks like
+        run: |
+          set -u
+          dir="$RUNNER_TEMP/vulnerable"
+          mkdir -p "$dir" && cd "$dir"
+          cat > go.mod <<'MOD'
+          module example.test/vulnerable
+
+          go 1.21
+
+          require golang.org/x/text v0.3.5
+          MOD
+          sed -i 's/^          //' go.mod
+          cat > main.go <<'SRC'
+          package main
+
+          import (
+          	"fmt"
+
+          	"golang.org/x/text/language"
+          )
+
+          func main() { fmt.Println(language.Parse("en")) }
+          SRC
+          sed -i 's/^          //' main.go
+          go mod tidy >/dev/null 2>&1 || true
+          go get golang.org/x/text@v0.3.5 >/dev/null 2>&1 || true
+          status=0
+          go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./... || status=$?
+          echo "SCRATCH vulnerable sample: go run exit=$status"
+          go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+          status=0
+          "$(go env GOPATH)/bin/govulncheck" ./... >/dev/null 2>&1 || status=$?
+          echo "SCRATCH vulnerable sample: installed binary exit=$status"

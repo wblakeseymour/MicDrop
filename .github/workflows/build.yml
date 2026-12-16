@@ -207,6 +207,11 @@ jobs:
         env:
           CGO_ENABLED: '1'
         run: go vet ./...
+      - name: Check Go code against known vulnerabilities
+        if: runner.os == 'Linux'
+        env:
+          CGO_ENABLED: '1'
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
       - name: Check native macOS desktop controls
         if: runner.os == 'macOS'
         shell: bash
