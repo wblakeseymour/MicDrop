@@ -804,6 +804,16 @@ build on HTTP 429, so long backoffs retry per module and stall a rate-limited
 job silently until timeout rather than failing fast (see Maven Central's
 [429 guidance](https://central.sonatype.org/faq/429-error/)).
 
+The Linux Swift jobs pull their pinned image through
+[`tools/ci_docker_pull.sh`](../tools/ci_docker_pull.sh). GitHub's hosted
+runners carry their own Docker Hub login, and Docker Hub sometimes rejects it
+or rate-limits the runner (`toomanyrequests`). When the pull from Docker Hub
+fails, the helper takes the same digest from the Docker Official Images mirror
+on Amazon ECR Public, then from Google's `mirror.gcr.io`. It accepts only
+references pinned by digest, so a mirror changes where the image comes from
+and never which image runs. The jobs run the reference the helper prints,
+because Docker knows an image pulled from a mirror only by that mirror's name.
+
 ## Current validation and release pipelines
 
 See the [roadmap](ROADMAP.md) for verified capabilities, open physical-device

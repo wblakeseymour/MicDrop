@@ -178,6 +178,7 @@ jobs:
           python -m unittest discover -s tools -p 'test_android_signing.py' -v
           python -m unittest discover -s tools -p 'test_ci_apt_install.py' -v
           python -m unittest discover -s tools -p 'test_ci_sdkmanager_install.py' -v
+          python -m unittest discover -s tools -p 'test_ci_docker_pull.py' -v
           python -m unittest discover -s tools -p 'test_ci_gradle_mirror.py' -v
           python -m unittest discover -s tools -p 'test_release_workflow_hardening.py' -v
           python tools/generate_apple_icons.py check
@@ -1000,12 +1001,16 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - name: Pull the pinned Swift image
+        run: |
+          image="$(bash tools/ci_docker_pull.sh "$SWIFT_CI_IMAGE")"
+          echo "SWIFT_CI_PULLED_IMAGE=$image" >> "$GITHUB_ENV"
       - name: Prepare Swift build scratch directory
         run: |
           cache="$RUNNER_TEMP/swift-6.3.3-build"
           mkdir -p "$cache"
           echo "SWIFT_BUILD_DIR=$cache" >> "$GITHUB_ENV"
-          docker run --rm "$SWIFT_CI_IMAGE" swift --version
+          docker run --rm "$SWIFT_CI_PULLED_IMAGE" swift --version
       - name: Require committed Swift package pins
         run: |
           if [ ! -f apps/ios/MicDropKit/Package.resolved ]; then
@@ -1020,7 +1025,7 @@ jobs:
           status=0
           docker run --rm --user "$(id -u):$(id -g)" --env HOME=/tmp \
             --volume "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" --workdir "$GITHUB_WORKSPACE" \
-            --volume "$SWIFT_BUILD_DIR:/swift-build" "$SWIFT_CI_IMAGE" \
+            --volume "$SWIFT_BUILD_DIR:/swift-build" "$SWIFT_CI_PULLED_IMAGE" \
             swift build --package-path apps/ios/MicDropKit --scratch-path /swift-build \
             --force-resolved-versions --jobs 2 --build-tests 2>&1 | tee "$log" || status=$?
           if [ "$status" -ne 0 ]; then
@@ -1038,7 +1043,7 @@ jobs:
         run: |
           docker run --rm --user "$(id -u):$(id -g)" --env HOME=/tmp \
             --volume "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" --workdir "$GITHUB_WORKSPACE" \
-            --volume "$SWIFT_BUILD_DIR:/swift-build" "$SWIFT_CI_IMAGE" \
+            --volume "$SWIFT_BUILD_DIR:/swift-build" "$SWIFT_CI_PULLED_IMAGE" \
             swift test --package-path apps/ios/MicDropKit --scratch-path /swift-build \
             --force-resolved-versions --jobs 2 --skip-build
 
@@ -1056,12 +1061,16 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - name: Pull the pinned Swift image
+        run: |
+          image="$(bash tools/ci_docker_pull.sh "$SWIFT_CI_IMAGE")"
+          echo "SWIFT_CI_PULLED_IMAGE=$image" >> "$GITHUB_ENV"
       - name: Check Swift formatting
         id: lint
         run: |
           docker run --rm --user "$(id -u):$(id -g)" --env HOME=/tmp \
             --volume "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" --workdir "$GITHUB_WORKSPACE" \
-            "$SWIFT_CI_IMAGE" swift format lint --strict --recursive \
+            "$SWIFT_CI_PULLED_IMAGE" swift format lint --strict --recursive \
             --configuration apps/ios/.swift-format $SWIFT_SOURCES
       - name: Prepare automatic formatting patch
         if: failure() && steps.lint.outcome == 'failure'
@@ -1069,7 +1078,7 @@ jobs:
           set -euo pipefail
           docker run --rm --user "$(id -u):$(id -g)" --env HOME=/tmp \
             --volume "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" --workdir "$GITHUB_WORKSPACE" \
-            "$SWIFT_CI_IMAGE" swift format format --in-place --recursive \
+            "$SWIFT_CI_PULLED_IMAGE" swift format format --in-place --recursive \
             --configuration apps/ios/.swift-format $SWIFT_SOURCES
           mkdir -p build
           git diff --no-color > build/swift-format.patch
