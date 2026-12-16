@@ -207,6 +207,37 @@ jobs:
         env:
           CGO_ENABLED: '1'
         run: go vet ./...
+      - name: SCRATCH govulncheck variants
+        if: runner.os == 'Linux'
+        env:
+          CGO_ENABLED: '1'
+        run: |
+          set -u
+          go version
+          start=$(date +%s)
+          GOBIN="$RUNNER_TEMP/bin" go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+          echo "SCRATCH install seconds=$(( $(date +%s) - start ))"
+          start=$(date +%s); status=0
+          "$RUNNER_TEMP/bin/govulncheck" ./... || status=$?
+          echo "SCRATCH full bump plain exit=$status seconds=$(( $(date +%s) - start ))"
+          status=0
+          "$RUNNER_TEMP/bin/govulncheck" -show verbose ./... || status=$?
+          echo "SCRATCH full bump verbose exit=$status"
+          cp go.mod go.sum "$RUNNER_TEMP/"
+          go get golang.org/x/net@v0.59.0 golang.org/x/sys@v0.48.0
+          status=0
+          "$RUNNER_TEMP/bin/govulncheck" -show verbose ./... || status=$?
+          echo "SCRATCH go 1.26.12 with x/net v0.59.0 exit=$status"
+          cp "$RUNNER_TEMP/go.mod" "$RUNNER_TEMP/go.sum" .
+      - name: SCRATCH govulncheck through go run, timed
+        env:
+          CGO_ENABLED: '1'
+        shell: bash
+        run: |
+          set -u
+          start=$(date +%s); status=0
+          go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./... || status=$?
+          echo "SCRATCH ${RUNNER_OS} go run exit=$status seconds=$(( $(date +%s) - start ))"
       - name: Check native macOS desktop controls
         if: runner.os == 'macOS'
         shell: bash
