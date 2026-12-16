@@ -395,6 +395,9 @@ func newInstallWindow(t *testing.T) *installWindow {
 		},
 		InstallUpdate: func(ctx context.Context, _ updater.Release, _ func(string)) error {
 			w.installs.Add(1)
+			if scratchStubbornInstaller {
+				select {} // SCRATCH: setup that never ends and ignores MicDrop closing.
+			}
 			select {
 			case err := <-w.outcomes:
 				return err
@@ -618,5 +621,36 @@ func TestWindowsInstallUpdateOfferWithdrawnWhileAsking(t *testing.T) {
 	}
 	if n := w.installs.Load(); n != 0 {
 		t.Fatalf("%d installs reached the installer", n)
+	}
+}
+
+// SCRATCH, not for upstream.
+var scratchStubbornInstaller bool
+
+// SCRATCH: Exit is what setup's helper posts to a running MicDrop. It must
+// close MicDrop while an install is still waiting for setup, even one that
+// never returns.
+func TestScratchExitWhileSetupIsOpen(t *testing.T) {
+	for _, stubborn := range []bool{false, true} {
+		t.Run(fmt.Sprintf("stubborn=%v", stubborn), func(t *testing.T) {
+			scratchStubbornInstaller = stubborn
+			defer func() { scratchStubbornInstaller = false }()
+			w := newInstallWindow(t)
+			w.press(w.askToInstall(), boxYes)
+			w.status("Stopped")
+			w.wait("the installer to be running", func() bool { return w.installs.Load() == 1 })
+			if !activeWindow.updates.Snapshot().Installing {
+				t.Fatal("no install is running")
+			}
+			start := time.Now()
+			postMessage.Call(w.hwnd, 0x111, uintptr(idExit), 0)
+			select {
+			case err := <-w.finished:
+				t.Logf("SCRATCH: MicDrop exited %v after Exit with the installer still open (stubborn=%v), err=%v", time.Since(start).Round(time.Millisecond), stubborn, err)
+				w.finished <- err // For the fixture's cleanup.
+			case <-time.After(10 * time.Second):
+				t.Fatal("SCRATCH: Exit did not close MicDrop while the installer was open")
+			}
+		})
 	}
 }
