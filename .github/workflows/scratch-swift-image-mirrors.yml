@@ -16,6 +16,30 @@ jobs:
     env:
       DIGEST: sha256:cd45c27b3abc42310c33cfaf3008b18156cbdc9187834c9617e8f43a26d2675c
     steps:
+      - name: What the runner holds for Docker Hub (names only, never values)
+        run: |
+          set -u
+          cfg="${DOCKER_CONFIG:-$HOME/.docker}/config.json"
+          if [ -f "$cfg" ]; then
+            echo "SCRATCH user docker config exists"
+            jq -r 'keys[] | "SCRATCH config key: " + .' "$cfg"
+            jq -r '(.auths // {}) | keys[] | "SCRATCH login stored for: " + .' "$cfg"
+          else
+            echo "SCRATCH no user docker config"
+          fi
+          if sudo test -f /root/.docker/config.json; then echo "SCRATCH root docker config exists"; else echo "SCRATCH no root docker config"; fi
+          if [ -f /etc/docker/daemon.json ]; then jq -r 'keys[] | "SCRATCH daemon key: " + .' /etc/docker/daemon.json; else echo "SCRATCH no daemon.json"; fi
+          echo "SCRATCH docker info username lines: $(docker info 2>/dev/null | grep -ci '^ *username' || true)"
+      - name: The same pull without any stored login
+        run: |
+          set -u
+          empty="$(mktemp -d)"
+          if DOCKER_CONFIG="$empty" docker pull "swift:6.3.3-noble@$DIGEST"; then
+            echo "SCRATCH ANONYMOUS ok"
+          else
+            echo "SCRATCH ANONYMOUS FAILED"
+          fi
+          docker image rm "swift:6.3.3-noble@$DIGEST" >/dev/null 2>&1 || true
       - name: Try each registry
         run: |
           set -u
