@@ -25,15 +25,20 @@ jobs:
         run: |
           go version
           go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 -version || true
-      - name: Each target without cgo
+      - name: Windows and macOS targets, scanned from Linux with a native tool
         run: |
           set -u
-          for target in linux windows darwin; do
+          GOBIN="$RUNNER_TEMP/bin" go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+          for target in windows darwin; do
             echo "::group::GOOS=$target CGO_ENABLED=0"
             start=$(date +%s); status=0
-            GOOS=$target CGO_ENABLED=0 go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./... || status=$?
+            CGO_ENABLED=0 GOOS=$target "$RUNNER_TEMP/bin/govulncheck" ./... || status=$?
             echo "::endgroup::"
             echo "SCRATCH GOOS=$target cgo=0 exit=$status seconds=$(( $(date +%s) - start ))"
+            echo "::group::GOOS=$target packages scanned"
+            CGO_ENABLED=0 GOOS=$target "$RUNNER_TEMP/bin/govulncheck" -format json ./... 2>/dev/null | grep -c '"progress"' || true
+            CGO_ENABLED=0 GOOS=$target go list ./... | sed "s/^/SCRATCH $target package /"
+            echo "::endgroup::"
           done
       - name: A module with a known vulnerable call, to see what failing looks like
         run: |
