@@ -102,9 +102,6 @@ type uiResult struct {
 	err      error
 	refresh  bool
 	message  string
-	// shown holds the choices on screen when a refresh began, saved or not,
-	// for the refreshed lists to select again.
-	shown Settings
 }
 
 type desktopWindow struct {
@@ -708,12 +705,8 @@ func (u *desktopWindow) refresh() {
 	if u.busy {
 		return
 	}
-	// Keep the user's choices on screen while refreshing device inventories,
-	// but not as settings: u.settings stays what was saved, because Mute and
-	// Deafen save it along with the phone's audio.
-	shown := u.settings
 	if s, err := u.preferences(); err == nil {
-		shown = s
+		u.settings = s
 	}
 	u.work(func() uiResult {
 		devices, err := u.backend.Devices()
@@ -722,7 +715,7 @@ func (u *desktopWindow) refresh() {
 			err = netErr
 		}
 		remote, _ := u.backend.RemoteStatus()
-		return uiResult{devices: devices, networks: networks, remote: remote, err: err, refresh: true, shown: shown}
+		return uiResult{devices: devices, networks: networks, remote: remote, err: err, refresh: true}
 	})
 }
 
@@ -732,8 +725,8 @@ func (u *desktopWindow) inventory(r uiResult) {
 		id           int
 		saved, first string
 	}{
-		{idCapture, r.shown.CaptureDevice, "Default Linux output"},
-		{idMicrophone, r.shown.MicrophoneDevice, "Disabled — desktop playback only"},
+		{idCapture, u.settings.CaptureDevice, "Default Linux output"},
+		{idMicrophone, u.settings.MicrophoneDevice, "Disabled — desktop playback only"},
 	} {
 		ids := []string{""}
 		labels := []string{input.first}
@@ -762,8 +755,8 @@ func (u *desktopWindow) inventory(r uiResult) {
 	u.networks = append([]Network{{}}, r.networks...)
 	labels := []string{"Choose your home LAN adapter"}
 	selection := 0
-	found := r.shown.Interface == ""
-	resolved, resolveErr := ResolveNetwork(r.shown, r.networks)
+	found := u.settings.Interface == ""
+	resolved, resolveErr := ResolveNetwork(u.settings, r.networks)
 	for i, n := range r.networks {
 		labels = append(labels, n.Label())
 		if resolveErr == nil && n == resolved {
@@ -772,8 +765,8 @@ func (u *desktopWindow) inventory(r uiResult) {
 		}
 	}
 	if !found {
-		u.networks = append(u.networks, Network{r.shown.Interface, r.shown.AddressHint})
-		labels = append(labels, "Saved adapter unavailable — "+r.shown.Interface)
+		u.networks = append(u.networks, Network{u.settings.Interface, u.settings.AddressHint})
+		labels = append(labels, "Saved adapter unavailable — "+u.settings.Interface)
 		selection = len(labels) - 1
 	}
 	uiComboItems(idNetwork, labels, selection)

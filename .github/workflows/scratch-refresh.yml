@@ -1,0 +1,58 @@
+name: Scratch desktop refresh tests
+on:
+  push:
+    branches: ['scratch/refresh-*']
+permissions:
+  contents: read
+jobs:
+  controls:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Select Xcode and the macOS cgo toolchain
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          if [ -d /Applications/Xcode_26.6.app/Contents/Developer ]; then
+            dev_dir=/Applications/Xcode_26.6.app/Contents/Developer
+          else
+            dev_dir=/Applications/Xcode.app/Contents/Developer
+          fi
+          echo "DEVELOPER_DIR=$dev_dir" >> "$GITHUB_ENV"
+          echo "CC=clang" >> "$GITHUB_ENV"
+          echo "CXX=clang++" >> "$GITHUB_ENV"
+      - name: macOS desktop controls
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          CGO_ENABLED: '1'
+        run: |
+          if go test -count=1 -v -run 'TestDarwinDesktopControls' ./internal/desktop; then
+            echo "SCRATCH RESULT: PASSED"
+          else
+            echo "SCRATCH RESULT: FAILED"; exit 1
+          fi
+      - name: Windows desktop controls
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (Test-Path 'C:\mingw64\bin\windres.exe') { $env:PATH = "C:\mingw64\bin;$env:PATH" }
+          $DesktopTestResource = Join-Path $PWD 'internal/desktop/desktop_test_windows_amd64.syso'
+          Push-Location apps/windows-host/resources
+          windres desktop.rc -O coff -o $DesktopTestResource
+          if ($LASTEXITCODE -ne 0) { throw 'Could not compile the desktop test manifest.' }
+          Pop-Location
+          go test -count=1 -v -run 'TestWindowsDesktopControls' ./internal/desktop
+          if ($LASTEXITCODE -ne 0) { Write-Host "SCRATCH RESULT: FAILED"; exit 1 }
+          Write-Host "SCRATCH RESULT: PASSED"
