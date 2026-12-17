@@ -1136,6 +1136,14 @@ func (u *desktopWindow) resumeAfterUpdate() bool {
 	return phase == "starting" || phase == "ready"
 }
 
+// sameHost reports whether a and b run the same host. Mute and Deafen do not
+// count: they are saved and applied as they are pressed, host running or not,
+// so they are no edit that a restart could undo.
+func sameHost(a, b Settings) bool {
+	a.DeviceAudio, b.DeviceAudio = nil, nil
+	return a.Equal(b)
+}
+
 // failedUpdate returns a failed install's error when it is time to show it: no
 // other dialog is open, and the host that the install stopped is back if it is
 // to come back. That host starts once the old one has finished cleaning up and
@@ -1155,8 +1163,11 @@ func (u *desktopWindow) failedUpdate() error {
 			return nil
 		}
 		u.resumeHost.Store(nil)
-		if shown, err := u.preferences(); shown.Equal(host.shown) && (err == nil) == host.valid {
-			_ = u.controller.Start(host.settings)
+		if shown, err := u.preferences(); sameHost(shown, host.shown) && (err == nil) == host.valid {
+			// Mute and Deafen pressed in the meantime are saved and stay.
+			restart := host.settings.Clone()
+			restart.DeviceAudio = u.settings.Clone().DeviceAudio
+			_ = u.controller.Start(restart)
 		}
 	}
 	err := u.updateErr

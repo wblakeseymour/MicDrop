@@ -163,6 +163,40 @@ func (f *failedInstall) noRun() {
 	}
 }
 
+// Mute and Deafen can be pressed while the host is stopped for an install.
+// They are saved at once and are no reason to leave the host stopped after a
+// failure, and the host that comes back keeps them.
+func TestFailedInstallKeepsMuteAndDeafenFromTheMeantime(t *testing.T) {
+	muted, deafened := strings.Repeat("a1", 32), strings.Repeat("b2", 32)
+	f := newFailedInstall(t)
+	f.confirmInstall()
+	f.stopped()
+	// What toggleDeviceAudio does while the host is stopped.
+	for key, audio := range map[string]DeviceAudioState{muted: {Muted: true}, deafened: {Deafened: true}} {
+		next := f.u.settings.Clone()
+		next.SetDeviceAudio(key, audio)
+		if err := SaveSettings(f.u.directory, next); err != nil {
+			t.Fatal(err)
+		}
+		f.u.settings = next
+		f.u.controller.SyncDeviceAudio(key, audio)
+	}
+	f.failInstall(f.failure)
+	if err := f.u.failedUpdate(); !errors.Is(err, f.failure) {
+		t.Fatalf("the failure was not reported: %v", err)
+	}
+	select {
+	case s := <-f.runs:
+		if !s.DeviceAudio[muted].Muted || !s.DeviceAudio[deafened].Deafened || len(s.DeviceAudio) != 2 {
+			t.Fatalf("the host came back with mute and deafen %+v", s.DeviceAudio)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("the host did not come back")
+	}
+	f.await("the host to be ready", func() bool { return f.phase() == "ready" })
+	f.noRun()
+}
+
 // A host stopped for Install update comes back when the installer never
 // starts, but a Stop, Start, Save or Exit after the install began is the newer
 // choice. TestFailedInstallLeavesAStopThatWasUnderWay has the Stop before it.
