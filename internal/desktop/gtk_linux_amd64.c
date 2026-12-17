@@ -1994,6 +1994,12 @@ void md_ui_set_button_style(int id, int style) {
     return;
   }
   if (e->button_style_set && e->button_style == style) {
+    if (e->kind == MD_KIND_TAB) {
+      // A click toggles the button itself, so the pressed state must be put back even when the style is unchanged.
+      e->suppress_events = 1;
+      gGtk.gtk_toggle_button_set_active(e->widget, style == MD_STYLE_TAB_ACTIVE ? 1 : 0);
+      e->suppress_events = 0;
+    }
     return;
   }
   e->button_style_set = 1;
