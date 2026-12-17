@@ -39,7 +39,9 @@ func TestScratchLayoutDump(t *testing.T) {
 			<-ctx.Done()
 			return nil
 		},
-		Devices:      func() ([]AudioDevice, error) { return []AudioDevice{{ID: "speaker", Name: "Speakers (test fixture)", Default: true}}, nil },
+		Devices: func() ([]AudioDevice, error) {
+			return []AudioDevice{{ID: "speaker", Name: "Speakers (test fixture)", Default: true}}, nil
+		},
 		RemoteStatus: func() (string, error) { return "No remote configuration imported", nil },
 		CheckUpdate:  func(context.Context, bool) (*updater.Release, error) { return release, nil },
 	}
