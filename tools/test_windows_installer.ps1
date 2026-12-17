@@ -582,8 +582,8 @@ public static class ScratchWizard {
     Assert-Unregistered
     Write-Host "SCRATCH plain Finish page: $($plain.Finish)"
     Write-Host "SCRATCH resume Finish page: $($resumed.Finish)"
-    Assert-True ($plain.Finish -like '*[list item 0: Start MicDrop]*' -and $plain.Finish -notlike '*again*') 'SCRATCH: the plain Finish page does not offer only Start MicDrop.'
-    Assert-True ($resumed.Finish -like '*[list item 0: Start MicDrop and its host again]*' -and $resumed.Finish -notlike '*[list item 1:*') 'SCRATCH: the Finish page with /RESUMEHOST=1 does not offer only the resume box.'
+    Assert-True ($plain.Finish.Contains('[list item 0: Start MicDrop]') -and -not $plain.Finish.Contains('[list item 1:')) 'SCRATCH: the plain Finish page does not offer only Start MicDrop.'
+    Assert-True ($resumed.Finish.Contains('[list item 0: Start MicDrop and its host again]') -and -not $resumed.Finish.Contains('[list item 1:')) 'SCRATCH: the Finish page with /RESUMEHOST=1 does not offer only the resume box.'
     Assert-True ($plain.CommandLines.Count -eq 1 -and $plain.CommandLines[0] -notlike '*--background*' -and $plain.Running -eq 1) 'SCRATCH: Finish without the switch did not start one plain MicDrop.exe.'
     Assert-True ($resumed.CommandLines.Count -eq 1 -and $resumed.CommandLines[0] -like '*MicDrop.exe*desktop --background' -and $resumed.Running -eq 1) 'SCRATCH: Finish with the switch did not start MicDrop.exe desktop --background.'
     $checks.Add('SCRATCH: interactive Finish page offers the right box with and without /RESUMEHOST=1 and starts the right command')
