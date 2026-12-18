@@ -1046,6 +1046,20 @@ open class MainActivity : ComponentActivity() {
         diagnosticsSection.expand(scene == "diagnostics")
 
         when (scene) {
+            "paused", "interrupted", "denied", "muted_pause" -> {
+                preferences = AppAudioSettings.update(this) { it.copy(microphoneEnabled = false) }
+                val testSession = SessionLifecycle()
+                testSession.begin("sample", "Computer: Studio")
+                if (scene == "denied") {
+                    testSession.finish("sample", PLAYBACK_START_DENIED, failed = true)
+                } else {
+                    testSession.update("sample", SessionPhase.PLAYING)
+                    testSession.pause("sample", scene == "interrupted")
+                    testSession.finish("sample", testSession.view.message + "\nWindows acknowledged Stop.")
+                }
+                sessionView = testSession.view.copy(outputEnabled = scene != "muted_pause")
+                updateControls()
+            }
             "connection" -> {
                 renderDiscovery(DiscoveryView(
                     searching = false,
@@ -1141,7 +1155,7 @@ open class MainActivity : ComponentActivity() {
         val viewport = scrollView.height
         val maxScroll = (contentLayout.height - viewport).coerceAtLeast(0)
         val rawScrollY = when (scene) {
-            "connection" -> 0
+            "connection", "paused", "interrupted", "denied", "muted_pause" -> 0
             "connected_output", "microphone", "diagnostics" -> {
                 val targetView = when (scene) {
                     "connected_output" -> outputSection
@@ -1164,6 +1178,14 @@ open class MainActivity : ComponentActivity() {
             else -> error("Unknown screenshot scene: $scene")
         }
         scrollView.scrollTo(0, rawScrollY.coerceIn(0, maxScroll))
+        check(connectButton.isEnabled == (scene != "interrupted"))
+        if (scene != "interrupted") check(connectButton.text.toString() == "Reconnect")
+        check(stopButton.isEnabled == (scene != "denied"))
+        if (scene == "paused" || scene == "muted_pause") {
+            check(statusView.text.contains("Paused. Tap Reconnect here or Play in the media controls.\nWindows acknowledged Stop."))
+        }
+        if (scene == "denied") check(statusView.text.toString() == PLAYBACK_START_DENIED)
+        android.util.Log.i("MicDropCheck", "scene=$scene status=${statusTitle.text} pill=${quickListenButton.text} active=${quickListenButton.isSelected} accessibility=${quickListenButton.stateDescription} action=${connectButton.text} enabled=${connectButton.isEnabled} stop=${stopButton.isEnabled}")
     }
 
     private fun connectSelected() {

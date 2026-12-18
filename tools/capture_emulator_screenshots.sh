@@ -18,6 +18,7 @@ adb shell mkdir -p /data/local/tmp/micdrop-screenshots
   -Pandroid.testInstrumentationRunnerArguments.class=com.maskarauder.micdrop.PlayStoreScreenshotsTest \
   -Pandroid.testInstrumentationRunnerArguments.micdropScreenshots=true
 
+adb logcat -d -s MicDropCheck:I
 RAW_DIR="${RUNNER_TEMP:-/tmp}/raw-screenshots"
 OUT_DIR="${RUNNER_TEMP:-/tmp}/play-screenshots"
 rm -rf "$RAW_DIR" "$OUT_DIR"

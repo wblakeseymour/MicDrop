@@ -137,10 +137,10 @@ class PlayStoreScreenshotsTest {
         assertTrue("MainActivity did not become ready for screenshot capture within 15s", ready)
 
         val scenes = listOf(
-            "connection" to "01-connection-setup.png",
-            "connected_output" to "02-connected-audio-output.png",
-            "microphone" to "03-microphone-controls.png",
-            "diagnostics" to "04-diagnostics-local-test.png"
+            "paused" to "01-connection-setup.png",
+            "interrupted" to "02-connected-audio-output.png",
+            "denied" to "03-microphone-controls.png",
+            "muted_pause" to "04-diagnostics-local-test.png"
         )
 
         for ((scene, fileName) in scenes) {
