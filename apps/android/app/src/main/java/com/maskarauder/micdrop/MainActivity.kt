@@ -1046,6 +1046,17 @@ open class MainActivity : ComponentActivity() {
         diagnosticsSection.expand(scene == "diagnostics")
 
         when (scene) {
+            "duplex" -> {
+                val s = SessionLifecycle()
+                s.begin("call", "Computer: Studio")
+                s.update("call", SessionPhase.PLAYING)
+                s.pause("call", automatic = true, duplex = true)
+                s.finish("call", duplexPausedMessage(s.resumeOnFocus))
+                s.pause("call", automatic = false, duplex = true)
+                microphoneView = MicrophoneView(session = s.view, muted = false, mode = StreamMode.DUPLEX)
+                showingMicrophone = true
+                updateControls()
+            }
             "paused", "interrupted", "denied", "muted_pause" -> {
                 preferences = AppAudioSettings.update(this) { it.copy(microphoneEnabled = false) }
                 val testSession = SessionLifecycle()
@@ -1155,7 +1166,7 @@ open class MainActivity : ComponentActivity() {
         val viewport = scrollView.height
         val maxScroll = (contentLayout.height - viewport).coerceAtLeast(0)
         val rawScrollY = when (scene) {
-            "connection", "paused", "interrupted", "denied", "muted_pause" -> 0
+            "connection", "paused", "interrupted", "denied", "muted_pause", "duplex" -> 0
             "connected_output", "microphone", "diagnostics" -> {
                 val targetView = when (scene) {
                     "connected_output" -> outputSection
@@ -1179,13 +1190,26 @@ open class MainActivity : ComponentActivity() {
         }
         scrollView.scrollTo(0, rawScrollY.coerceIn(0, maxScroll))
         check(connectButton.isEnabled == (scene != "interrupted"))
-        if (scene != "interrupted") check(connectButton.text.toString() == "Reconnect")
+        if (scene == "duplex") {
+            check(connectButton.text.toString() == "Resume listen & talk")
+            check(quickMicButton.text.toString() == "Mic · Paused" && !quickMicButton.isSelected)
+            check(quickMicButton.stateDescription.toString() == "Microphone paused")
+            check(microphoneEnabled.isChecked && microphoneEnabled.text.toString() == "Send microphone on resume")
+            check(statusView.text.contains(duplexPausedMessage(false)))
+        } else if (scene != "interrupted") check(connectButton.text.toString() == "Reconnect")
+        if (scene == "muted_pause") {
+            check(quickListenButton.text.toString() == "Listen · Off" && !quickListenButton.isSelected)
+            check(quickListenButton.stateDescription.toString() == "Audio silenced")
+        } else if (scene != "denied") {
+            check(quickListenButton.text.toString() == "Listen · Paused" && !quickListenButton.isSelected)
+            check(quickListenButton.stateDescription.toString() == "Audio paused")
+        }
         check(stopButton.isEnabled == (scene != "denied"))
         if (scene == "paused" || scene == "muted_pause") {
             check(statusView.text.contains("Paused. Tap Reconnect here or Play in the media controls.\nWindows acknowledged Stop."))
         }
         if (scene == "denied") check(statusView.text.toString() == PLAYBACK_START_DENIED)
-        android.util.Log.i("MicDropCheck", "scene=$scene status=${statusTitle.text} pill=${quickListenButton.text} active=${quickListenButton.isSelected} accessibility=${quickListenButton.stateDescription} action=${connectButton.text} enabled=${connectButton.isEnabled} stop=${stopButton.isEnabled}")
+        android.util.Log.i("MicDropCheck", "scene=$scene status=${statusTitle.text} pill=${quickListenButton.text} active=${quickListenButton.isSelected} accessibility=${quickListenButton.stateDescription} action=${connectButton.text} enabled=${connectButton.isEnabled} stop=${stopButton.isEnabled} mic=${quickMicButton.text} micState=${quickMicButton.stateDescription}")
     }
 
     private fun connectSelected() {

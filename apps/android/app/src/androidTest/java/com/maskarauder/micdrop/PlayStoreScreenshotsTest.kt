@@ -136,10 +136,14 @@ class PlayStoreScreenshotsTest {
         }
         assertTrue("MainActivity did not become ready for screenshot capture within 15s", ready)
 
+        instrumentation.runOnMainSync {
+            launched.applyDebugScreenshotScene("denied")
+            launched.finalizeDebugScreenshotScene("denied")
+        }
         val scenes = listOf(
             "paused" to "01-connection-setup.png",
             "interrupted" to "02-connected-audio-output.png",
-            "denied" to "03-microphone-controls.png",
+            "duplex" to "03-microphone-controls.png",
             "muted_pause" to "04-diagnostics-local-test.png"
         )
 
