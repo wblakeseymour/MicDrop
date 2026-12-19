@@ -40,6 +40,10 @@ class PlaybackService : MediaLibraryService() {
     private val emulateReceiver get() = debugEmulator
     internal val debugStarts = mutableListOf<Pair<String, String?>>()
     internal fun debugController() = android.media.session.MediaController(this, mediaSession.platformToken)
+    internal fun debugPlayThenPause() {
+        player.play()
+        player.pause()
+    }
     internal var debugTime = 1000L
     internal var debugHoldWorker = false
     internal fun debugLoss() = focusChanged(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)

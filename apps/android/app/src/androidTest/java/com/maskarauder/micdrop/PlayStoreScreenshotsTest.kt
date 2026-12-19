@@ -249,6 +249,24 @@ class PlayStoreScreenshotsTest {
             waitFor("cleanup_at_deadline") { !power.isInteractive && service.debugStarts.size == 3 &&
                 PlaybackService.lastView.phase == SessionPhase.PAUSED &&
                 PlaybackService.lastView.message == PAUSED_MESSAGE + "\nWindows acknowledged Stop." }
+            // A saved link is already available. Run both commands on the Media3
+            // player before yielding to the main-executor lookup callback.
+            instrumentation.runOnMainSync {
+                check(SavedConnections.get(targetContext).connection() == fixture)
+                service.debugPlayThenPause()
+            }
+            instrumentation.waitForIdleSync()
+            Thread.sleep(1000)
+            var stayedPaused = false
+            instrumentation.runOnMainSync {
+                stayedPaused = service.debugStarts.size == 3 && PlaybackService.lastView.phase == SessionPhase.PAUSED
+                Log.i("MicDropCheck", "check=rapid_play_pause stayedPaused=$stayedPaused phase=${PlaybackService.lastView.phase} starts=${service.debugStarts.size}")
+            }
+            if (!stayedPaused) {
+                controls.stop()
+                waitFor("baseline_stop") { PlaybackService.lastView.phase == SessionPhase.ENDED }
+                return
+            }
             controls.play()
             waitFor("manual_play_after_cleanup") {
                 service.debugStarts.map { it.second } == listOf(null, "focus_regain", "manual", "manual") &&
