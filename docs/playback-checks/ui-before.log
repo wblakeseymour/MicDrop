@@ -1,0 +1,4 @@
+scene=paused status=Paused pill=Listen · On active=true accessibility=Audio on action=Reconnect enabled=true stop=true
+scene=interrupted status=Waiting for audio focus pill=Listen · On active=true accessibility=Audio on action=Reconnect enabled=false stop=true
+scene=denied status=Stopped pill=Listen · On active=true accessibility=Audio on action=Reconnect enabled=true stop=false
+scene=muted_pause status=Paused pill=Listen · Off active=false accessibility=Audio silenced action=Reconnect enabled=true stop=true

@@ -1,0 +1,1933 @@
+[0/1] Planning build
+Building for debugging...
+[0/36] Write swift-version-24593BA9C3E375BF.txt
+[1/9] Write sources
+[3/63] Emitting module MicDropCoreTests
+[4/70] Compiling MicDropCoreTests BuildInfoTests.swift
+[5/70] Compiling MicDropCoreTests OpenSourceNoticesTests.swift
+[6/70] Compiling MicDropCoreTests RepositoryFixturesTests.swift
+[7/70] Compiling MicDropCoreTests ConnectionFailureTests.swift
+[8/70] Compiling MicDropCoreTests ConnectionPreferencesStorageTests.swift
+[9/70] Compiling MicDropCoreTests ConnectionPreferencesTests.swift
+[10/70] Compiling MicDropCoreTests ControlRepliesTests.swift
+[11/70] Compiling MicDropCoreTests ControlTestSupport.swift
+[12/70] Compiling MicDropCoreTests SessionWorkerWaitTests.swift
+[13/70] Compiling MicDropCoreTests SignalingRequestFailureTests.swift
+[14/70] Compiling MicDropCoreTests SignalingRouteTests.swift
+[15/70] Compiling MicDropCoreTests CrashTextTests.swift
+[16/70] Compiling MicDropCoreTests PlaybackReportTLSTests.swift
+[17/70] Compiling MicDropCoreTests ReportTextPeriodicTests.swift
+[18/70] Compiling MicDropCoreTests ReportTextTerminalTests.swift
+[19/70] Compiling MicDropCoreTests SelectedPathTests.swift
+[20/70] Compiling MicDropCoreTests SessionLifecycleTests.swift
+[21/70] Compiling MicDropCoreTests SessionPhaseOutputTests.swift
+[22/70] Compiling MicDropCoreTests SessionViewTests.swift
+[23/70] Compiling MicDropCoreTests StopReasonTests.swift
+[24/70] Compiling MicDropCoreTests RemoteRouteTests.swift
+[25/70] Compiling MicDropCoreTests OpusSdpTests.swift
+[26/70] Compiling MicDropCoreTests HeadsetEndpointTests.swift
+[27/70] Compiling MicDropCoreTests MicrophoneViewPhoneControlTests.swift
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:25:15: warning: result of call to 'verified' is unused [#no-usage]
+ 23 |     func testRepeatedEventsRebindAndTrackRestartCannotExtendTheDeadline() {
+ 24 |         let route = OutputRouteChange(selected)
+ 25 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+ 26 |         XCTAssertTrue(route.recoverBluetooth(route.ticket, nowMs: 1_000))
+ 27 |         XCTAssertFalse(route.recoverBluetooth(route.ticket, nowMs: 9_000))
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:39:15: warning: result of call to 'verified' is unused [#no-usage]
+ 37 |     func testRebindCannotChangeHeadsetProfileOrPhysicalIdentity() {
+ 38 |         let route = OutputRouteChange(selected)
+ 39 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+ 40 |         route.recoverBluetooth(route.ticket, nowMs: 0)
+ 41 |         XCTAssertFalse(route.rebind(route.ticket, OutputSelection(kind: .bluetooth, portType: a2dp, uid: "other-20")))
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:59:19: warning: result of call to 'verified' is unused [#no-usage]
+ 57 |         ] {
+ 58 |             let route = OutputRouteChange(selection)
+ 59 |             route.verified(route.ticket)
+    |                   `- warning: result of call to 'verified' is unused [#no-usage]
+ 60 |             XCTAssertFalse(route.recoverBluetooth(route.ticket, nowMs: 0), "\(selection)")
+ 61 |         }
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:75:19: warning: result of call to 'verified' is unused [#no-usage]
+ 73 |             let route = OutputRouteChange(selected)
+ 74 |             var gate = AudioOutputGate(enabled: enabled)
+ 75 |             route.verified(route.ticket)
+    |                   `- warning: result of call to 'verified' is unused [#no-usage]
+ 76 |             route.recoverBluetooth(route.ticket, nowMs: 0)
+ 77 |             gate.hold()
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:90:15: warning: result of call to 'verified' is unused [#no-usage]
+ 88 |     func testStopOrANewOutputChoiceCancelsTheOriginalRecovery() {
+ 89 |         let route = OutputRouteChange(selected)
+ 90 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+ 91 |         route.recoverBluetooth(route.ticket, nowMs: 0)
+ 92 |         let old = route.ticket
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:114:15: warning: result of call to 'verified' is unused [#no-usage]
+112 |         let route = OutputRouteChange(selected)
+113 |         let policy = DefaultOutputPolicy(selected)
+114 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+115 |         XCTAssertNil(
+116 |             OutputPause.current(
+[28/70] Compiling MicDropCoreTests OutputBluetoothRecoveryTests.swift
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:25:15: warning: result of call to 'verified' is unused [#no-usage]
+ 23 |     func testRepeatedEventsRebindAndTrackRestartCannotExtendTheDeadline() {
+ 24 |         let route = OutputRouteChange(selected)
+ 25 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+ 26 |         XCTAssertTrue(route.recoverBluetooth(route.ticket, nowMs: 1_000))
+ 27 |         XCTAssertFalse(route.recoverBluetooth(route.ticket, nowMs: 9_000))
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:39:15: warning: result of call to 'verified' is unused [#no-usage]
+ 37 |     func testRebindCannotChangeHeadsetProfileOrPhysicalIdentity() {
+ 38 |         let route = OutputRouteChange(selected)
+ 39 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+ 40 |         route.recoverBluetooth(route.ticket, nowMs: 0)
+ 41 |         XCTAssertFalse(route.rebind(route.ticket, OutputSelection(kind: .bluetooth, portType: a2dp, uid: "other-20")))
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:59:19: warning: result of call to 'verified' is unused [#no-usage]
+ 57 |         ] {
+ 58 |             let route = OutputRouteChange(selection)
+ 59 |             route.verified(route.ticket)
+    |                   `- warning: result of call to 'verified' is unused [#no-usage]
+ 60 |             XCTAssertFalse(route.recoverBluetooth(route.ticket, nowMs: 0), "\(selection)")
+ 61 |         }
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:75:19: warning: result of call to 'verified' is unused [#no-usage]
+ 73 |             let route = OutputRouteChange(selected)
+ 74 |             var gate = AudioOutputGate(enabled: enabled)
+ 75 |             route.verified(route.ticket)
+    |                   `- warning: result of call to 'verified' is unused [#no-usage]
+ 76 |             route.recoverBluetooth(route.ticket, nowMs: 0)
+ 77 |             gate.hold()
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:90:15: warning: result of call to 'verified' is unused [#no-usage]
+ 88 |     func testStopOrANewOutputChoiceCancelsTheOriginalRecovery() {
+ 89 |         let route = OutputRouteChange(selected)
+ 90 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+ 91 |         route.recoverBluetooth(route.ticket, nowMs: 0)
+ 92 |         let old = route.ticket
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:114:15: warning: result of call to 'verified' is unused [#no-usage]
+112 |         let route = OutputRouteChange(selected)
+113 |         let policy = DefaultOutputPolicy(selected)
+114 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+115 |         XCTAssertNil(
+116 |             OutputPause.current(
+[29/70] Compiling MicDropCoreTests OutputKindTests.swift
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:25:15: warning: result of call to 'verified' is unused [#no-usage]
+ 23 |     func testRepeatedEventsRebindAndTrackRestartCannotExtendTheDeadline() {
+ 24 |         let route = OutputRouteChange(selected)
+ 25 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+ 26 |         XCTAssertTrue(route.recoverBluetooth(route.ticket, nowMs: 1_000))
+ 27 |         XCTAssertFalse(route.recoverBluetooth(route.ticket, nowMs: 9_000))
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:39:15: warning: result of call to 'verified' is unused [#no-usage]
+ 37 |     func testRebindCannotChangeHeadsetProfileOrPhysicalIdentity() {
+ 38 |         let route = OutputRouteChange(selected)
+ 39 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+ 40 |         route.recoverBluetooth(route.ticket, nowMs: 0)
+ 41 |         XCTAssertFalse(route.rebind(route.ticket, OutputSelection(kind: .bluetooth, portType: a2dp, uid: "other-20")))
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:59:19: warning: result of call to 'verified' is unused [#no-usage]
+ 57 |         ] {
+ 58 |             let route = OutputRouteChange(selection)
+ 59 |             route.verified(route.ticket)
+    |                   `- warning: result of call to 'verified' is unused [#no-usage]
+ 60 |             XCTAssertFalse(route.recoverBluetooth(route.ticket, nowMs: 0), "\(selection)")
+ 61 |         }
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:75:19: warning: result of call to 'verified' is unused [#no-usage]
+ 73 |             let route = OutputRouteChange(selected)
+ 74 |             var gate = AudioOutputGate(enabled: enabled)
+ 75 |             route.verified(route.ticket)
+    |                   `- warning: result of call to 'verified' is unused [#no-usage]
+ 76 |             route.recoverBluetooth(route.ticket, nowMs: 0)
+ 77 |             gate.hold()
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:90:15: warning: result of call to 'verified' is unused [#no-usage]
+ 88 |     func testStopOrANewOutputChoiceCancelsTheOriginalRecovery() {
+ 89 |         let route = OutputRouteChange(selected)
+ 90 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+ 91 |         route.recoverBluetooth(route.ticket, nowMs: 0)
+ 92 |         let old = route.ticket
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:114:15: warning: result of call to 'verified' is unused [#no-usage]
+112 |         let route = OutputRouteChange(selected)
+113 |         let policy = DefaultOutputPolicy(selected)
+114 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+115 |         XCTAssertNil(
+116 |             OutputPause.current(
+[30/70] Compiling MicDropCoreTests OutputRouteChangeTests.swift
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:25:15: warning: result of call to 'verified' is unused [#no-usage]
+ 23 |     func testRepeatedEventsRebindAndTrackRestartCannotExtendTheDeadline() {
+ 24 |         let route = OutputRouteChange(selected)
+ 25 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+ 26 |         XCTAssertTrue(route.recoverBluetooth(route.ticket, nowMs: 1_000))
+ 27 |         XCTAssertFalse(route.recoverBluetooth(route.ticket, nowMs: 9_000))
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:39:15: warning: result of call to 'verified' is unused [#no-usage]
+ 37 |     func testRebindCannotChangeHeadsetProfileOrPhysicalIdentity() {
+ 38 |         let route = OutputRouteChange(selected)
+ 39 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+ 40 |         route.recoverBluetooth(route.ticket, nowMs: 0)
+ 41 |         XCTAssertFalse(route.rebind(route.ticket, OutputSelection(kind: .bluetooth, portType: a2dp, uid: "other-20")))
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:59:19: warning: result of call to 'verified' is unused [#no-usage]
+ 57 |         ] {
+ 58 |             let route = OutputRouteChange(selection)
+ 59 |             route.verified(route.ticket)
+    |                   `- warning: result of call to 'verified' is unused [#no-usage]
+ 60 |             XCTAssertFalse(route.recoverBluetooth(route.ticket, nowMs: 0), "\(selection)")
+ 61 |         }
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:75:19: warning: result of call to 'verified' is unused [#no-usage]
+ 73 |             let route = OutputRouteChange(selected)
+ 74 |             var gate = AudioOutputGate(enabled: enabled)
+ 75 |             route.verified(route.ticket)
+    |                   `- warning: result of call to 'verified' is unused [#no-usage]
+ 76 |             route.recoverBluetooth(route.ticket, nowMs: 0)
+ 77 |             gate.hold()
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:90:15: warning: result of call to 'verified' is unused [#no-usage]
+ 88 |     func testStopOrANewOutputChoiceCancelsTheOriginalRecovery() {
+ 89 |         let route = OutputRouteChange(selected)
+ 90 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+ 91 |         route.recoverBluetooth(route.ticket, nowMs: 0)
+ 92 |         let old = route.ticket
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:114:15: warning: result of call to 'verified' is unused [#no-usage]
+112 |         let route = OutputRouteChange(selected)
+113 |         let policy = DefaultOutputPolicy(selected)
+114 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+115 |         XCTAssertNil(
+116 |             OutputPause.current(
+[31/70] Compiling MicDropCoreTests OutputSelectionTests.swift
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:25:15: warning: result of call to 'verified' is unused [#no-usage]
+ 23 |     func testRepeatedEventsRebindAndTrackRestartCannotExtendTheDeadline() {
+ 24 |         let route = OutputRouteChange(selected)
+ 25 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+ 26 |         XCTAssertTrue(route.recoverBluetooth(route.ticket, nowMs: 1_000))
+ 27 |         XCTAssertFalse(route.recoverBluetooth(route.ticket, nowMs: 9_000))
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:39:15: warning: result of call to 'verified' is unused [#no-usage]
+ 37 |     func testRebindCannotChangeHeadsetProfileOrPhysicalIdentity() {
+ 38 |         let route = OutputRouteChange(selected)
+ 39 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+ 40 |         route.recoverBluetooth(route.ticket, nowMs: 0)
+ 41 |         XCTAssertFalse(route.rebind(route.ticket, OutputSelection(kind: .bluetooth, portType: a2dp, uid: "other-20")))
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:59:19: warning: result of call to 'verified' is unused [#no-usage]
+ 57 |         ] {
+ 58 |             let route = OutputRouteChange(selection)
+ 59 |             route.verified(route.ticket)
+    |                   `- warning: result of call to 'verified' is unused [#no-usage]
+ 60 |             XCTAssertFalse(route.recoverBluetooth(route.ticket, nowMs: 0), "\(selection)")
+ 61 |         }
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:75:19: warning: result of call to 'verified' is unused [#no-usage]
+ 73 |             let route = OutputRouteChange(selected)
+ 74 |             var gate = AudioOutputGate(enabled: enabled)
+ 75 |             route.verified(route.ticket)
+    |                   `- warning: result of call to 'verified' is unused [#no-usage]
+ 76 |             route.recoverBluetooth(route.ticket, nowMs: 0)
+ 77 |             gate.hold()
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:90:15: warning: result of call to 'verified' is unused [#no-usage]
+ 88 |     func testStopOrANewOutputChoiceCancelsTheOriginalRecovery() {
+ 89 |         let route = OutputRouteChange(selected)
+ 90 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+ 91 |         route.recoverBluetooth(route.ticket, nowMs: 0)
+ 92 |         let old = route.ticket
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:114:15: warning: result of call to 'verified' is unused [#no-usage]
+112 |         let route = OutputRouteChange(selected)
+113 |         let policy = DefaultOutputPolicy(selected)
+114 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+115 |         XCTAssertNil(
+116 |             OutputPause.current(
+[32/70] Compiling MicDropCoreTests RouteRecoveryWindowTests.swift
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:25:15: warning: result of call to 'verified' is unused [#no-usage]
+ 23 |     func testRepeatedEventsRebindAndTrackRestartCannotExtendTheDeadline() {
+ 24 |         let route = OutputRouteChange(selected)
+ 25 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+ 26 |         XCTAssertTrue(route.recoverBluetooth(route.ticket, nowMs: 1_000))
+ 27 |         XCTAssertFalse(route.recoverBluetooth(route.ticket, nowMs: 9_000))
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:39:15: warning: result of call to 'verified' is unused [#no-usage]
+ 37 |     func testRebindCannotChangeHeadsetProfileOrPhysicalIdentity() {
+ 38 |         let route = OutputRouteChange(selected)
+ 39 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+ 40 |         route.recoverBluetooth(route.ticket, nowMs: 0)
+ 41 |         XCTAssertFalse(route.rebind(route.ticket, OutputSelection(kind: .bluetooth, portType: a2dp, uid: "other-20")))
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:59:19: warning: result of call to 'verified' is unused [#no-usage]
+ 57 |         ] {
+ 58 |             let route = OutputRouteChange(selection)
+ 59 |             route.verified(route.ticket)
+    |                   `- warning: result of call to 'verified' is unused [#no-usage]
+ 60 |             XCTAssertFalse(route.recoverBluetooth(route.ticket, nowMs: 0), "\(selection)")
+ 61 |         }
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:75:19: warning: result of call to 'verified' is unused [#no-usage]
+ 73 |             let route = OutputRouteChange(selected)
+ 74 |             var gate = AudioOutputGate(enabled: enabled)
+ 75 |             route.verified(route.ticket)
+    |                   `- warning: result of call to 'verified' is unused [#no-usage]
+ 76 |             route.recoverBluetooth(route.ticket, nowMs: 0)
+ 77 |             gate.hold()
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:90:15: warning: result of call to 'verified' is unused [#no-usage]
+ 88 |     func testStopOrANewOutputChoiceCancelsTheOriginalRecovery() {
+ 89 |         let route = OutputRouteChange(selected)
+ 90 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+ 91 |         route.recoverBluetooth(route.ticket, nowMs: 0)
+ 92 |         let old = route.ticket
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:114:15: warning: result of call to 'verified' is unused [#no-usage]
+112 |         let route = OutputRouteChange(selected)
+113 |         let policy = DefaultOutputPolicy(selected)
+114 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+115 |         XCTAssertNil(
+116 |             OutputPause.current(
+[33/70] Compiling MicDropCoreTests PairingClientTests.swift
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:25:15: warning: result of call to 'verified' is unused [#no-usage]
+ 23 |     func testRepeatedEventsRebindAndTrackRestartCannotExtendTheDeadline() {
+ 24 |         let route = OutputRouteChange(selected)
+ 25 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+ 26 |         XCTAssertTrue(route.recoverBluetooth(route.ticket, nowMs: 1_000))
+ 27 |         XCTAssertFalse(route.recoverBluetooth(route.ticket, nowMs: 9_000))
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:39:15: warning: result of call to 'verified' is unused [#no-usage]
+ 37 |     func testRebindCannotChangeHeadsetProfileOrPhysicalIdentity() {
+ 38 |         let route = OutputRouteChange(selected)
+ 39 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+ 40 |         route.recoverBluetooth(route.ticket, nowMs: 0)
+ 41 |         XCTAssertFalse(route.rebind(route.ticket, OutputSelection(kind: .bluetooth, portType: a2dp, uid: "other-20")))
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:59:19: warning: result of call to 'verified' is unused [#no-usage]
+ 57 |         ] {
+ 58 |             let route = OutputRouteChange(selection)
+ 59 |             route.verified(route.ticket)
+    |                   `- warning: result of call to 'verified' is unused [#no-usage]
+ 60 |             XCTAssertFalse(route.recoverBluetooth(route.ticket, nowMs: 0), "\(selection)")
+ 61 |         }
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:75:19: warning: result of call to 'verified' is unused [#no-usage]
+ 73 |             let route = OutputRouteChange(selected)
+ 74 |             var gate = AudioOutputGate(enabled: enabled)
+ 75 |             route.verified(route.ticket)
+    |                   `- warning: result of call to 'verified' is unused [#no-usage]
+ 76 |             route.recoverBluetooth(route.ticket, nowMs: 0)
+ 77 |             gate.hold()
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:90:15: warning: result of call to 'verified' is unused [#no-usage]
+ 88 |     func testStopOrANewOutputChoiceCancelsTheOriginalRecovery() {
+ 89 |         let route = OutputRouteChange(selected)
+ 90 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+ 91 |         route.recoverBluetooth(route.ticket, nowMs: 0)
+ 92 |         let old = route.ticket
+
+<work>/MicDropKit/Tests/MicDropCoreTests/Output/OutputBluetoothRecoveryTests.swift:114:15: warning: result of call to 'verified' is unused [#no-usage]
+112 |         let route = OutputRouteChange(selected)
+113 |         let policy = DefaultOutputPolicy(selected)
+114 |         route.verified(route.ticket)
+    |               `- warning: result of call to 'verified' is unused [#no-usage]
+115 |         XCTAssertNil(
+116 |             OutputPause.current(
+[34/70] Compiling MicDropCoreTests OfferCapabilitiesTests.swift
+[35/70] Compiling MicDropCoreTests PhoneControlHostRulesTests.swift
+[36/70] Compiling MicDropCoreTests PhoneControlKeysTests.swift
+[37/70] Compiling MicDropCoreTests PhoneControlTests.swift
+[38/70] Compiling MicDropCoreTests PhoneOutputControlTests.swift
+[39/70] Compiling MicDropCoreTests ReportDeliveryTests.swift
+[40/70] Compiling MicDropCoreTests SessionRequestRegistrationTests.swift
+[41/70] Compiling MicDropCoreTests SessionResumeTests.swift
+[42/70] Compiling MicDropCoreTests AdvancedDiagnosticsControlsTests.swift
+[43/70] Compiling MicDropCoreTests DiscoveredHostTests.swift
+[44/70] Compiling MicDropCoreTests DiscoveryRecordTests.swift
+[45/70] Compiling MicDropCoreTests PausedStatusTests.swift
+[46/70] Compiling MicDropCoreTests PhoneControlOptInStringsTests.swift
+[47/70] Compiling MicDropCoreTests PresentationFixtures.swift
+[48/70] Compiling MicDropCoreTests RememberedDeviceControlsTests.swift
+[49/70] Compiling MicDropCoreTests HeadsetRecoveryTests.swift
+[50/70] Compiling MicDropCoreTests MicrophoneChoiceTests.swift
+[51/70] Compiling MicDropCoreTests MicrophoneKindTests.swift
+[52/70] Compiling MicDropCoreTests MicrophonePermissionsTests.swift
+[53/70] Compiling MicDropCoreTests MicrophoneProcessingTests.swift
+[54/70] Compiling MicDropCoreTests MicrophoneSelectionTests.swift
+[55/70] Compiling MicDropCoreTests MicrophoneSnapshotTests.swift
+[56/70] Compiling MicDropCoreTests RemoteICEInterruptionTests.swift
+[57/70] Compiling MicDropCoreTests RemoteICEParserTests.swift
+[58/70] Compiling MicDropCoreTests SignalingRecoveryTests.swift
+[59/70] Compiling MicDropCoreTests TurnTLSTrustTests.swift
+[60/70] Compiling MicDropCoreTests AdvancedAudioPreferencesTests.swift
+[61/70] Compiling MicDropCoreTests AudioPreferencesTests.swift
+[62/70] Compiling MicDropCoreTests MediaPresentationTests.swift
+[63/70] Compiling MicDropCoreTests RememberedAudioDevicesTests.swift
+[64/71] Wrapping AST for MicDropCoreTests for debugging
+[65/71] <work>/MicDropKit/.build/x86_64-unknown-linux-gnu/debug/MicDropKitPackageDiscoveredTests.derived/all-discovered-tests.swift
+[66/72] Write sources
+[68/77] Compiling MicDropKitPackageDiscoveredTests all-discovered-tests.swift
+[69/77] Compiling MicDropKitPackageDiscoveredTests MicDropIdentityTests.swift
+[70/77] Compiling MicDropKitPackageDiscoveredTests MicDropTransportTests.swift
+[71/77] Emitting module MicDropKitPackageDiscoveredTests
+[72/77] Compiling MicDropKitPackageDiscoveredTests MicDropCoreTests.swift
+[73/78] <work>/MicDropKit/.build/x86_64-unknown-linux-gnu/debug/MicDropKitPackageTests.derived/runner.swift
+[74/79] Write sources
+[75/79] Wrapping AST for MicDropKitPackageDiscoveredTests for debugging
+[77/81] Emitting module MicDropKitPackageTests
+[78/81] Compiling MicDropKitPackageTests runner.swift
+[79/81] Write Objects.LinkFileList
+[80/81] Linking MicDropKitPackageTests.xctest
+Build complete! (9.85s)
+Test Suite 'All tests' started at 2026-12-18 21:23:16.205
+Test Suite 'debug.xctest' started at 2026-12-18 21:23:16.213
+Test Suite 'HostTrustVerifierTests' started at 2026-12-18 21:23:16.213
+Test Case 'HostTrustVerifierTests.testAddressMustBeAnExactFourByteIPSAN' started at 2026-12-18 21:23:16.213
+Test Case 'HostTrustVerifierTests.testAddressMustBeAnExactFourByteIPSAN' passed (0.005 seconds)
+Test Case 'HostTrustVerifierTests.testChainOfTwoIsRejectedEvenWhenTheLeafIsTrusted' started at 2026-12-18 21:23:16.218
+Test Case 'HostTrustVerifierTests.testChainOfTwoIsRejectedEvenWhenTheLeafIsTrusted' passed (0.002 seconds)
+Test Case 'HostTrustVerifierTests.testCriticalThenKeyUsageThenExtendedKeyUsageThenSignatureThenAddress' started at 2026-12-18 21:23:16.220
+Test Case 'HostTrustVerifierTests.testCriticalThenKeyUsageThenExtendedKeyUsageThenSignatureThenAddress' passed (0.002 seconds)
+Test Case 'HostTrustVerifierTests.testEd25519LeafIsUnsupportedKey' started at 2026-12-18 21:23:16.222
+Test Case 'HostTrustVerifierTests.testEd25519LeafIsUnsupportedKey' passed (0.001 seconds)
+Test Case 'HostTrustVerifierTests.testEverySupportedCriticalExtensionIsAccepted' started at 2026-12-18 21:23:16.224
+Test Case 'HostTrustVerifierTests.testEverySupportedCriticalExtensionIsAccepted' passed (0.001 seconds)
+Test Case 'HostTrustVerifierTests.testExtendedKeyUsageMustAllowServerAuth' started at 2026-12-18 21:23:16.225
+Test Case 'HostTrustVerifierTests.testExtendedKeyUsageMustAllowServerAuth' passed (0.003 seconds)
+Test Case 'HostTrustVerifierTests.testFailureDescriptionsAreAndroidsInternalTexts' started at 2026-12-18 21:23:16.228
+Test Case 'HostTrustVerifierTests.testFailureDescriptionsAreAndroidsInternalTexts' passed (0.0 seconds)
+Test Case 'HostTrustVerifierTests.testFixtureRejectsZeroPinExpiredCertificateAndEmptyChain' started at 2026-12-18 21:23:16.228
+Test Case 'HostTrustVerifierTests.testFixtureRejectsZeroPinExpiredCertificateAndEmptyChain' passed (0.001 seconds)
+Test Case 'HostTrustVerifierTests.testFixtureSANMustMatchTheLinkHost' started at 2026-12-18 21:23:16.228
+Test Case 'HostTrustVerifierTests.testFixtureSANMustMatchTheLinkHost' passed (0.101 seconds)
+Test Case 'HostTrustVerifierTests.testFixtureTrustsInitialAndRenewedLeafWithTheSamePinnedKey' started at 2026-12-18 21:23:16.330
+Test Case 'HostTrustVerifierTests.testFixtureTrustsInitialAndRenewedLeafWithTheSamePinnedKey' passed (0.001 seconds)
+Test Case 'HostTrustVerifierTests.testFixtureValidityWindowIsInclusiveAtBothEnds' started at 2026-12-18 21:23:16.331
+Test Case 'HostTrustVerifierTests.testFixtureValidityWindowIsInclusiveAtBothEnds' passed (0.001 seconds)
+Test Case 'HostTrustVerifierTests.testGoShapedHostCertificateIsTrusted' started at 2026-12-18 21:23:16.332
+Test Case 'HostTrustVerifierTests.testGoShapedHostCertificateIsTrusted' passed (0.001 seconds)
+Test Case 'HostTrustVerifierTests.testKeyUsageWithoutDigitalSignatureIsRejected' started at 2026-12-18 21:23:16.333
+Test Case 'HostTrustVerifierTests.testKeyUsageWithoutDigitalSignatureIsRejected' passed (0.001 seconds)
+Test Case 'HostTrustVerifierTests.testLegacyChecksValidityAndAddress' started at 2026-12-18 21:23:16.334
+Test Case 'HostTrustVerifierTests.testLegacyChecksValidityAndAddress' passed (0.001 seconds)
+Test Case 'HostTrustVerifierTests.testLegacyMalformedLeafWithMatchingPinIsMalformed' started at 2026-12-18 21:23:16.335
+Test Case 'HostTrustVerifierTests.testLegacyMalformedLeafWithMatchingPinIsMalformed' passed (0.0 seconds)
+Test Case 'HostTrustVerifierTests.testLegacyPinIsTheSHA256OfTheWholeLeaf' started at 2026-12-18 21:23:16.335
+Test Case 'HostTrustVerifierTests.testLegacyPinIsTheSHA256OfTheWholeLeaf' passed (0.0 seconds)
+Test Case 'HostTrustVerifierTests.testLegacySkipsKeyTypeUsageCriticalAndSignatureChecks' started at 2026-12-18 21:23:16.336
+Test Case 'HostTrustVerifierTests.testLegacySkipsKeyTypeUsageCriticalAndSignatureChecks' passed (0.013 seconds)
+Test Case 'HostTrustVerifierTests.testLinkVerifierUsesTheSPKIPinForPairedAndTheLeafPinForLegacy' started at 2026-12-18 21:23:16.349
+Test Case 'HostTrustVerifierTests.testLinkVerifierUsesTheSPKIPinForPairedAndTheLeafPinForLegacy' passed (0.001 seconds)
+Test Case 'HostTrustVerifierTests.testMalformedLeafIsMalformed' started at 2026-12-18 21:23:16.350
+Test Case 'HostTrustVerifierTests.testMalformedLeafIsMalformed' passed (0.0 seconds)
+Test Case 'HostTrustVerifierTests.testMalformedSANValueIsMalformed' started at 2026-12-18 21:23:16.350
+Test Case 'HostTrustVerifierTests.testMalformedSANValueIsMalformed' passed (0.001 seconds)
+Test Case 'HostTrustVerifierTests.testNonP256LeafIsUnsupportedKeyBeforeThePinCompare' started at 2026-12-18 21:23:16.351
+Test Case 'HostTrustVerifierTests.testNonP256LeafIsUnsupportedKeyBeforeThePinCompare' passed (0.013 seconds)
+Test Case 'HostTrustVerifierTests.testOnlyValidityFailuresAreCertificateTime' started at 2026-12-18 21:23:16.364
+Test Case 'HostTrustVerifierTests.testOnlyValidityFailuresAreCertificateTime' passed (0.0 seconds)
+Test Case 'HostTrustVerifierTests.testPinMismatchIsReportedBeforeExpiry' started at 2026-12-18 21:23:16.365
+Test Case 'HostTrustVerifierTests.testPinMismatchIsReportedBeforeExpiry' passed (0.001 seconds)
+Test Case 'HostTrustVerifierTests.testPinOfWrongLengthNeverMatches' started at 2026-12-18 21:23:16.365
+Test Case 'HostTrustVerifierTests.testPinOfWrongLengthNeverMatches' passed (0.001 seconds)
+Test Case 'HostTrustVerifierTests.testSelfSignatureWithSHA384AndSHA512IsAccepted' started at 2026-12-18 21:23:16.366
+Test Case 'HostTrustVerifierTests.testSelfSignatureWithSHA384AndSHA512IsAccepted' passed (0.002 seconds)
+Test Case 'HostTrustVerifierTests.testSignatureByAnotherKeyIsRejected' started at 2026-12-18 21:23:16.368
+Test Case 'HostTrustVerifierTests.testSignatureByAnotherKeyIsRejected' passed (0.001 seconds)
+Test Case 'HostTrustVerifierTests.testSupportedCriticalExtensionsAreConscryptsList' started at 2026-12-18 21:23:16.369
+Test Case 'HostTrustVerifierTests.testSupportedCriticalExtensionsAreConscryptsList' passed (0.0 seconds)
+Test Case 'HostTrustVerifierTests.testTruncatedFixtureLeafIsMalformed' started at 2026-12-18 21:23:16.369
+Test Case 'HostTrustVerifierTests.testTruncatedFixtureLeafIsMalformed' passed (0.0 seconds)
+Test Case 'HostTrustVerifierTests.testUnknownCriticalExtensionIsRejectedButNonCriticalIsIgnored' started at 2026-12-18 21:23:16.369
+Test Case 'HostTrustVerifierTests.testUnknownCriticalExtensionIsRejectedButNonCriticalIsIgnored' passed (0.002 seconds)
+Test Case 'HostTrustVerifierTests.testValidateThrowsTheVerdict' started at 2026-12-18 21:23:16.371
+Test Case 'HostTrustVerifierTests.testValidateThrowsTheVerdict' passed (0.001 seconds)
+Test Case 'HostTrustVerifierTests.testValidityIsReportedBeforeUseAndSignatureChecks' started at 2026-12-18 21:23:16.372
+Test Case 'HostTrustVerifierTests.testValidityIsReportedBeforeUseAndSignatureChecks' passed (0.001 seconds)
+Test Suite 'HostTrustVerifierTests' passed at 2026-12-18 21:23:16.373
+	 Executed 31 tests, with 0 failures (0 unexpected) in 0.159 (0.159) seconds
+Test Suite 'IdentityFixtureContractTests' started at 2026-12-18 21:23:16.373
+Test Case 'IdentityFixtureContractTests.testHostCertificateFixtureHasThreeDERCertificatesAndAPin' started at 2026-12-18 21:23:16.373
+Test Case 'IdentityFixtureContractTests.testHostCertificateFixtureHasThreeDERCertificatesAndAPin' passed (0.0 seconds)
+Test Case 'IdentityFixtureContractTests.testHostPublicKeyFixtureIsAnUncompressedP256SubjectPublicKeyInfo' started at 2026-12-18 21:23:16.374
+Test Case 'IdentityFixtureContractTests.testHostPublicKeyFixtureIsAnUncompressedP256SubjectPublicKeyInfo' passed (0.001 seconds)
+Test Suite 'IdentityFixtureContractTests' passed at 2026-12-18 21:23:16.374
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ControlRequestEncoderTests' started at 2026-12-18 21:23:16.374
+Test Case 'ControlRequestEncoderTests.testHintFlagsOutsideOfferThrowBeforeAnyIO' started at 2026-12-18 21:23:16.374
+Test Case 'ControlRequestEncoderTests.testHintFlagsOutsideOfferThrowBeforeAnyIO' passed (0.0 seconds)
+Test Case 'ControlRequestEncoderTests.testNoHintHeadersOnOtherRequestsOrWithoutTheFlags' started at 2026-12-18 21:23:16.375
+Test Case 'ControlRequestEncoderTests.testNoHintHeadersOnOtherRequestsOrWithoutTheFlags' passed (0.0 seconds)
+Test Case 'ControlRequestEncoderTests.testNoTimeoutHeadersWithoutPreferences' started at 2026-12-18 21:23:16.375
+Test Case 'ControlRequestEncoderTests.testNoTimeoutHeadersWithoutPreferences' passed (0.0 seconds)
+Test Case 'ControlRequestEncoderTests.testOfferTimeoutHeadersAreExactDecimalLines' started at 2026-12-18 21:23:16.375
+Test Case 'ControlRequestEncoderTests.testOfferTimeoutHeadersAreExactDecimalLines' passed (0.0 seconds)
+Test Case 'ControlRequestEncoderTests.testOnlyANegotiatedStatusGetsTheSettingsBodyBudget' started at 2026-12-18 21:23:16.376
+Test Case 'ControlRequestEncoderTests.testOnlyANegotiatedStatusGetsTheSettingsBodyBudget' passed (0.0 seconds)
+Test Case 'ControlRequestEncoderTests.testOtherPathsKeepTheDefaultBudgetWhenNegotiated' started at 2026-12-18 21:23:16.376
+Test Case 'ControlRequestEncoderTests.testOtherPathsKeepTheDefaultBudgetWhenNegotiated' passed (0.0 seconds)
+Test Case 'ControlRequestEncoderTests.testPhoneControlHeaderIsOneLineOnTheV3Offer' started at 2026-12-18 21:23:16.377
+Test Case 'ControlRequestEncoderTests.testPhoneControlHeaderIsOneLineOnTheV3Offer' passed (0.0 seconds)
+Test Case 'ControlRequestEncoderTests.testSessionResumeLineFollowsTheNegotiationLines' started at 2026-12-18 21:23:16.377
+Test Case 'ControlRequestEncoderTests.testSessionResumeLineFollowsTheNegotiationLines' passed (0.0 seconds)
+Test Case 'ControlRequestEncoderTests.testTimeoutHeadersRejectedOutsideOffer' started at 2026-12-18 21:23:16.377
+Test Case 'ControlRequestEncoderTests.testTimeoutHeadersRejectedOutsideOffer' passed (0.0 seconds)
+Test Suite 'ControlRequestEncoderTests' passed at 2026-12-18 21:23:16.377
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'LanControlTransportDeadlineTests' started at 2026-12-18 21:23:16.377
+Test Case 'LanControlTransportDeadlineTests.testConnectionPlusResponseTimeIsBoundedByTheTotalBudget' started at 2026-12-18 21:23:16.377
+Test Case 'LanControlTransportDeadlineTests.testConnectionPlusResponseTimeIsBoundedByTheTotalBudget' passed (0.011 seconds)
+Test Case 'LanControlTransportDeadlineTests.testContinuingReadsCannotExtendTheRequestAndLateCompletionIsIgnored' started at 2026-12-18 21:23:16.388
+Test Case 'LanControlTransportDeadlineTests.testContinuingReadsCannotExtendTheRequestAndLateCompletionIsIgnored' passed (0.005 seconds)
+Test Case 'LanControlTransportDeadlineTests.testDeadlineCoversTheConnectAttemptAndIgnoresLateConnectResults' started at 2026-12-18 21:23:16.392
+Test Case 'LanControlTransportDeadlineTests.testDeadlineCoversTheConnectAttemptAndIgnoresLateConnectResults' passed (0.003 seconds)
+Test Case 'LanControlTransportDeadlineTests.testRequestDeadlineIsConnectBudgetPlusOneReadWindowInsideTheWorkerBound' started at 2026-12-18 21:23:16.396
+Test Case 'LanControlTransportDeadlineTests.testRequestDeadlineIsConnectBudgetPlusOneReadWindowInsideTheWorkerBound' passed (0.003 seconds)
+Test Case 'LanControlTransportDeadlineTests.testTrustFailureAndCancellationRecordedFirstKeepTheirClassification' started at 2026-12-18 21:23:16.399
+Test Case 'LanControlTransportDeadlineTests.testTrustFailureAndCancellationRecordedFirstKeepTheirClassification' passed (0.012 seconds)
+Test Suite 'LanControlTransportDeadlineTests' passed at 2026-12-18 21:23:16.411
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.034 (0.034) seconds
+Test Suite 'LocalProbeTLSTests' started at 2026-12-18 21:23:16.411
+Test Case 'LocalProbeTLSTests.testTrustedPairedProbeCompletesWithoutSendingHTTP' started at 2026-12-18 21:23:16.411
+Test Case 'LocalProbeTLSTests.testTrustedPairedProbeCompletesWithoutSendingHTTP' passed (0.105 seconds)
+Test Case 'LocalProbeTLSTests.testWrongPinWrongAddressAndExpiredCertificateCannotProveReachability' started at 2026-12-18 21:23:16.516
+Test Case 'LocalProbeTLSTests.testWrongPinWrongAddressAndExpiredCertificateCannotProveReachability' passed (0.011 seconds)
+Test Suite 'LocalProbeTLSTests' passed at 2026-12-18 21:23:16.527
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.116 (0.116) seconds
+Test Suite 'LocalProbeTests' started at 2026-12-18 21:23:16.527
+Test Case 'LocalProbeTests.testCancellationBeforeRunNeverConnectsAndRemainsIdempotent' started at 2026-12-18 21:23:16.527
+Test Case 'LocalProbeTests.testCancellationBeforeRunNeverConnectsAndRemainsIdempotent' passed (0.0 seconds)
+Test Case 'LocalProbeTests.testEOFAndTransportFailuresCannotProveReachability' started at 2026-12-18 21:23:16.528
+Test Case 'LocalProbeTests.testEOFAndTransportFailuresCannotProveReachability' passed (0.0 seconds)
+Test Case 'LocalProbeTests.testOutOfRangeDeadlineFailsBeforeCreatingTLSOrConnecting' started at 2026-12-18 21:23:16.528
+Test Case 'LocalProbeTests.testOutOfRangeDeadlineFailsBeforeCreatingTLSOrConnecting' passed (0.017 seconds)
+Test Case 'LocalProbeTests.testProbeRequiresVerifiedHandshakeAndWritesNoApplicationBytes' started at 2026-12-18 21:23:16.545
+Test Case 'LocalProbeTests.testProbeRequiresVerifiedHandshakeAndWritesNoApplicationBytes' passed (0.0 seconds)
+Test Suite 'LocalProbeTests' passed at 2026-12-18 21:23:16.546
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.018 (0.018) seconds
+Test Suite 'PhoneTLSKeyFailureTests' started at 2026-12-18 21:23:16.546
+Test Case 'PhoneTLSKeyFailureTests.testKeyFailureFiredBeforeHandshakeFailedIsFatalOnLANAndTunnel' started at 2026-12-18 21:23:16.546
+Test Case 'PhoneTLSKeyFailureTests.testKeyFailureFiredBeforeHandshakeFailedIsFatalOnLANAndTunnel' passed (0.0 seconds)
+Test Case 'PhoneTLSKeyFailureTests.testPhoneKeyFailuresClassifyAsWindowsHandshake' started at 2026-12-18 21:23:16.546
+Test Case 'PhoneTLSKeyFailureTests.testPhoneKeyFailuresClassifyAsWindowsHandshake' passed (0.0 seconds)
+Test Case 'PhoneTLSKeyFailureTests.testThrowingSignerOnLANIsFatalWindowsHandshake' started at 2026-12-18 21:23:16.546
+Test Case 'PhoneTLSKeyFailureTests.testThrowingSignerOnLANIsFatalWindowsHandshake' passed (0.008 seconds)
+Test Case 'PhoneTLSKeyFailureTests.testThrowingSignerThroughTunnelIsFatalWindowsHandshake' started at 2026-12-18 21:23:16.554
+Test Case 'PhoneTLSKeyFailureTests.testThrowingSignerThroughTunnelIsFatalWindowsHandshake' passed (0.005 seconds)
+Test Suite 'PhoneTLSKeyFailureTests' passed at 2026-12-18 21:23:16.560
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.014 (0.014) seconds
+Test Suite 'RendezvousPipelineTests' started at 2026-12-18 21:23:16.560
+Test Case 'RendezvousPipelineTests.testCancellationBeforeRunDoesNotOpenLANOrRemoteConnection' started at 2026-12-18 21:23:16.560
+Test Case 'RendezvousPipelineTests.testCancellationBeforeRunDoesNotOpenLANOrRemoteConnection' passed (0.101 seconds)
+Test Case 'RendezvousPipelineTests.testFragmentedMessageLimitAndSecondDataStartAreRejected' started at 2026-12-18 21:23:16.661
+Test Case 'RendezvousPipelineTests.testFragmentedMessageLimitAndSecondDataStartAreRejected' passed (0.001 seconds)
+Test Case 'RendezvousPipelineTests.testFragmentedReadyAndBinaryAreReassembledWithPingInterleaving' started at 2026-12-18 21:23:16.661
+Test Case 'RendezvousPipelineTests.testFragmentedReadyAndBinaryAreReassembledWithPingInterleaving' passed (0.0 seconds)
+Test Case 'RendezvousPipelineTests.testOutboundCiphertextIsMaskedAndSplitAtBoundedFrames' started at 2026-12-18 21:23:16.662
+Test Case 'RendezvousPipelineTests.testOutboundCiphertextIsMaskedAndSplitAtBoundedFrames' passed (0.001 seconds)
+Test Case 'RendezvousPipelineTests.testReadyGateAndProtocolViolationsAbortWithoutOpeningInnerTLS' started at 2026-12-18 21:23:16.662
+Test Case 'RendezvousPipelineTests.testReadyGateAndProtocolViolationsAbortWithoutOpeningInnerTLS' passed (0.001 seconds)
+Test Case 'RendezvousPipelineTests.testTerminalErrorPrecedenceAndOuterTLSClassification' started at 2026-12-18 21:23:16.663
+Test Case 'RendezvousPipelineTests.testTerminalErrorPrecedenceAndOuterTLSClassification' passed (0.0 seconds)
+Test Case 'RendezvousPipelineTests.testUpgradeAndReadyCanArriveInOneRead' started at 2026-12-18 21:23:16.663
+Test Case 'RendezvousPipelineTests.testUpgradeAndReadyCanArriveInOneRead' passed (0.002 seconds)
+Test Case 'RendezvousPipelineTests.testUpgradeRejectsSubprotocolAmbiguityAndExtensions' started at 2026-12-18 21:23:16.665
+Test Case 'RendezvousPipelineTests.testUpgradeRejectsSubprotocolAmbiguityAndExtensions' passed (0.0 seconds)
+Test Suite 'RendezvousPipelineTests' passed at 2026-12-18 21:23:16.666
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.106 (0.106) seconds
+Test Suite 'SignalingRequestProgressTests' started at 2026-12-18 21:23:16.666
+Test Case 'SignalingRequestProgressTests.testResponseBodyStageStartsOnlyAfterAnAccepted200HeaderBlock' started at 2026-12-18 21:23:16.666
+Test Case 'SignalingRequestProgressTests.testResponseBodyStageStartsOnlyAfterAnAccepted200HeaderBlock' passed (0.001 seconds)
+Test Case 'SignalingRequestProgressTests.testUpgradeThenReadyAdvanceRendezvousStages' started at 2026-12-18 21:23:16.666
+Test Case 'SignalingRequestProgressTests.testUpgradeThenReadyAdvanceRendezvousStages' passed (0.001 seconds)
+Test Suite 'SignalingRequestProgressTests' passed at 2026-12-18 21:23:16.667
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'StrictHTTPResponseTests' started at 2026-12-18 21:23:16.667
+Test Case 'StrictHTTPResponseTests.testCloseDelimitedBodiesCannotBypassEitherLimit' started at 2026-12-18 21:23:16.667
+Test Case 'StrictHTTPResponseTests.testCloseDelimitedBodiesCannotBypassEitherLimit' passed (0.001 seconds)
+Test Case 'StrictHTTPResponseTests.testCloseDelimitedRequiresAuthenticatedEOF' started at 2026-12-18 21:23:16.667
+Test Case 'StrictHTTPResponseTests.testCloseDelimitedRequiresAuthenticatedEOF' passed (0.0 seconds)
+Test Case 'StrictHTTPResponseTests.testEverySplitCompletesAtContentLengthAndLeavesTrailingBytesUnread' started at 2026-12-18 21:23:16.668
+Test Case 'StrictHTTPResponseTests.testEverySplitCompletesAtContentLengthAndLeavesTrailingBytesUnread' passed (0.001 seconds)
+Test Case 'StrictHTTPResponseTests.testInvalidFramingAndBoundsAreRejected' started at 2026-12-18 21:23:16.669
+Test Case 'StrictHTTPResponseTests.testInvalidFramingAndBoundsAreRejected' passed (0.004 seconds)
+Test Case 'StrictHTTPResponseTests.testLargerDeclaredBodiesNeedTheNegotiatedBudgetAndRemainBounded' started at 2026-12-18 21:23:16.673
+Test Case 'StrictHTTPResponseTests.testLargerDeclaredBodiesNeedTheNegotiatedBudgetAndRemainBounded' passed (0.0 seconds)
+Test Case 'StrictHTTPResponseTests.testNon200StopsAfterValidHeadersWithoutReadingBody' started at 2026-12-18 21:23:16.674
+Test Case 'StrictHTTPResponseTests.testNon200StopsAfterValidHeadersWithoutReadingBody' passed (0.0 seconds)
+Test Case 'StrictHTTPResponseTests.testSignedLengthAndNonASCIIHeaderValuePreserveKotlinParsing' started at 2026-12-18 21:23:16.674
+Test Case 'StrictHTTPResponseTests.testSignedLengthAndNonASCIIHeaderValuePreserveKotlinParsing' passed (0.0 seconds)
+Test Case 'StrictHTTPResponseTests.testTruncationDistinguishesCleanAndTransportEOF' started at 2026-12-18 21:23:16.674
+Test Case 'StrictHTTPResponseTests.testTruncationDistinguishesCleanAndTransportEOF' passed (0.101 seconds)
+Test Suite 'StrictHTTPResponseTests' passed at 2026-12-18 21:23:16.775
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.108 (0.108) seconds
+Test Suite 'TransportFixtureContractTests' started at 2026-12-18 21:23:16.775
+Test Case 'TransportFixtureContractTests.testPublicTestTLSFixtureHasADERCertificateAndPKCS8Key' started at 2026-12-18 21:23:16.775
+Test Case 'TransportFixtureContractTests.testPublicTestTLSFixtureHasADERCertificateAndPKCS8Key' passed (0.002 seconds)
+Test Suite 'TransportFixtureContractTests' passed at 2026-12-18 21:23:16.777
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'AdvancedAudioPreferencesTests' started at 2026-12-18 21:23:16.777
+Test Case 'AdvancedAudioPreferencesTests.testBluetoothRecoveryBoundsAreValidated' started at 2026-12-18 21:23:16.777
+Test Case 'AdvancedAudioPreferencesTests.testBluetoothRecoveryBoundsAreValidated' passed (0.0 seconds)
+Test Case 'AdvancedAudioPreferencesTests.testCopyReportLineNamesTheEffectiveWindowAndKeepAlive' started at 2026-12-18 21:23:16.777
+Test Case 'AdvancedAudioPreferencesTests.testCopyReportLineNamesTheEffectiveWindowAndKeepAlive' passed (0.0 seconds)
+Test Case 'AdvancedAudioPreferencesTests.testDefaultsKeepTheExistingKeepAliveAndTwentySecondWindows' started at 2026-12-18 21:23:16.778
+Test Case 'AdvancedAudioPreferencesTests.testDefaultsKeepTheExistingKeepAliveAndTwentySecondWindows' passed (0.0 seconds)
+Test Case 'AdvancedAudioPreferencesTests.testMutedCaptureLineSeparatesTheOptionFromActualRetainedCapture' started at 2026-12-18 21:23:16.778
+Test Case 'AdvancedAudioPreferencesTests.testMutedCaptureLineSeparatesTheOptionFromActualRetainedCapture' passed (0.0 seconds)
+Test Case 'AdvancedAudioPreferencesTests.testSheetSaveKeepsWindowsEditsOfTheOtherValue' started at 2026-12-18 21:23:16.778
+Test Case 'AdvancedAudioPreferencesTests.testSheetSaveKeepsWindowsEditsOfTheOtherValue' passed (0.0 seconds)
+Test Case 'AdvancedAudioPreferencesTests.testStorageRoundTripsExactlyTwoKeysWithoutIdentity' started at 2026-12-18 21:23:16.778
+Test Case 'AdvancedAudioPreferencesTests.testStorageRoundTripsExactlyTwoKeysWithoutIdentity' passed (0.001 seconds)
+Test Case 'AdvancedAudioPreferencesTests.testStrictDecodingFallsBackPerKey' started at 2026-12-18 21:23:16.779
+Test Case 'AdvancedAudioPreferencesTests.testStrictDecodingFallsBackPerKey' passed (0.0 seconds)
+Test Case 'AdvancedAudioPreferencesTests.testTypedSecondsUseTheConnectionTimeoutRules' started at 2026-12-18 21:23:16.779
+Test Case 'AdvancedAudioPreferencesTests.testTypedSecondsUseTheConnectionTimeoutRules' passed (0.001 seconds)
+Test Suite 'AdvancedAudioPreferencesTests' passed at 2026-12-18 21:23:16.780
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'AdvancedDiagnosticsControlsTests' started at 2026-12-18 21:23:16.780
+Test Case 'AdvancedDiagnosticsControlsTests.testConnectRequiresInvitationOrSavedConnectionWhenIdle' started at 2026-12-18 21:23:16.780
+Test Case 'AdvancedDiagnosticsControlsTests.testConnectRequiresInvitationOrSavedConnectionWhenIdle' passed (0.101 seconds)
+Test Case 'AdvancedDiagnosticsControlsTests.testDefaultsAreTheFallbackBuildAndTheDefaultRecoveryWindow' started at 2026-12-18 21:23:16.881
+Test Case 'AdvancedDiagnosticsControlsTests.testDefaultsAreTheFallbackBuildAndTheDefaultRecoveryWindow' passed (0.0 seconds)
+Test Case 'AdvancedDiagnosticsControlsTests.testPlayClickIsShownAndEnabledOnlyWhileTheLocalOutputProbeRuns' started at 2026-12-18 21:23:16.881
+Test Case 'AdvancedDiagnosticsControlsTests.testPlayClickIsShownAndEnabledOnlyWhileTheLocalOutputProbeRuns' passed (0.001 seconds)
+Test Case 'AdvancedDiagnosticsControlsTests.testStatusToneDifferentiatesReadyConnectedAndAttention' started at 2026-12-18 21:23:16.882
+Test Case 'AdvancedDiagnosticsControlsTests.testStatusToneDifferentiatesReadyConnectedAndAttention' passed (0.0 seconds)
+Test Case 'AdvancedDiagnosticsControlsTests.testTheAdvancedSummaryShowsTheSavedRecoveryWindowInSeconds' started at 2026-12-18 21:23:16.882
+Test Case 'AdvancedDiagnosticsControlsTests.testTheAdvancedSummaryShowsTheSavedRecoveryWindowInSeconds' passed (0.0 seconds)
+Test Case 'AdvancedDiagnosticsControlsTests.testTheDiagnosticsSummaryShowsTheVersionNameAndTheBuildLabelTheRevision' started at 2026-12-18 21:23:16.883
+Test Case 'AdvancedDiagnosticsControlsTests.testTheDiagnosticsSummaryShowsTheVersionNameAndTheBuildLabelTheRevision' passed (0.0 seconds)
+Test Case 'AdvancedDiagnosticsControlsTests.testThePairingGuidanceNamesTheDesktopApp' started at 2026-12-18 21:23:16.883
+Test Case 'AdvancedDiagnosticsControlsTests.testThePairingGuidanceNamesTheDesktopApp' passed (0.0 seconds)
+Test Case 'AdvancedDiagnosticsControlsTests.testTheSectionTextsAreAndroidsWithTheIPhoneAdaptation' started at 2026-12-18 21:23:16.883
+Test Case 'AdvancedDiagnosticsControlsTests.testTheSectionTextsAreAndroidsWithTheIPhoneAdaptation' passed (0.0 seconds)
+Test Case 'AdvancedDiagnosticsControlsTests.testTheSummariesDoNotDependOnAReport' started at 2026-12-18 21:23:16.884
+Test Case 'AdvancedDiagnosticsControlsTests.testTheSummariesDoNotDependOnAReport' passed (0.0 seconds)
+Test Case 'AdvancedDiagnosticsControlsTests.testTheSummaryInputsTakePartInEquality' started at 2026-12-18 21:23:16.884
+Test Case 'AdvancedDiagnosticsControlsTests.testTheSummaryInputsTakePartInEquality' passed (0.0 seconds)
+Test Suite 'AdvancedDiagnosticsControlsTests' passed at 2026-12-18 21:23:16.884
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.104 (0.104) seconds
+Test Suite 'AudioPortDescriptorTests' started at 2026-12-18 21:23:16.884
+Test Case 'AudioPortDescriptorTests.testDefaultsAndKind' started at 2026-12-18 21:23:16.884
+Test Case 'AudioPortDescriptorTests.testDefaultsAndKind' passed (0.0 seconds)
+Test Case 'AudioPortDescriptorTests.testDescriptionsNeverContainTheUIDOrName' started at 2026-12-18 21:23:16.884
+Test Case 'AudioPortDescriptorTests.testDescriptionsNeverContainTheUIDOrName' passed (0.0 seconds)
+Test Case 'AudioPortDescriptorTests.testEqualityCoversEveryField' started at 2026-12-18 21:23:16.885
+Test Case 'AudioPortDescriptorTests.testEqualityCoversEveryField' passed (0.0 seconds)
+Test Suite 'AudioPortDescriptorTests' passed at 2026-12-18 21:23:16.885
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'AudioPreferencesTests' started at 2026-12-18 21:23:16.885
+Test Case 'AudioPreferencesTests.testARememberedHeadsetKindCannotSilentlyChooseThePhoneMicrophone' started at 2026-12-18 21:23:16.885
+Test Case 'AudioPreferencesTests.testARememberedHeadsetKindCannotSilentlyChooseThePhoneMicrophone' passed (0.0 seconds)
+Test Case 'AudioPreferencesTests.testAnExternalOutputPreferenceCannotBecomeTheSystemDefaultAfterProcessDeath' started at 2026-12-18 21:23:16.885
+Test Case 'AudioPreferencesTests.testAnExternalOutputPreferenceCannotBecomeTheSystemDefaultAfterProcessDeath' passed (0.0 seconds)
+Test Case 'AudioPreferencesTests.testBoolKeysAreHonoredOnlyForBooleans' started at 2026-12-18 21:23:16.885
+Test Case 'AudioPreferencesTests.testBoolKeysAreHonoredOnlyForBooleans' passed (0.0 seconds)
+Test Case 'AudioPreferencesTests.testConnectionModeTruthTable' started at 2026-12-18 21:23:16.885
+Test Case 'AudioPreferencesTests.testConnectionModeTruthTable' passed (0.0 seconds)
+Test Case 'AudioPreferencesTests.testDecodingAppliesTheStrictKotlinRules' started at 2026-12-18 21:23:16.886
+Test Case 'AudioPreferencesTests.testDecodingAppliesTheStrictKotlinRules' passed (0.0 seconds)
+Test Case 'AudioPreferencesTests.testDecodingHonorsBooleansAndExactKindNames' started at 2026-12-18 21:23:16.886
+Test Case 'AudioPreferencesTests.testDecodingHonorsBooleansAndExactKindNames' passed (0.0 seconds)
+Test Case 'AudioPreferencesTests.testDefaults' started at 2026-12-18 21:23:16.886
+Test Case 'AudioPreferencesTests.testDefaults' passed (0.0 seconds)
+Test Case 'AudioPreferencesTests.testEmptyObjectAndUnknownKeysKeepDefaults' started at 2026-12-18 21:23:16.886
+Test Case 'AudioPreferencesTests.testEmptyObjectAndUnknownKeysKeepDefaults' passed (0.0 seconds)
+Test Case 'AudioPreferencesTests.testEncodedJSONIsTheSortedEightKeyObject' started at 2026-12-18 21:23:16.886
+Test Case 'AudioPreferencesTests.testEncodedJSONIsTheSortedEightKeyObject' passed (0.0 seconds)
+Test Case 'AudioPreferencesTests.testEncodedJSONRoundTripsEveryPreference' started at 2026-12-18 21:23:16.886
+Test Case 'AudioPreferencesTests.testEncodedJSONRoundTripsEveryPreference' passed (0.0 seconds)
+Test Case 'AudioPreferencesTests.testEscapedStringsDecodeToTheirValue' started at 2026-12-18 21:23:16.887
+Test Case 'AudioPreferencesTests.testEscapedStringsDecodeToTheirValue' passed (0.0 seconds)
+Test Case 'AudioPreferencesTests.testFieldsAreExactlyTheEightKeysWithEnumNamesAndEmptyStringsForMissingKinds' started at 2026-12-18 21:23:16.887
+Test Case 'AudioPreferencesTests.testFieldsAreExactlyTheEightKeysWithEnumNamesAndEmptyStringsForMissingKinds' passed (0.1 seconds)
+Test Case 'AudioPreferencesTests.testInputSelectionIsCheckedOnlyWhenTheMicrophoneIsEnabled' started at 2026-12-18 21:23:16.987
+Test Case 'AudioPreferencesTests.testInputSelectionIsCheckedOnlyWhenTheMicrophoneIsEnabled' passed (0.0 seconds)
+Test Case 'AudioPreferencesTests.testKindKeysDistinguishAbsentFromPresentButInvalid' started at 2026-12-18 21:23:16.988
+Test Case 'AudioPreferencesTests.testKindKeysDistinguishAbsentFromPresentButInvalid' passed (0.0 seconds)
+Test Case 'AudioPreferencesTests.testMalformedSettingsNeverEnableMicrophoneByCoercion' started at 2026-12-18 21:23:16.988
+Test Case 'AudioPreferencesTests.testMalformedSettingsNeverEnableMicrophoneByCoercion' passed (0.0 seconds)
+Test Case 'AudioPreferencesTests.testMissingOrUnparsableFileRestoresDefaults' started at 2026-12-18 21:23:16.988
+Test Case 'AudioPreferencesTests.testMissingOrUnparsableFileRestoresDefaults' passed (0.0 seconds)
+Test Case 'AudioPreferencesTests.testNullKindsArePresentButInvalid' started at 2026-12-18 21:23:16.989
+Test Case 'AudioPreferencesTests.testNullKindsArePresentButInvalid' passed (0.0 seconds)
+Test Case 'AudioPreferencesTests.testOutputSelectionCheckUsesThePreferenceKind' started at 2026-12-18 21:23:16.989
+Test Case 'AudioPreferencesTests.testOutputSelectionCheckUsesThePreferenceKind' passed (0.0 seconds)
+Test Case 'AudioPreferencesTests.testRememberedSettingsContainNoDeviceIdentityOrCaptureTicket' started at 2026-12-18 21:23:16.989
+Test Case 'AudioPreferencesTests.testRememberedSettingsContainNoDeviceIdentityOrCaptureTicket' passed (0.1 seconds)
+Test Case 'AudioPreferencesTests.testStorageNamesAreTheAndroidEnumNames' started at 2026-12-18 21:23:17.090
+Test Case 'AudioPreferencesTests.testStorageNamesAreTheAndroidEnumNames' passed (0.0 seconds)
+Test Case 'AudioPreferencesTests.testStoredValueDecodesScalarsWithoutCoercion' started at 2026-12-18 21:23:17.090
+Test Case 'AudioPreferencesTests.testStoredValueDecodesScalarsWithoutCoercion' passed (0.0 seconds)
+Test Case 'AudioPreferencesTests.testStoredValueEncodingRoundTripsAndWritesOtherAsNull' started at 2026-12-18 21:23:17.090
+Test Case 'AudioPreferencesTests.testStoredValueEncodingRoundTripsAndWritesOtherAsNull' passed (0.0 seconds)
+Test Case 'AudioPreferencesTests.testStoredValueObjectKeepsNullMembers' started at 2026-12-18 21:23:17.090
+Test Case 'AudioPreferencesTests.testStoredValueObjectKeepsNullMembers' passed (0.0 seconds)
+Test Case 'AudioPreferencesTests.testTemporarySpeakerRemembersDefaultWithoutPersistingItsActiveOverride' started at 2026-12-18 21:23:17.091
+Test Case 'AudioPreferencesTests.testTemporarySpeakerRemembersDefaultWithoutPersistingItsActiveOverride' passed (0.0 seconds)
+Test Case 'AudioPreferencesTests.testTheNextExplicitConnectionUsesCurrentToggles' started at 2026-12-18 21:23:17.091
+Test Case 'AudioPreferencesTests.testTheNextExplicitConnectionUsesCurrentToggles' passed (0.0 seconds)
+Test Suite 'AudioPreferencesTests' passed at 2026-12-18 21:23:17.091
+	 Executed 25 tests, with 0 failures (0 unexpected) in 0.206 (0.206) seconds
+Test Suite 'BuildInfoTests' started at 2026-12-18 21:23:17.091
+Test Case 'BuildInfoTests.testCIRevisionAndVersionNameProduceTheReportHeader' started at 2026-12-18 21:23:17.091
+Test Case 'BuildInfoTests.testCIRevisionAndVersionNameProduceTheReportHeader' passed (0.0 seconds)
+Test Case 'BuildInfoTests.testFullCommitIsLocalBecauseCIPassesExactlyTwelveCharacters' started at 2026-12-18 21:23:17.092
+Test Case 'BuildInfoTests.testFullCommitIsLocalBecauseCIPassesExactlyTwelveCharacters' passed (0.0 seconds)
+Test Case 'BuildInfoTests.testInfoPlistKeysMatchTheBuildSettings' started at 2026-12-18 21:23:17.092
+Test Case 'BuildInfoTests.testInfoPlistKeysMatchTheBuildSettings' passed (0.0 seconds)
+Test Case 'BuildInfoTests.testLimitCountsUnicodeScalarsLikeGoRunes' started at 2026-12-18 21:23:17.092
+Test Case 'BuildInfoTests.testLimitCountsUnicodeScalarsLikeGoRunes' passed (0.0 seconds)
+Test Case 'BuildInfoTests.testMissingKeysUseFallbacks' started at 2026-12-18 21:23:17.092
+Test Case 'BuildInfoTests.testMissingKeysUseFallbacks' passed (0.0 seconds)
+Test Case 'BuildInfoTests.testNonStringValuesUseFallbacks' started at 2026-12-18 21:23:17.093
+Test Case 'BuildInfoTests.testNonStringValuesUseFallbacks' passed (0.1 seconds)
+Test Case 'BuildInfoTests.testRevisionMustBeExactlyTwelveHexCharacters' started at 2026-12-18 21:23:17.193
+Test Case 'BuildInfoTests.testRevisionMustBeExactlyTwelveHexCharacters' passed (0.0 seconds)
+Test Case 'BuildInfoTests.testSanitizerRemovesC0DeleteAndC1ButKeepsOtherText' started at 2026-12-18 21:23:17.193
+Test Case 'BuildInfoTests.testSanitizerRemovesC0DeleteAndC1ButKeepsOtherText' passed (0.0 seconds)
+Test Case 'BuildInfoTests.testUnexpandedBuildSettingIsLocal' started at 2026-12-18 21:23:17.194
+Test Case 'BuildInfoTests.testUnexpandedBuildSettingIsLocal' passed (0.0 seconds)
+Test Case 'BuildInfoTests.testUppercaseRevisionIsLocal' started at 2026-12-18 21:23:17.194
+Test Case 'BuildInfoTests.testUppercaseRevisionIsLocal' passed (0.0 seconds)
+Test Case 'BuildInfoTests.testVersionNameDropsControlCharactersAndKeepsEightyScalars' started at 2026-12-18 21:23:17.194
+Test Case 'BuildInfoTests.testVersionNameDropsControlCharactersAndKeepsEightyScalars' passed (0.0 seconds)
+Test Case 'BuildInfoTests.testVersionNameOfOnlyControlCharactersFallsBack' started at 2026-12-18 21:23:17.194
+Test Case 'BuildInfoTests.testVersionNameOfOnlyControlCharactersFallsBack' passed (0.0 seconds)
+Test Suite 'BuildInfoTests' passed at 2026-12-18 21:23:17.194
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.103 (0.103) seconds
+Test Suite 'ConnectionFailureTests' started at 2026-12-18 21:23:17.194
+Test Case 'ConnectionFailureTests.testAClockMismatchOnICECredentialsHasItsOwnCodeAndStaysAFatalSetupFailure' started at 2026-12-18 21:23:17.194
+Test Case 'ConnectionFailureTests.testAClockMismatchOnICECredentialsHasItsOwnCodeAndStaysAFatalSetupFailure' passed (0.0 seconds)
+Test Case 'ConnectionFailureTests.testHTTP400IsDescribedWithTheSameDetailForSessionsAndPairing' started at 2026-12-18 21:23:17.195
+Test Case 'ConnectionFailureTests.testHTTP400IsDescribedWithTheSameDetailForSessionsAndPairing' passed (0.0 seconds)
+Test Case 'ConnectionFailureTests.testHTTP400UsesThePlatformNeutralText' started at 2026-12-18 21:23:17.195
+Test Case 'ConnectionFailureTests.testHTTP400UsesThePlatformNeutralText' passed (0.0 seconds)
+Test Case 'ConnectionFailureTests.testHTTP403NamesPhonesPairAPhone' started at 2026-12-18 21:23:17.195
+Test Case 'ConnectionFailureTests.testHTTP403NamesPhonesPairAPhone' passed (0.0 seconds)
+Test Case 'ConnectionFailureTests.testHTTP423MentionsActiveSessionAndFourPhoneLimit' started at 2026-12-18 21:23:17.195
+Test Case 'ConnectionFailureTests.testHTTP423MentionsActiveSessionAndFourPhoneLimit' passed (0.0 seconds)
+Test Case 'ConnectionFailureTests.testHostAudioNoticeReflectsActiveDirectionsOnly' started at 2026-12-18 21:23:17.195
+Test Case 'ConnectionFailureTests.testHostAudioNoticeReflectsActiveDirectionsOnly' passed (0.0 seconds)
+Test Case 'ConnectionFailureTests.testHostStatusDecodesOptionalHostMuteAndDeafenFlags' started at 2026-12-18 21:23:17.195
+Test Case 'ConnectionFailureTests.testHostStatusDecodesOptionalHostMuteAndDeafenFlags' passed (0.0 seconds)
+Test Suite 'ConnectionFailureTests' passed at 2026-12-18 21:23:17.196
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ConnectionPreferencesStorageTests' started at 2026-12-18 21:23:17.196
+Test Case 'ConnectionPreferencesStorageTests.testBusyRetryHonorsConfiguredWindowWithoutOverflow' started at 2026-12-18 21:23:17.196
+Test Case 'ConnectionPreferencesStorageTests.testBusyRetryHonorsConfiguredWindowWithoutOverflow' passed (0.0 seconds)
+Test Case 'ConnectionPreferencesStorageTests.testDecimalInputRejectsRoundingOverflowLocaleAndNonASCII' started at 2026-12-18 21:23:17.196
+Test Case 'ConnectionPreferencesStorageTests.testDecimalInputRejectsRoundingOverflowLocaleAndNonASCII' passed (0.0 seconds)
+Test Case 'ConnectionPreferencesStorageTests.testEveryTimeoutRoundTripsExactDecimalSecondsAtBothBounds' started at 2026-12-18 21:23:17.196
+Test Case 'ConnectionPreferencesStorageTests.testEveryTimeoutRoundTripsExactDecimalSecondsAtBothBounds' passed (0.0 seconds)
+Test Case 'ConnectionPreferencesStorageTests.testJSONRoundTripPreservesAllChoicesWithoutCredentials' started at 2026-12-18 21:23:17.196
+Test Case 'ConnectionPreferencesStorageTests.testJSONRoundTripPreservesAllChoicesWithoutCredentials' passed (0.0 seconds)
+Test Case 'ConnectionPreferencesStorageTests.testStoredMistypedAndOutOfRangeValuesFallBackIndependently' started at 2026-12-18 21:23:17.197
+Test Case 'ConnectionPreferencesStorageTests.testStoredMistypedAndOutOfRangeValuesFallBackIndependently' passed (0.001 seconds)
+Test Case 'ConnectionPreferencesStorageTests.testTypedInputAcceptsLocaleDecimalSeparatorAndTrimsWhitespace' started at 2026-12-18 21:23:17.198
+Test Case 'ConnectionPreferencesStorageTests.testTypedInputAcceptsLocaleDecimalSeparatorAndTrimsWhitespace' passed (0.001 seconds)
+Test Suite 'ConnectionPreferencesStorageTests' passed at 2026-12-18 21:23:17.198
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'ConnectionPreferencesTests' started at 2026-12-18 21:23:17.198
+Test Case 'ConnectionPreferencesTests.testBudgetClampsEachOperationAndRejectsExpiredWindows' started at 2026-12-18 21:23:17.198
+Test Case 'ConnectionPreferencesTests.testBudgetClampsEachOperationAndRejectsExpiredWindows' passed (0.0 seconds)
+Test Case 'ConnectionPreferencesTests.testCustomWindowsRequireExactVersionOneAcknowledgment' started at 2026-12-18 21:23:17.199
+Test Case 'ConnectionPreferencesTests.testCustomWindowsRequireExactVersionOneAcknowledgment' passed (0.0 seconds)
+Test Case 'ConnectionPreferencesTests.testEveryTimeoutRejectsOutOfRangeValues' started at 2026-12-18 21:23:17.199
+Test Case 'ConnectionPreferencesTests.testEveryTimeoutRejectsOutOfRangeValues' passed (0.0 seconds)
+Test Case 'ConnectionPreferencesTests.testHeaderBoundsMatchWindowsHost' started at 2026-12-18 21:23:17.199
+Test Case 'ConnectionPreferencesTests.testHeaderBoundsMatchWindowsHost' passed (0.0 seconds)
+Test Case 'ConnectionPreferencesTests.testLegacyHostsRetainTheirWatchdogLimits' started at 2026-12-18 21:23:17.199
+Test Case 'ConnectionPreferencesTests.testLegacyHostsRetainTheirWatchdogLimits' passed (0.0 seconds)
+Test Case 'ConnectionPreferencesTests.testSheetSaveKeepsWindowsEditsOfOtherValues' started at 2026-12-18 21:23:17.199
+Test Case 'ConnectionPreferencesTests.testSheetSaveKeepsWindowsEditsOfOtherValues' passed (0.0 seconds)
+Test Case 'ConnectionPreferencesTests.testUnnegotiatedAndRejectedDeadlinesDoNotBlameALegacyWindowsHost' started at 2026-12-18 21:23:17.200
+Test Case 'ConnectionPreferencesTests.testUnnegotiatedAndRejectedDeadlinesDoNotBlameALegacyWindowsHost' passed (0.0 seconds)
+Test Suite 'ConnectionPreferencesTests' passed at 2026-12-18 21:23:17.200
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ControlRepliesTests' started at 2026-12-18 21:23:17.200
+Test Case 'ControlRepliesTests.testReceiverDiagnosticsAllowlistsKnownHostStates' started at 2026-12-18 21:23:17.200
+Test Case 'ControlRepliesTests.testReceiverDiagnosticsAllowlistsKnownHostStates' passed (0.0 seconds)
+Test Suite 'ControlRepliesTests' passed at 2026-12-18 21:23:17.200
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'CrashTextTests' started at 2026-12-18 21:23:17.200
+Test Case 'CrashTextTests.testRedactsAdditionalUriSchemesWithoutFalsePositives' started at 2026-12-18 21:23:17.200
+Test Case 'CrashTextTests.testRedactsAdditionalUriSchemesWithoutFalsePositives' passed (0.001 seconds)
+Test Case 'CrashTextTests.testRedactsHyphenBoundedSecretsAndTruncationStraddlers' started at 2026-12-18 21:23:17.201
+Test Case 'CrashTextTests.testRedactsHyphenBoundedSecretsAndTruncationStraddlers' passed (0.1 seconds)
+Test Suite 'CrashTextTests' passed at 2026-12-18 21:23:17.302
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.102 (0.102) seconds
+Test Suite 'DiscoveredHostTests' started at 2026-12-18 21:23:17.302
+Test Case 'DiscoveredHostTests.testAnUnvalidatedCandidateCannotProduceAnInvalidRecord' started at 2026-12-18 21:23:17.302
+Test Case 'DiscoveredHostTests.testAnUnvalidatedCandidateCannotProduceAnInvalidRecord' passed (0.0 seconds)
+Test Case 'DiscoveredHostTests.testConnectionKeepsTheSavedClientKeyAtTheNewEndpoint' started at 2026-12-18 21:23:17.302
+Test Case 'DiscoveredHostTests.testConnectionKeepsTheSavedClientKeyAtTheNewEndpoint' passed (0.0 seconds)
+Test Case 'DiscoveredHostTests.testIdentifierNamesKeyAndEndpoint' started at 2026-12-18 21:23:17.303
+Test Case 'DiscoveredHostTests.testIdentifierNamesKeyAndEndpoint' passed (0.0 seconds)
+Test Case 'DiscoveredHostTests.testMatchesOnlyTheExactSavedHostKey' started at 2026-12-18 21:23:17.303
+Test Case 'DiscoveredHostTests.testMatchesOnlyTheExactSavedHostKey' passed (0.0 seconds)
+Test Case 'DiscoveredHostTests.testRowLabelsDistinguishTheSavedCandidate' started at 2026-12-18 21:23:17.303
+Test Case 'DiscoveredHostTests.testRowLabelsDistinguishTheSavedCandidate' passed (0.0 seconds)
+Test Suite 'DiscoveredHostTests' passed at 2026-12-18 21:23:17.303
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'DiscoveryRecordTests' started at 2026-12-18 21:23:17.303
+Test Case 'DiscoveryRecordTests.testAcceptsOnlyTheSupportedServiceAndWireSchema' started at 2026-12-18 21:23:17.303
+Test Case 'DiscoveryRecordTests.testAcceptsOnlyTheSupportedServiceAndWireSchema' passed (0.0 seconds)
+Test Case 'DiscoveryRecordTests.testAddressHintRetainsSavedTrustAndCannotEnrollOrDowngrade' started at 2026-12-18 21:23:17.304
+Test Case 'DiscoveryRecordTests.testAddressHintRetainsSavedTrustAndCannotEnrollOrDowngrade' passed (0.0 seconds)
+Test Case 'DiscoveryRecordTests.testEndpointsAndKeysWindowsRefusesAreRefused' started at 2026-12-18 21:23:17.304
+Test Case 'DiscoveryRecordTests.testEndpointsAndKeysWindowsRefusesAreRefused' passed (0.0 seconds)
+Test Case 'DiscoveryRecordTests.testLimitsAndTimeoutMatchAndroid' started at 2026-12-18 21:23:17.304
+Test Case 'DiscoveryRecordTests.testLimitsAndTimeoutMatchAndroid' passed (0.0 seconds)
+Test Case 'DiscoveryRecordTests.testOnlyTheFirstEightAddressesAreConsideredAndFourKept' started at 2026-12-18 21:23:17.304
+Test Case 'DiscoveryRecordTests.testOnlyTheFirstEightAddressesAreConsideredAndFourKept' passed (0.0 seconds)
+Test Case 'DiscoveryRecordTests.testPrivateRangesAndPortBoundsAreAccepted' started at 2026-12-18 21:23:17.305
+Test Case 'DiscoveryRecordTests.testPrivateRangesAndPortBoundsAreAccepted' passed (0.0 seconds)
+Test Case 'DiscoveryRecordTests.testRejectsHostnamesPublicAddressesIPv6AndInvalidPorts' started at 2026-12-18 21:23:17.305
+Test Case 'DiscoveryRecordTests.testRejectsHostnamesPublicAddressesIPv6AndInvalidPorts' passed (0.001 seconds)
+Test Case 'DiscoveryRecordTests.testServiceKeyLowercasesOnlyTheDomain' started at 2026-12-18 21:23:17.306
+Test Case 'DiscoveryRecordTests.testServiceKeyLowercasesOnlyTheDomain' passed (0.0 seconds)
+Test Case 'DiscoveryRecordTests.testServiceTypeComparisonTrimsDotsAndFoldsOnlyASCII' started at 2026-12-18 21:23:17.306
+Test Case 'DiscoveryRecordTests.testServiceTypeComparisonTrimsDotsAndFoldsOnlyASCII' passed (0.0 seconds)
+Test Case 'DiscoveryRecordTests.testTXTValuesAreComparedAsBoundedBytes' started at 2026-12-18 21:23:17.306
+Test Case 'DiscoveryRecordTests.testTXTValuesAreComparedAsBoundedBytes' passed (0.0 seconds)
+Test Case 'DiscoveryRecordTests.testWindowsAdvertisementIsAcceptedAsOneCandidate' started at 2026-12-18 21:23:17.306
+Test Case 'DiscoveryRecordTests.testWindowsAdvertisementIsAcceptedAsOneCandidate' passed (0.0 seconds)
+Test Suite 'DiscoveryRecordTests' passed at 2026-12-18 21:23:17.307
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'HeadsetEndpointTests' started at 2026-12-18 21:23:17.307
+Test Case 'HeadsetEndpointTests.testANewPortIdentityIsNeverAcceptedAsTheSameHeadset' started at 2026-12-18 21:23:17.307
+Test Case 'HeadsetEndpointTests.testANewPortIdentityIsNeverAcceptedAsTheSameHeadset' passed (0.0 seconds)
+Test Case 'HeadsetEndpointTests.testATemporarilyMissingEndpointCanReturnOnItsOriginalPort' started at 2026-12-18 21:23:17.307
+Test Case 'HeadsetEndpointTests.testATemporarilyMissingEndpointCanReturnOnItsOriginalPort' passed (0.0 seconds)
+Test Case 'HeadsetEndpointTests.testAmbiguousPortsCannotBeSelected' started at 2026-12-18 21:23:17.307
+Test Case 'HeadsetEndpointTests.testAmbiguousPortsCannotBeSelected' passed (0.0 seconds)
+Test Case 'HeadsetEndpointTests.testAnEmptyUIDIsRefused' started at 2026-12-18 21:23:17.307
+Test Case 'HeadsetEndpointTests.testAnEmptyUIDIsRefused' passed (0.0 seconds)
+Test Case 'HeadsetEndpointTests.testDiagnosticStatesDistinguishMissingIdentityFromMissingProfile' started at 2026-12-18 21:23:17.307
+Test Case 'HeadsetEndpointTests.testDiagnosticStatesDistinguishMissingIdentityFromMissingProfile' passed (0.0 seconds)
+Test Case 'HeadsetEndpointTests.testEquatableAndHashableUseTypeAndUID' started at 2026-12-18 21:23:17.308
+Test Case 'HeadsetEndpointTests.testEquatableAndHashableUseTypeAndUID' passed (0.0 seconds)
+Test Case 'HeadsetEndpointTests.testIdentityIsNeverPrinted' started at 2026-12-18 21:23:17.308
+Test Case 'HeadsetEndpointTests.testIdentityIsNeverPrinted' passed (0.0 seconds)
+Test Case 'HeadsetEndpointTests.testMatchesComparesTypeAndUIDInEitherDirection' started at 2026-12-18 21:23:17.308
+Test Case 'HeadsetEndpointTests.testMatchesComparesTypeAndUIDInEitherDirection' passed (0.0 seconds)
+Test Case 'HeadsetEndpointTests.testRecoveryCannotSubstituteAnotherProfileOrAnOutput' started at 2026-12-18 21:23:17.308
+Test Case 'HeadsetEndpointTests.testRecoveryCannotSubstituteAnotherProfileOrAnOutput' passed (0.0 seconds)
+Test Case 'HeadsetEndpointTests.testRecreatedAndAddressMissingAreNeverProducedOnIOS' started at 2026-12-18 21:23:17.308
+Test Case 'HeadsetEndpointTests.testRecreatedAndAddressMissingAreNeverProducedOnIOS' passed (0.0 seconds)
+Test Case 'HeadsetEndpointTests.testSameTypeDifferentUIDCannotAuthorizeAnotherHeadset' started at 2026-12-18 21:23:17.309
+Test Case 'HeadsetEndpointTests.testSameTypeDifferentUIDCannotAuthorizeAnotherHeadset' passed (0.0 seconds)
+Test Case 'HeadsetEndpointTests.testStateTextsAreVerbatim' started at 2026-12-18 21:23:17.309
+Test Case 'HeadsetEndpointTests.testStateTextsAreVerbatim' passed (0.0 seconds)
+Test Suite 'HeadsetEndpointTests' passed at 2026-12-18 21:23:17.309
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'HeadsetRecoveryTests' started at 2026-12-18 21:23:17.309
+Test Case 'HeadsetRecoveryTests.testACustomWindowEndsAtItsLimit' started at 2026-12-18 21:23:17.309
+Test Case 'HeadsetRecoveryTests.testACustomWindowEndsAtItsLimit' passed (0.0 seconds)
+Test Case 'HeadsetRecoveryTests.testANewEpisodeResetsLastCheckAndPerEpisodeBudgetsButKeepsTotals' started at 2026-12-18 21:23:17.310
+Test Case 'HeadsetRecoveryTests.testANewEpisodeResetsLastCheckAndPerEpisodeBudgetsButKeepsTotals' passed (0.0 seconds)
+Test Case 'HeadsetRecoveryTests.testCallbackStormsAndSlowAcknowledgmentsCannotKeepRecoveryAliveIndefinitely' started at 2026-12-18 21:23:17.310
+Test Case 'HeadsetRecoveryTests.testCallbackStormsAndSlowAcknowledgmentsCannotKeepRecoveryAliveIndefinitely' passed (0.101 seconds)
+Test Case 'HeadsetRecoveryTests.testConcurrentCallbacksAreSerialized' started at 2026-12-18 21:23:17.411
+Test Case 'HeadsetRecoveryTests.testConcurrentCallbacksAreSerialized' passed (0.006 seconds)
+Test Case 'HeadsetRecoveryTests.testConstantsAndLabels' started at 2026-12-18 21:23:17.416
+Test Case 'HeadsetRecoveryTests.testConstantsAndLabels' passed (0.0 seconds)
+Test Case 'HeadsetRecoveryTests.testCustomWindowKeepsOneDeadlineAndStopRejectsLateRestoration' started at 2026-12-18 21:23:17.416
+Test Case 'HeadsetRecoveryTests.testCustomWindowKeepsOneDeadlineAndStopRejectsLateRestoration' passed (0.0 seconds)
+Test Case 'HeadsetRecoveryTests.testExtremeClockValuesNeverTrap' started at 2026-12-18 21:23:17.417
+Test Case 'HeadsetRecoveryTests.testExtremeClockValuesNeverTrap' passed (0.1 seconds)
+Test Case 'HeadsetRecoveryTests.testFurtherRouteChangesInvalidateAnAcknowledgmentWithoutRenewingTheDeadline' started at 2026-12-18 21:23:17.517
+Test Case 'HeadsetRecoveryTests.testFurtherRouteChangesInvalidateAnAcknowledgmentWithoutRenewingTheDeadline' passed (0.0 seconds)
+Test Case 'HeadsetRecoveryTests.testIOSCopyTextMarksTheCountersThatIOSCannotUse' started at 2026-12-18 21:23:17.517
+Test Case 'HeadsetRecoveryTests.testIOSCopyTextMarksTheCountersThatIOSCannotUse' passed (0.0 seconds)
+Test Case 'HeadsetRecoveryTests.testInitialStateAndObservationOnlyWhilePending' started at 2026-12-18 21:23:17.517
+Test Case 'HeadsetRecoveryTests.testInitialStateAndObservationOnlyWhilePending' passed (0.0 seconds)
+Test Case 'HeadsetRecoveryTests.testProfileRequestsHaveTheirOwnBoundedBudget' started at 2026-12-18 21:23:17.518
+Test Case 'HeadsetRecoveryTests.testProfileRequestsHaveTheirOwnBoundedBudget' passed (0.0 seconds)
+Test Case 'HeadsetRecoveryTests.testReleasingAnUnavailableRouteIsOncePerEpisodeAndKeepsTheDeadline' started at 2026-12-18 21:23:17.518
+Test Case 'HeadsetRecoveryTests.testReleasingAnUnavailableRouteIsOncePerEpisodeAndKeepsTheDeadline' passed (0.0 seconds)
+Test Case 'HeadsetRecoveryTests.testReselectionRequestsAreBoundedAndANewEpisodeGetsItsOwnBudget' started at 2026-12-18 21:23:17.518
+Test Case 'HeadsetRecoveryTests.testReselectionRequestsAreBoundedAndANewEpisodeGetsItsOwnBudget' passed (0.0 seconds)
+Test Case 'HeadsetRecoveryTests.testStopOrExpiryPreventsARouteReleaseAndPreservesTheLastCheck' started at 2026-12-18 21:23:17.518
+Test Case 'HeadsetRecoveryTests.testStopOrExpiryPreventsARouteReleaseAndPreservesTheLastCheck' passed (0.0 seconds)
+Test Case 'HeadsetRecoveryTests.testStopWinsWhenAnAcknowledgmentIsAlreadyInFlight' started at 2026-12-18 21:23:17.519
+Test Case 'HeadsetRecoveryTests.testStopWinsWhenAnAcknowledgmentIsAlreadyInFlight' passed (0.0 seconds)
+Test Case 'HeadsetRecoveryTests.testWaitingForAnEndpointPreservesTheBudgetButCannotRenewTheWindow' started at 2026-12-18 21:23:17.519
+Test Case 'HeadsetRecoveryTests.testWaitingForAnEndpointPreservesTheBudgetButCannotRenewTheWindow' passed (0.0 seconds)
+Test Suite 'HeadsetRecoveryTests' passed at 2026-12-18 21:23:17.519
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.209 (0.209) seconds
+Test Suite 'MediaPresentationTests' started at 2026-12-18 21:23:17.519
+Test Case 'MediaPresentationTests.testAutomaticIntentOnlyAffectsPausingAndInterrupted' started at 2026-12-18 21:23:17.519
+Test Case 'MediaPresentationTests.testAutomaticIntentOnlyAffectsPausingAndInterrupted' passed (0.0 seconds)
+Test Case 'MediaPresentationTests.testEveryPhaseWithoutPendingIntent' started at 2026-12-18 21:23:17.520
+Test Case 'MediaPresentationTests.testEveryPhaseWithoutPendingIntent' passed (0.0 seconds)
+Test Case 'MediaPresentationTests.testHeldEnabledOutputBuffersWhileActive' started at 2026-12-18 21:23:17.520
+Test Case 'MediaPresentationTests.testHeldEnabledOutputBuffersWhileActive' passed (0.0 seconds)
+Test Case 'MediaPresentationTests.testMediaCardShowsPlayBeforeCleanupAndKeepsTransientIntentCancellable' started at 2026-12-18 21:23:17.520
+Test Case 'MediaPresentationTests.testMediaCardShowsPlayBeforeCleanupAndKeepsTransientIntentCancellable' passed (0.0 seconds)
+Test Case 'MediaPresentationTests.testMemberwiseInitializer' started at 2026-12-18 21:23:17.520
+Test Case 'MediaPresentationTests.testMemberwiseInitializer' passed (0.0 seconds)
+Test Case 'MediaPresentationTests.testNowPlayingStatusLine' started at 2026-12-18 21:23:17.520
+Test Case 'MediaPresentationTests.testNowPlayingStatusLine' passed (0.0 seconds)
+Test Case 'MediaPresentationTests.testPlayWhenReadyImpliesVisible' started at 2026-12-18 21:23:17.521
+Test Case 'MediaPresentationTests.testPlayWhenReadyImpliesVisible' passed (0.0 seconds)
+Test Case 'MediaPresentationTests.testQueuedPlayShowsPauseWithBufferingAndBufferingIsNotGatedByVisibility' started at 2026-12-18 21:23:17.521
+Test Case 'MediaPresentationTests.testQueuedPlayShowsPauseWithBufferingAndBufferingIsNotGatedByVisibility' passed (0.0 seconds)
+Test Case 'MediaPresentationTests.testSuppressedStatusIsTheInterruptedPhaseLabel' started at 2026-12-18 21:23:17.521
+Test Case 'MediaPresentationTests.testSuppressedStatusIsTheInterruptedPhaseLabel' passed (0.0 seconds)
+Test Case 'MediaPresentationTests.testViewOverlayMatchesThePhaseRuleWithoutAHold' started at 2026-12-18 21:23:17.521
+Test Case 'MediaPresentationTests.testViewOverlayMatchesThePhaseRuleWithoutAHold' passed (0.0 seconds)
+Test Suite 'MediaPresentationTests' passed at 2026-12-18 21:23:17.521
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'MicrophoneChoiceTests' started at 2026-12-18 21:23:17.521
+Test Case 'MicrophoneChoiceTests.testBluetoothPortsWithoutIdentityAreSkippedWithoutConsumingANumber' started at 2026-12-18 21:23:17.521
+Test Case 'MicrophoneChoiceTests.testBluetoothPortsWithoutIdentityAreSkippedWithoutConsumingANumber' passed (0.0 seconds)
+Test Case 'MicrophoneChoiceTests.testBluetoothRowsAreOmittedWhenTheyCannotBeListedWithoutRerouting' started at 2026-12-18 21:23:17.521
+Test Case 'MicrophoneChoiceTests.testBluetoothRowsAreOmittedWhenTheyCannotBeListedWithoutRerouting' passed (0.0 seconds)
+Test Case 'MicrophoneChoiceTests.testDisplayNameRemovesISOControlCharactersAndKeepsSixtyCharacters' started at 2026-12-18 21:23:17.522
+Test Case 'MicrophoneChoiceTests.testDisplayNameRemovesISOControlCharactersAndKeepsSixtyCharacters' passed (0.0 seconds)
+Test Case 'MicrophoneChoiceTests.testOrderNumberingAndTitles' started at 2026-12-18 21:23:17.522
+Test Case 'MicrophoneChoiceTests.testOrderNumberingAndTitles' passed (0.0 seconds)
+Test Case 'MicrophoneChoiceTests.testTheBuiltInRowIsAlwaysFirstAndOnlyOnce' started at 2026-12-18 21:23:17.522
+Test Case 'MicrophoneChoiceTests.testTheBuiltInRowIsAlwaysFirstAndOnlyOnce' passed (0.0 seconds)
+Test Case 'MicrophoneChoiceTests.testTitlesUseTheSanitizedName' started at 2026-12-18 21:23:17.522
+Test Case 'MicrophoneChoiceTests.testTitlesUseTheSanitizedName' passed (0.0 seconds)
+Test Suite 'MicrophoneChoiceTests' passed at 2026-12-18 21:23:17.522
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'MicrophoneKindTests' started at 2026-12-18 21:23:17.522
+Test Case 'MicrophoneKindTests.testLabelsAreTheHostAcceptedRouteLabels' started at 2026-12-18 21:23:17.522
+Test Case 'MicrophoneKindTests.testLabelsAreTheHostAcceptedRouteLabels' passed (0.0 seconds)
+Test Case 'MicrophoneKindTests.testOnlyScoAndLEAreBluetoothAndLEIsNeverSelectableOnIOS' started at 2026-12-18 21:23:17.522
+Test Case 'MicrophoneKindTests.testOnlyScoAndLEAreBluetoothAndLEIsNeverSelectableOnIOS' passed (0.0 seconds)
+Test Case 'MicrophoneKindTests.testOutputOnlyAndUnsupportedPortsAreNotMicrophoneKinds' started at 2026-12-18 21:23:17.523
+Test Case 'MicrophoneKindTests.testOutputOnlyAndUnsupportedPortsAreNotMicrophoneKinds' passed (0.0 seconds)
+Test Case 'MicrophoneKindTests.testPersistedNamesAreTheAndroidEnumNamesInOrder' started at 2026-12-18 21:23:17.523
+Test Case 'MicrophoneKindTests.testPersistedNamesAreTheAndroidEnumNamesInOrder' passed (0.0 seconds)
+Test Case 'MicrophoneKindTests.testPortTypeConstantsAreTheAVAudioSessionPortRawValues' started at 2026-12-18 21:23:17.523
+Test Case 'MicrophoneKindTests.testPortTypeConstantsAreTheAVAudioSessionPortRawValues' passed (0.0 seconds)
+Test Case 'MicrophoneKindTests.testPortTypesMapToKindsAndBack' started at 2026-12-18 21:23:17.523
+Test Case 'MicrophoneKindTests.testPortTypesMapToKindsAndBack' passed (0.0 seconds)
+Test Case 'MicrophoneKindTests.testRouteLabelForRoutedPortTypes' started at 2026-12-18 21:23:17.523
+Test Case 'MicrophoneKindTests.testRouteLabelForRoutedPortTypes' passed (0.0 seconds)
+Test Suite 'MicrophoneKindTests' passed at 2026-12-18 21:23:17.523
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'MicrophonePermissionsTests' started at 2026-12-18 21:23:17.523
+Test Case 'MicrophonePermissionsTests.testBluetoothNeverRaisesTheNearbyDevicesProblem' started at 2026-12-18 21:23:17.523
+Test Case 'MicrophonePermissionsTests.testBluetoothNeverRaisesTheNearbyDevicesProblem' passed (0.0 seconds)
+Test Case 'MicrophonePermissionsTests.testDeniedTextKeepsTheAndroidSentencesAndPointsToSettings' started at 2026-12-18 21:23:17.524
+Test Case 'MicrophonePermissionsTests.testDeniedTextKeepsTheAndroidSentencesAndPointsToSettings' passed (0.0 seconds)
+Test Case 'MicrophonePermissionsTests.testEveryKindRequiresOnlyTheRecordPermission' started at 2026-12-18 21:23:17.524
+Test Case 'MicrophonePermissionsTests.testEveryKindRequiresOnlyTheRecordPermission' passed (0.0 seconds)
+Test Case 'MicrophonePermissionsTests.testOnlyAnUndeterminedStatusIsPromptedAndOnlyGrantedCounts' started at 2026-12-18 21:23:17.524
+Test Case 'MicrophonePermissionsTests.testOnlyAnUndeterminedStatusIsPromptedAndOnlyGrantedCounts' passed (0.0 seconds)
+Test Suite 'MicrophonePermissionsTests' passed at 2026-12-18 21:23:17.524
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'MicrophoneProcessingTests' started at 2026-12-18 21:23:17.524
+Test Case 'MicrophoneProcessingTests.testBluetoothKeepsPlatformAndHeadsetProcessingPolicy' started at 2026-12-18 21:23:17.524
+Test Case 'MicrophoneProcessingTests.testBluetoothKeepsPlatformAndHeadsetProcessingPolicy' passed (0.0 seconds)
+Test Case 'MicrophoneProcessingTests.testDuplexVoiceOptionsNeverEnableGainOrHighPass' started at 2026-12-18 21:23:17.524
+Test Case 'MicrophoneProcessingTests.testDuplexVoiceOptionsNeverEnableGainOrHighPass' passed (0.0 seconds)
+Test Case 'MicrophoneProcessingTests.testEffectivePolicyMatrixAndIdempotence' started at 2026-12-18 21:23:17.525
+Test Case 'MicrophoneProcessingTests.testEffectivePolicyMatrixAndIdempotence' passed (0.001 seconds)
+Test Case 'MicrophoneProcessingTests.testIOSCopyText' started at 2026-12-18 21:23:17.526
+Test Case 'MicrophoneProcessingTests.testIOSCopyText' passed (0.0 seconds)
+Test Case 'MicrophoneProcessingTests.testMicrophoneOnlyHasNoEchoReference' started at 2026-12-18 21:23:17.526
+Test Case 'MicrophoneProcessingTests.testMicrophoneOnlyHasNoEchoReference' passed (0.0 seconds)
+Test Case 'MicrophoneProcessingTests.testPlaybackNeverEnablesVoiceProcessing' started at 2026-12-18 21:23:17.526
+Test Case 'MicrophoneProcessingTests.testPlaybackNeverEnablesVoiceProcessing' passed (0.0 seconds)
+Test Case 'MicrophoneProcessingTests.testPreferencesDefaultOff' started at 2026-12-18 21:23:17.526
+Test Case 'MicrophoneProcessingTests.testPreferencesDefaultOff' passed (0.0 seconds)
+Test Case 'MicrophoneProcessingTests.testReportObjectEncodings' started at 2026-12-18 21:23:17.526
+Test Case 'MicrophoneProcessingTests.testReportObjectEncodings' passed (0.0 seconds)
+Test Case 'MicrophoneProcessingTests.testUIStrings' started at 2026-12-18 21:23:17.526
+Test Case 'MicrophoneProcessingTests.testUIStrings' passed (0.0 seconds)
+Test Suite 'MicrophoneProcessingTests' passed at 2026-12-18 21:23:17.527
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'MicrophoneRouteProblemTests' started at 2026-12-18 21:23:17.527
+Test Case 'MicrophoneRouteProblemTests.testDetailsAreVerbatimOrTheCriticIOSText' started at 2026-12-18 21:23:17.527
+Test Case 'MicrophoneRouteProblemTests.testDetailsAreVerbatimOrTheCriticIOSText' passed (0.0 seconds)
+Test Case 'MicrophoneRouteProblemTests.testErrorCarriesOnlyTheProblem' started at 2026-12-18 21:23:17.527
+Test Case 'MicrophoneRouteProblemTests.testErrorCarriesOnlyTheProblem' passed (0.0 seconds)
+Test Case 'MicrophoneRouteProblemTests.testProblemsThatIOSRaisesNeverMentionAndroid' started at 2026-12-18 21:23:17.527
+Test Case 'MicrophoneRouteProblemTests.testProblemsThatIOSRaisesNeverMentionAndroid' passed (0.0 seconds)
+Test Case 'MicrophoneRouteProblemTests.testRawValuesAreTheAndroidEnumNames' started at 2026-12-18 21:23:17.527
+Test Case 'MicrophoneRouteProblemTests.testRawValuesAreTheAndroidEnumNames' passed (0.0 seconds)
+Test Case 'MicrophoneRouteProblemTests.testThrowingAndCatchingByProblem' started at 2026-12-18 21:23:17.528
+Test Case 'MicrophoneRouteProblemTests.testThrowingAndCatchingByProblem' passed (0.0 seconds)
+Test Suite 'MicrophoneRouteProblemTests' passed at 2026-12-18 21:23:17.528
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'MicrophoneSelectionTests' started at 2026-12-18 21:23:17.528
+Test Case 'MicrophoneSelectionTests.testADuplicatedHeadsetIdentityMustBeUnambiguous' started at 2026-12-18 21:23:17.528
+Test Case 'MicrophoneSelectionTests.testADuplicatedHeadsetIdentityMustBeUnambiguous' passed (0.0 seconds)
+Test Case 'MicrophoneSelectionTests.testANewCarConnectionDoesNotAuthorizeItsOutputOrMicrophone' started at 2026-12-18 21:23:17.528
+Test Case 'MicrophoneSelectionTests.testANewCarConnectionDoesNotAuthorizeItsOutputOrMicrophone' passed (0.0 seconds)
+Test Case 'MicrophoneSelectionTests.testBluetoothRequiresThePinnedHeadsetAndItsMatchingInput' started at 2026-12-18 21:23:17.528
+Test Case 'MicrophoneSelectionTests.testBluetoothRequiresThePinnedHeadsetAndItsMatchingInput' passed (0.0 seconds)
+Test Case 'MicrophoneSelectionTests.testBuiltInSelectionUsesTheFirstBuiltInInput' started at 2026-12-18 21:23:17.528
+Test Case 'MicrophoneSelectionTests.testBuiltInSelectionUsesTheFirstBuiltInInput' passed (0.0 seconds)
+Test Case 'MicrophoneSelectionTests.testDefaultsAndRedactedDescriptions' started at 2026-12-18 21:23:17.528
+Test Case 'MicrophoneSelectionTests.testDefaultsAndRedactedDescriptions' passed (0.0 seconds)
+Test Case 'MicrophoneSelectionTests.testDirectSelectionNeverFallsBackToAnotherAttachedInput' started at 2026-12-18 21:23:17.529
+Test Case 'MicrophoneSelectionTests.testDirectSelectionNeverFallsBackToAnotherAttachedInput' passed (0.0 seconds)
+Test Case 'MicrophoneSelectionTests.testDirectSelectionRejectsAmbiguousAndRetypedPorts' started at 2026-12-18 21:23:17.529
+Test Case 'MicrophoneSelectionTests.testDirectSelectionRejectsAmbiguousAndRetypedPorts' passed (0.0 seconds)
+Test Case 'MicrophoneSelectionTests.testExplicitHeadsetChoiceRetainsIdentityForAFreshManualConnection' started at 2026-12-18 21:23:17.529
+Test Case 'MicrophoneSelectionTests.testExplicitHeadsetChoiceRetainsIdentityForAFreshManualConnection' passed (0.0 seconds)
+Test Case 'MicrophoneSelectionTests.testExplicitMonoCapabilitiesRejectStereo' started at 2026-12-18 21:23:17.529
+Test Case 'MicrophoneSelectionTests.testExplicitMonoCapabilitiesRejectStereo' passed (0.0 seconds)
+Test Case 'MicrophoneSelectionTests.testOutputChecksApplyOnlyToBluetoothSelections' started at 2026-12-18 21:23:17.529
+Test Case 'MicrophoneSelectionTests.testOutputChecksApplyOnlyToBluetoothSelections' passed (0.0 seconds)
+Test Case 'MicrophoneSelectionTests.testOutputOnlyPortsCannotBeChosenAsMicrophones' started at 2026-12-18 21:23:17.529
+Test Case 'MicrophoneSelectionTests.testOutputOnlyPortsCannotBeChosenAsMicrophones' passed (0.0 seconds)
+Test Case 'MicrophoneSelectionTests.testRefreshPreservesTheProfileAndNeverInfersIdentity' started at 2026-12-18 21:23:17.530
+Test Case 'MicrophoneSelectionTests.testRefreshPreservesTheProfileAndNeverInfersIdentity' passed (0.0 seconds)
+Test Case 'MicrophoneSelectionTests.testSameDeviceComparesKindUIDAndType' started at 2026-12-18 21:23:17.530
+Test Case 'MicrophoneSelectionTests.testSameDeviceComparesKindUIDAndType' passed (0.0 seconds)
+Test Case 'MicrophoneSelectionTests.testSelectionFromASelectorPort' started at 2026-12-18 21:23:17.530
+Test Case 'MicrophoneSelectionTests.testSelectionFromASelectorPort' passed (0.0 seconds)
+Test Case 'MicrophoneSelectionTests.testThePinnedEndpointIsTheIdentityForBluetoothMatches' started at 2026-12-18 21:23:17.530
+Test Case 'MicrophoneSelectionTests.testThePinnedEndpointIsTheIdentityForBluetoothMatches' passed (0.0 seconds)
+Test Case 'MicrophoneSelectionTests.testVoiceInputAndOutputChannelsPerKind' started at 2026-12-18 21:23:17.530
+Test Case 'MicrophoneSelectionTests.testVoiceInputAndOutputChannelsPerKind' passed (0.0 seconds)
+Test Suite 'MicrophoneSelectionTests' passed at 2026-12-18 21:23:17.530
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'MicrophoneSnapshotTests' started at 2026-12-18 21:23:17.530
+Test Case 'MicrophoneSnapshotTests.testAVerifiedRunningInput' started at 2026-12-18 21:23:17.530
+Test Case 'MicrophoneSnapshotTests.testAVerifiedRunningInput' passed (0.0 seconds)
+Test Case 'MicrophoneSnapshotTests.testAnUnmatchedRouteIsReportedAsWaitingWithTheActualLabel' started at 2026-12-18 21:23:17.531
+Test Case 'MicrophoneSnapshotTests.testAnUnmatchedRouteIsReportedAsWaitingWithTheActualLabel' passed (0.0 seconds)
+Test Case 'MicrophoneSnapshotTests.testCopyReportText' started at 2026-12-18 21:23:17.531
+Test Case 'MicrophoneSnapshotTests.testCopyReportText' passed (0.0 seconds)
+Test Case 'MicrophoneSnapshotTests.testEncodableUsesTheSameWireKeysAndOmitsMissingMembers' started at 2026-12-18 21:23:17.531
+Test Case 'MicrophoneSnapshotTests.testEncodableUsesTheSameWireKeysAndOmitsMissingMembers' passed (0.0 seconds)
+Test Case 'MicrophoneSnapshotTests.testEveryConstructedSnapshotIsAcceptedByTheHost' started at 2026-12-18 21:23:17.531
+Test Case 'MicrophoneSnapshotTests.testEveryConstructedSnapshotIsAcceptedByTheHost' passed (0.132 seconds)
+Test Case 'MicrophoneSnapshotTests.testHostConsistencyGuards' started at 2026-12-18 21:23:17.663
+Test Case 'MicrophoneSnapshotTests.testHostConsistencyGuards' passed (0.0 seconds)
+Test Case 'MicrophoneSnapshotTests.testJSONObjectKeysOrderAndValues' started at 2026-12-18 21:23:17.663
+Test Case 'MicrophoneSnapshotTests.testJSONObjectKeysOrderAndValues' passed (0.0 seconds)
+Test Case 'MicrophoneSnapshotTests.testMutedCaptureIsVerifiedOnlyWhenItsRouteMatches' started at 2026-12-18 21:23:17.664
+Test Case 'MicrophoneSnapshotTests.testMutedCaptureIsVerifiedOnlyWhenItsRouteMatches' passed (0.0 seconds)
+Test Case 'MicrophoneSnapshotTests.testMutedCaptureStillRequiresVerifiedRouteAndFormat' started at 2026-12-18 21:23:17.664
+Test Case 'MicrophoneSnapshotTests.testMutedCaptureStillRequiresVerifiedRouteAndFormat' passed (0.0 seconds)
+Test Case 'MicrophoneSnapshotTests.testProcessingIsCarriedAndReplaceable' started at 2026-12-18 21:23:17.664
+Test Case 'MicrophoneSnapshotTests.testProcessingIsCarriedAndReplaceable' passed (0.0 seconds)
+Test Case 'MicrophoneSnapshotTests.testProcessingRequiresItsSupportedDirectionAndRoute' started at 2026-12-18 21:23:17.665
+Test Case 'MicrophoneSnapshotTests.testProcessingRequiresItsSupportedDirectionAndRoute' passed (0.0 seconds)
+Test Case 'MicrophoneSnapshotTests.testReportBounds' started at 2026-12-18 21:23:17.665
+Test Case 'MicrophoneSnapshotTests.testReportBounds' passed (0.0 seconds)
+Test Case 'MicrophoneSnapshotTests.testReportStateTable' started at 2026-12-18 21:23:17.665
+Test Case 'MicrophoneSnapshotTests.testReportStateTable' passed (0.0 seconds)
+Test Case 'MicrophoneSnapshotTests.testReportsNeverContainPortIdentity' started at 2026-12-18 21:23:17.666
+Test Case 'MicrophoneSnapshotTests.testReportsNeverContainPortIdentity' passed (0.0 seconds)
+Test Case 'MicrophoneSnapshotTests.testRoutesThatAreNotMicrophoneInputsAreUnavailable' started at 2026-12-18 21:23:17.666
+Test Case 'MicrophoneSnapshotTests.testRoutesThatAreNotMicrophoneInputsAreUnavailable' passed (0.0 seconds)
+Test Case 'MicrophoneSnapshotTests.testSelectedReportsRequireConsistentVerification' started at 2026-12-18 21:23:17.666
+Test Case 'MicrophoneSnapshotTests.testSelectedReportsRequireConsistentVerification' passed (0.0 seconds)
+Test Case 'MicrophoneSnapshotTests.testWithoutCaptureTheInputIsUnavailableAndUnverified' started at 2026-12-18 21:23:17.666
+Test Case 'MicrophoneSnapshotTests.testWithoutCaptureTheInputIsUnavailableAndUnverified' passed (0.0 seconds)
+Test Suite 'MicrophoneSnapshotTests' passed at 2026-12-18 21:23:17.666
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.135 (0.135) seconds
+Test Suite 'MicrophoneViewPhoneControlTests' started at 2026-12-18 21:23:17.666
+Test Case 'MicrophoneViewPhoneControlTests.testAChangeInFlightOrAPhaseWithoutTheToggleHidesTheField' started at 2026-12-18 21:23:17.666
+Test Case 'MicrophoneViewPhoneControlTests.testAChangeInFlightOrAPhaseWithoutTheToggleHidesTheField' passed (0.0 seconds)
+Test Case 'MicrophoneViewPhoneControlTests.testMuteIsOfferedWheneverASettledSessionIsUnmuted' started at 2026-12-18 21:23:17.667
+Test Case 'MicrophoneViewPhoneControlTests.testMuteIsOfferedWheneverASettledSessionIsUnmuted' passed (0.101 seconds)
+Test Case 'MicrophoneViewPhoneControlTests.testTruthTable' started at 2026-12-18 21:23:17.767
+Test Case 'MicrophoneViewPhoneControlTests.testTruthTable' passed (0.001 seconds)
+Test Case 'MicrophoneViewPhoneControlTests.testUnmuteNeedsPermissionAndACaptureThePhoneEnabled' started at 2026-12-18 21:23:17.768
+Test Case 'MicrophoneViewPhoneControlTests.testUnmuteNeedsPermissionAndACaptureThePhoneEnabled' passed (0.0 seconds)
+Test Case 'MicrophoneViewPhoneControlTests.testUnmuteNeedsTheForegroundOrAMutedCaptureThatAlreadyRuns' started at 2026-12-18 21:23:17.768
+Test Case 'MicrophoneViewPhoneControlTests.testUnmuteNeedsTheForegroundOrAMutedCaptureThatAlreadyRuns' passed (0.0 seconds)
+Test Suite 'MicrophoneViewPhoneControlTests' passed at 2026-12-18 21:23:17.768
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.102 (0.102) seconds
+Test Suite 'OfferCapabilitiesTests' started at 2026-12-18 21:23:17.768
+Test Case 'OfferCapabilitiesTests.testNotNegotiatedProjectionOmitsTheMember' started at 2026-12-18 21:23:17.768
+Test Case 'OfferCapabilitiesTests.testNotNegotiatedProjectionOmitsTheMember' passed (0.0 seconds)
+Test Case 'OfferCapabilitiesTests.testOtherValuesLeaveTheMemberOff' started at 2026-12-18 21:23:17.768
+Test Case 'OfferCapabilitiesTests.testOtherValuesLeaveTheMemberOff' passed (0.0 seconds)
+Test Case 'OfferCapabilitiesTests.testPhoneControlIsNegotiatedOnlyByVersionOneOnAPairedLink' started at 2026-12-18 21:23:17.769
+Test Case 'OfferCapabilitiesTests.testPhoneControlIsNegotiatedOnlyByVersionOneOnAPairedLink' passed (0.0 seconds)
+Test Case 'OfferCapabilitiesTests.testVersionOneEnablesTheMemberWithOptIntCoercion' started at 2026-12-18 21:23:17.769
+Test Case 'OfferCapabilitiesTests.testVersionOneEnablesTheMemberWithOptIntCoercion' passed (0.0 seconds)
+Test Suite 'OfferCapabilitiesTests' passed at 2026-12-18 21:23:17.770
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'OpenSourceNoticesTests' started at 2026-12-18 21:23:17.770
+Test Case 'OpenSourceNoticesTests.testCombinedJoinsResourcesInOrderWithABlankLine' started at 2026-12-18 21:23:17.770
+Test Case 'OpenSourceNoticesTests.testCombinedJoinsResourcesInOrderWithABlankLine' passed (0.0 seconds)
+Test Case 'OpenSourceNoticesTests.testLoaderErrorPropagates' started at 2026-12-18 21:23:17.770
+Test Case 'OpenSourceNoticesTests.testLoaderErrorPropagates' passed (0.0 seconds)
+Test Case 'OpenSourceNoticesTests.testPrivacyPolicyLinkUsesPublishedHttpsEndpoint' started at 2026-12-18 21:23:17.770
+Test Case 'OpenSourceNoticesTests.testPrivacyPolicyLinkUsesPublishedHttpsEndpoint' passed (0.0 seconds)
+Test Case 'OpenSourceNoticesTests.testTitleAndUnavailableText' started at 2026-12-18 21:23:17.770
+Test Case 'OpenSourceNoticesTests.testTitleAndUnavailableText' passed (0.0 seconds)
+Test Suite 'OpenSourceNoticesTests' passed at 2026-12-18 21:23:17.771
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'OpusSdpTests' started at 2026-12-18 21:23:17.771
+Test Case 'OpusSdpTests.testAcceptsExactly65536CodeUnitsWhenTheOutputFits' started at 2026-12-18 21:23:17.771
+Test Case 'OpusSdpTests.testAcceptsExactly65536CodeUnitsWhenTheOutputFits' passed (0.008 seconds)
+Test Case 'OpusSdpTests.testAnswerHasRequiredDirectionIsAPlainSubstringTest' started at 2026-12-18 21:23:17.779
+Test Case 'OpusSdpTests.testAnswerHasRequiredDirectionIsAPlainSubstringTest' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testCreatesMissingFmtpForDynamicPayloadAndPreservesRejectedSection' started at 2026-12-18 21:23:17.779
+Test Case 'OpusSdpTests.testCreatesMissingFmtpForDynamicPayloadAndPreservesRejectedSection' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testDuplicateFmtpLinesAreRejected' started at 2026-12-18 21:23:17.779
+Test Case 'OpusSdpTests.testDuplicateFmtpLinesAreRejected' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testEmptyDescriptionHasNoActiveSection' started at 2026-12-18 21:23:17.779
+Test Case 'OpusSdpTests.testEmptyDescriptionHasNoActiveSection' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testEmptyParameterItemsAreDropped' started at 2026-12-18 21:23:17.779
+Test Case 'OpusSdpTests.testEmptyParameterItemsAreDropped' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testErrorsAreDistinctAndCarryNoText' started at 2026-12-18 21:23:17.780
+Test Case 'OpusSdpTests.testErrorsAreDistinctAndCarryNoText' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testFmtpPrefixIsCaseSensitive' started at 2026-12-18 21:23:17.780
+Test Case 'OpusSdpTests.testFmtpPrefixIsCaseSensitive' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testFmtpPrefixRequiresTheTrailingSpace' started at 2026-12-18 21:23:17.780
+Test Case 'OpusSdpTests.testFmtpPrefixRequiresTheTrailingSpace' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testInsertsAtTheEndOfEachActiveAudioSection' started at 2026-12-18 21:23:17.780
+Test Case 'OpusSdpTests.testInsertsAtTheEndOfEachActiveAudioSection' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testLengthIsCountedInUTF16CodeUnitsNotCharacters' started at 2026-12-18 21:23:17.781
+Test Case 'OpusSdpTests.testLengthIsCountedInUTF16CodeUnitsNotCharacters' passed (0.002 seconds)
+Test Case 'OpusSdpTests.testLineFeedOnlyInputProducesCRLFAndTrailingNewlinesCollapse' started at 2026-12-18 21:23:17.783
+Test Case 'OpusSdpTests.testLineFeedOnlyInputProducesCRLFAndTrailingNewlinesCollapse' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testLocalAnswerMungesOnlyPlaybackModes' started at 2026-12-18 21:23:17.783
+Test Case 'OpusSdpTests.testLocalAnswerMungesOnlyPlaybackModes' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testLoneCarriageReturnsStayInTheLine' started at 2026-12-18 21:23:17.783
+Test Case 'OpusSdpTests.testLoneCarriageReturnsStayInTheLine' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testMediaLineTokenRules' started at 2026-12-18 21:23:17.783
+Test Case 'OpusSdpTests.testMediaLineTokenRules' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testOfferDescriptionBounds' started at 2026-12-18 21:23:17.783
+Test Case 'OpusSdpTests.testOfferDescriptionBounds' passed (0.002 seconds)
+Test Case 'OpusSdpTests.testParameterTrimAndStereoKeyRules' started at 2026-12-18 21:23:17.785
+Test Case 'OpusSdpTests.testParameterTrimAndStereoKeyRules' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testPreservesTransportAndOtherPayloadsWhileReplacingMono' started at 2026-12-18 21:23:17.785
+Test Case 'OpusSdpTests.testPreservesTransportAndOtherPayloadsWhileReplacingMono' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testProcessesPayloadsInRtpmapOrder' started at 2026-12-18 21:23:17.786
+Test Case 'OpusSdpTests.testProcessesPayloadsInRtpmapOrder' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testRecoveryOfferDescriptionBounds' started at 2026-12-18 21:23:17.786
+Test Case 'OpusSdpTests.testRecoveryOfferDescriptionBounds' passed (0.002 seconds)
+Test Case 'OpusSdpTests.testRefusesMissingOrRejectedOpusInsteadOfSilentlyUsingMono' started at 2026-12-18 21:23:17.788
+Test Case 'OpusSdpTests.testRefusesMissingOrRejectedOpusInsteadOfSilentlyUsingMono' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testRejectsAnOutputThatGrowsOverTheBound' started at 2026-12-18 21:23:17.788
+Test Case 'OpusSdpTests.testRejectsAnOutputThatGrowsOverTheBound' passed (0.014 seconds)
+Test Case 'OpusSdpTests.testRejectsInputOverTheBound' started at 2026-12-18 21:23:17.802
+Test Case 'OpusSdpTests.testRejectsInputOverTheBound' passed (0.102 seconds)
+Test Case 'OpusSdpTests.testRejectsNulAnywhere' started at 2026-12-18 21:23:17.904
+Test Case 'OpusSdpTests.testRejectsNulAnywhere' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testRemovesDuplicateStereoParameters' started at 2026-12-18 21:23:17.904
+Test Case 'OpusSdpTests.testRemovesDuplicateStereoParameters' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testRepeatedRtpmapRewritesTheInsertedLineInsteadOfDuplicatingIt' started at 2026-12-18 21:23:17.905
+Test Case 'OpusSdpTests.testRepeatedRtpmapRewritesTheInsertedLineInsteadOfDuplicatingIt' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testRequiredAnswerDirection' started at 2026-12-18 21:23:17.905
+Test Case 'OpusSdpTests.testRequiredAnswerDirection' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testRtpmapIsCaseInsensitiveIncludingLongS' started at 2026-12-18 21:23:17.905
+Test Case 'OpusSdpTests.testRtpmapIsCaseInsensitiveIncludingLongS' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testRtpmapMustMatchTheWholeLine' started at 2026-12-18 21:23:17.905
+Test Case 'OpusSdpTests.testRtpmapMustMatchTheWholeLine' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testRtpmapPayloadMustBeListedOnTheMediaLine' started at 2026-12-18 21:23:17.905
+Test Case 'OpusSdpTests.testRtpmapPayloadMustBeListedOnTheMediaLine' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testSessionLevelAndVideoLinesAreIgnored' started at 2026-12-18 21:23:17.905
+Test Case 'OpusSdpTests.testSessionLevelAndVideoLinesAreIgnored' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testSplitsOnCodeUnitsEvenWhenCombiningMarksFollowALineFeed' started at 2026-12-18 21:23:17.906
+Test Case 'OpusSdpTests.testSplitsOnCodeUnitsEvenWhenCombiningMarksFollowALineFeed' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testStereoAnswerIsIdempotent' started at 2026-12-18 21:23:17.906
+Test Case 'OpusSdpTests.testStereoAnswerIsIdempotent' passed (0.0 seconds)
+Test Case 'OpusSdpTests.testStereoOpusCapabilityFilter' started at 2026-12-18 21:23:17.906
+Test Case 'OpusSdpTests.testStereoOpusCapabilityFilter' passed (0.0 seconds)
+Test Suite 'OpusSdpTests' passed at 2026-12-18 21:23:17.906
+	 Executed 34 tests, with 0 failures (0 unexpected) in 0.135 (0.135) seconds
+Test Suite 'OutputBluetoothRecoveryTests' started at 2026-12-18 21:23:17.907
+Test Case 'OutputBluetoothRecoveryTests.testRebindCannotChangeHeadsetProfileOrPhysicalIdentity' started at 2026-12-18 21:23:17.907
+Test Case 'OutputBluetoothRecoveryTests.testRebindCannotChangeHeadsetProfileOrPhysicalIdentity' passed (0.0 seconds)
+Test Case 'OutputBluetoothRecoveryTests.testRecoveryNeedsAVerifiedCurrentBluetoothPin' started at 2026-12-18 21:23:17.907
+Test Case 'OutputBluetoothRecoveryTests.testRecoveryNeedsAVerifiedCurrentBluetoothPin' passed (0.0 seconds)
+Test Case 'OutputBluetoothRecoveryTests.testRecoveryPublishesTheSelectedBluetoothPause' started at 2026-12-18 21:23:17.907
+Test Case 'OutputBluetoothRecoveryTests.testRecoveryPublishesTheSelectedBluetoothPause' passed (0.0 seconds)
+Test Case 'OutputBluetoothRecoveryTests.testRecoveryWaitsTwentySecondsAndRejectsTheOldTracksAcknowledgment' started at 2026-12-18 21:23:17.907
+Test Case 'OutputBluetoothRecoveryTests.testRecoveryWaitsTwentySecondsAndRejectsTheOldTracksAcknowledgment' passed (0.0 seconds)
+Test Case 'OutputBluetoothRecoveryTests.testRepeatedEventsRebindAndTrackRestartCannotExtendTheDeadline' started at 2026-12-18 21:23:17.907
+Test Case 'OutputBluetoothRecoveryTests.testRepeatedEventsRebindAndTrackRestartCannotExtendTheDeadline' passed (0.0 seconds)
+Test Case 'OutputBluetoothRecoveryTests.testSelectedOutputRecoveryLeavesBothDuplexMicrophoneMuteChoicesUsable' started at 2026-12-18 21:23:17.907
+Test Case 'OutputBluetoothRecoveryTests.testSelectedOutputRecoveryLeavesBothDuplexMicrophoneMuteChoicesUsable' passed (0.0 seconds)
+Test Case 'OutputBluetoothRecoveryTests.testSettlingClearsQueuedRecreationWithoutRenewingTheFiniteBudget' started at 2026-12-18 21:23:17.907
+Test Case 'OutputBluetoothRecoveryTests.testSettlingClearsQueuedRecreationWithoutRenewingTheFiniteBudget' passed (0.0 seconds)
+Test Case 'OutputBluetoothRecoveryTests.testStopOrANewOutputChoiceCancelsTheOriginalRecovery' started at 2026-12-18 21:23:17.908
+Test Case 'OutputBluetoothRecoveryTests.testStopOrANewOutputChoiceCancelsTheOriginalRecovery' passed (0.0 seconds)
+Test Case 'OutputBluetoothRecoveryTests.testSuccessfulRecoveryPreservesUserSilenceAndAllowsANewIndependentEpisode' started at 2026-12-18 21:23:17.908
+Test Case 'OutputBluetoothRecoveryTests.testSuccessfulRecoveryPreservesUserSilenceAndAllowsANewIndependentEpisode' passed (0.0 seconds)
+Test Suite 'OutputBluetoothRecoveryTests' passed at 2026-12-18 21:23:17.908
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'OutputChoiceListTests' started at 2026-12-18 21:23:17.908
+Test Case 'OutputChoiceListTests.testCurrentRouteOutputsBecomeGuardedPinsNumberedPerKind' started at 2026-12-18 21:23:17.908
+Test Case 'OutputChoiceListTests.testCurrentRouteOutputsBecomeGuardedPinsNumberedPerKind' passed (0.0 seconds)
+Test Case 'OutputChoiceListTests.testDefaultIsAlwaysFirstAndTheSpeakerNeedsAPinOrTheCurrentRoute' started at 2026-12-18 21:23:17.909
+Test Case 'OutputChoiceListTests.testDefaultIsAlwaysFirstAndTheSpeakerNeedsAPinOrTheCurrentRoute' passed (0.0 seconds)
+Test Case 'OutputChoiceListTests.testNamesDropControlCharactersAndKeepSixtyCharacters' started at 2026-12-18 21:23:17.909
+Test Case 'OutputChoiceListTests.testNamesDropControlCharactersAndKeepSixtyCharacters' passed (0.0 seconds)
+Test Case 'OutputChoiceListTests.testNonMediaAndUnidentifiableOutputsAreNeverOffered' started at 2026-12-18 21:23:17.909
+Test Case 'OutputChoiceListTests.testNonMediaAndUnidentifiableOutputsAreNeverOffered' passed (0.0 seconds)
+Test Suite 'OutputChoiceListTests' passed at 2026-12-18 21:23:17.909
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'OutputKindTests' started at 2026-12-18 21:23:17.909
+Test Case 'OutputKindTests.testEveryIOSPortMapsToTheSpecKind' started at 2026-12-18 21:23:17.909
+Test Case 'OutputKindTests.testEveryIOSPortMapsToTheSpecKind' passed (0.0 seconds)
+Test Case 'OutputKindTests.testLabelsAreTheIOSCatalogue' started at 2026-12-18 21:23:17.909
+Test Case 'OutputKindTests.testLabelsAreTheIOSCatalogue' passed (0.0 seconds)
+Test Case 'OutputKindTests.testMediaRoutesDoNotPretendCommunicationProfilesAreMediaSinks' started at 2026-12-18 21:23:17.909
+Test Case 'OutputKindTests.testMediaRoutesDoNotPretendCommunicationProfilesAreMediaSinks' passed (0.0 seconds)
+Test Case 'OutputKindTests.testOnlyBluetoothLEAndHearingAidKindsAreBluetooth' started at 2026-12-18 21:23:17.909
+Test Case 'OutputKindTests.testOnlyBluetoothLEAndHearingAidKindsAreBluetooth' passed (0.0 seconds)
+Test Case 'OutputKindTests.testPersistedNamesAreTheAndroidEnumNamesAndDecodeExactly' started at 2026-12-18 21:23:17.910
+Test Case 'OutputKindTests.testPersistedNamesAreTheAndroidEnumNamesAndDecodeExactly' passed (0.0 seconds)
+Test Case 'OutputKindTests.testPortTypeConstantsAreDistinct' started at 2026-12-18 21:23:17.910
+Test Case 'OutputKindTests.testPortTypeConstantsAreDistinct' passed (0.0 seconds)
+Test Case 'OutputKindTests.testPortTypeRawValuesAgreeWithTheMicrophoneOwner' started at 2026-12-18 21:23:17.910
+Test Case 'OutputKindTests.testPortTypeRawValuesAgreeWithTheMicrophoneOwner' passed (0.0 seconds)
+Test Case 'OutputKindTests.testRouteLabelsComeFromTheHostAllowList' started at 2026-12-18 21:23:17.910
+Test Case 'OutputKindTests.testRouteLabelsComeFromTheHostAllowList' passed (0.0 seconds)
+Test Case 'OutputKindTests.testRouteOutputIdentityIsPortTypeAndUID' started at 2026-12-18 21:23:17.911
+Test Case 'OutputKindTests.testRouteOutputIdentityIsPortTypeAndUID' passed (0.0 seconds)
+Test Case 'OutputKindTests.testRouteOutputTextAndReflectionNeverContainTheUID' started at 2026-12-18 21:23:17.911
+Test Case 'OutputKindTests.testRouteOutputTextAndReflectionNeverContainTheUID' passed (0.001 seconds)
+Test Case 'OutputKindTests.testWireLabelsAreExactlyTheHostAllowList' started at 2026-12-18 21:23:17.911
+Test Case 'OutputKindTests.testWireLabelsAreExactlyTheHostAllowList' passed (0.0 seconds)
+Test Suite 'OutputKindTests' passed at 2026-12-18 21:23:17.912
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'OutputRouteChangeTests' started at 2026-12-18 21:23:17.912
+Test Case 'OutputRouteChangeTests.testABeginCheckNeedsAPendingCurrentTicket' started at 2026-12-18 21:23:17.912
+Test Case 'OutputRouteChangeTests.testABeginCheckNeedsAPendingCurrentTicket' passed (0.0 seconds)
+Test Case 'OutputRouteChangeTests.testAnUnexpectedPinnedRouteLossCannotBeVerifiedAway' started at 2026-12-18 21:23:17.912
+Test Case 'OutputRouteChangeTests.testAnUnexpectedPinnedRouteLossCannotBeVerifiedAway' passed (0.0 seconds)
+Test Case 'OutputRouteChangeTests.testConstantsAndInitialState' started at 2026-12-18 21:23:17.912
+Test Case 'OutputRouteChangeTests.testConstantsAndInitialState' passed (0.0 seconds)
+Test Case 'OutputRouteChangeTests.testLateCallbacksAndVerificationCannotReleaseANewerChoiceOrStop' started at 2026-12-18 21:23:17.912
+Test Case 'OutputRouteChangeTests.testLateCallbacksAndVerificationCannotReleaseANewerChoiceOrStop' passed (0.0 seconds)
+Test Case 'OutputRouteChangeTests.testOnlyAVerifiedExplicitPinCanBeLost' started at 2026-12-18 21:23:17.912
+Test Case 'OutputRouteChangeTests.testOnlyAVerifiedExplicitPinCanBeLost' passed (0.0 seconds)
+Test Case 'OutputRouteChangeTests.testRebindRetainsTheDeadlineAndChangesTheTicketOnlyForANewValue' started at 2026-12-18 21:23:17.913
+Test Case 'OutputRouteChangeTests.testRebindRetainsTheDeadlineAndChangesTheTicketOnlyForANewValue' passed (0.0 seconds)
+Test Case 'OutputRouteChangeTests.testRequestsAdvanceTheTicketAndResetEveryEpisodeField' started at 2026-12-18 21:23:17.913
+Test Case 'OutputRouteChangeTests.testRequestsAdvanceTheTicketAndResetEveryEpisodeField' passed (0.0 seconds)
+Test Case 'OutputRouteChangeTests.testRouteVerificationHasABoundedWindowAndDefaultClearsAPin' started at 2026-12-18 21:23:17.913
+Test Case 'OutputRouteChangeTests.testRouteVerificationHasABoundedWindowAndDefaultClearsAPin' passed (0.0 seconds)
+Test Case 'OutputRouteChangeTests.testStopIsPermanent' started at 2026-12-18 21:23:17.913
+Test Case 'OutputRouteChangeTests.testStopIsPermanent' passed (0.0 seconds)
+Test Case 'OutputRouteChangeTests.testTrackStartRequiresAFreshVerificationWithAFreshWindow' started at 2026-12-18 21:23:17.913
+Test Case 'OutputRouteChangeTests.testTrackStartRequiresAFreshVerificationWithAFreshWindow' passed (0.0 seconds)
+Test Suite 'OutputRouteChangeTests' passed at 2026-12-18 21:23:17.914
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'OutputRouteChangeTextTests' started at 2026-12-18 21:23:17.914
+Test Case 'OutputRouteChangeTextTests.testAppOutputSelectionLine' started at 2026-12-18 21:23:17.914
+Test Case 'OutputRouteChangeTextTests.testAppOutputSelectionLine' passed (0.0 seconds)
+Test Case 'OutputRouteChangeTextTests.testOutputRecoveryLineDependsOnTheSelection' started at 2026-12-18 21:23:17.914
+Test Case 'OutputRouteChangeTextTests.testOutputRecoveryLineDependsOnTheSelection' passed (0.0 seconds)
+Test Case 'OutputRouteChangeTextTests.testStatusAndFailureTextsUseTheIOSWording' started at 2026-12-18 21:23:17.914
+Test Case 'OutputRouteChangeTextTests.testStatusAndFailureTextsUseTheIOSWording' passed (0.0 seconds)
+Test Suite 'OutputRouteChangeTextTests' passed at 2026-12-18 21:23:17.914
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'OutputSelectionTests' started at 2026-12-18 21:23:17.914
+Test Case 'OutputSelectionTests.testASessionUpdateNeverReplacesAnotherSavedOutput' started at 2026-12-18 21:23:17.914
+Test Case 'OutputSelectionTests.testASessionUpdateNeverReplacesAnotherSavedOutput' passed (0.0 seconds)
+Test Case 'OutputSelectionTests.testDefaultRoutingAndTheBuiltInSpeakerHaveDifferentContracts' started at 2026-12-18 21:23:17.914
+Test Case 'OutputSelectionTests.testDefaultRoutingAndTheBuiltInSpeakerHaveDifferentContracts' passed (0.0 seconds)
+Test Case 'OutputSelectionTests.testDerivedFlagsAndThePickerRule' started at 2026-12-18 21:23:17.914
+Test Case 'OutputSelectionTests.testDerivedFlagsAndThePickerRule' passed (0.0 seconds)
+Test Case 'OutputSelectionTests.testLEOutputsRetainTheirOwnProfile' started at 2026-12-18 21:23:17.914
+Test Case 'OutputSelectionTests.testLEOutputsRetainTheirOwnProfile' passed (0.0 seconds)
+Test Case 'OutputSelectionTests.testOnlyTheChosenPortAndUIDCanResolveOrVerify' started at 2026-12-18 21:23:17.915
+Test Case 'OutputSelectionTests.testOnlyTheChosenPortAndUIDCanResolveOrVerify' passed (0.0 seconds)
+Test Case 'OutputSelectionTests.testOnlyTheTemporarySpeakerAcceptsTheReceiversAutomaticReturn' started at 2026-12-18 21:23:17.915
+Test Case 'OutputSelectionTests.testOnlyTheTemporarySpeakerAcceptsTheReceiversAutomaticReturn' passed (0.0 seconds)
+Test Case 'OutputSelectionTests.testRefreshCannotChangeTheBluetoothProfileOrUseAnInputPort' started at 2026-12-18 21:23:17.915
+Test Case 'OutputSelectionTests.testRefreshCannotChangeTheBluetoothProfileOrUseAnInputPort' passed (0.0 seconds)
+Test Case 'OutputSelectionTests.testRefreshOfDefaultAndPhoneDependsOnlyOnSpeakerPinnability' started at 2026-12-18 21:23:17.915
+Test Case 'OutputSelectionTests.testRefreshOfDefaultAndPhoneDependsOnlyOnSpeakerPinnability' passed (0.0 seconds)
+Test Case 'OutputSelectionTests.testRefreshRestoresOnlyTheOriginalRouteDevice' started at 2026-12-18 21:23:17.915
+Test Case 'OutputSelectionTests.testRefreshRestoresOnlyTheOriginalRouteDevice' passed (0.0 seconds)
+Test Case 'OutputSelectionTests.testReportStateUsesTheIOSWording' started at 2026-12-18 21:23:17.915
+Test Case 'OutputSelectionTests.testReportStateUsesTheIOSWording' passed (0.0 seconds)
+Test Case 'OutputSelectionTests.testRestoredKeepsOnlyThePhoneSpeakerAndTheFallbackIsTemporary' started at 2026-12-18 21:23:17.915
+Test Case 'OutputSelectionTests.testRestoredKeepsOnlyThePhoneSpeakerAndTheFallbackIsTemporary' passed (0.0 seconds)
+Test Case 'OutputSelectionTests.testSameEndpointUsesKindPortTypeAndUIDOnly' started at 2026-12-18 21:23:17.916
+Test Case 'OutputSelectionTests.testSameEndpointUsesKindPortTypeAndUIDOnly' passed (0.0 seconds)
+Test Case 'OutputSelectionTests.testTextAndReflectionRedactTheUID' started at 2026-12-18 21:23:17.916
+Test Case 'OutputSelectionTests.testTextAndReflectionRedactTheUID' passed (0.001 seconds)
+Test Suite 'OutputSelectionTests' passed at 2026-12-18 21:23:17.916
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'PairingClientTests' started at 2026-12-18 21:23:17.916
+Test Case 'PairingClientTests.testAttemptCancellationInterruptsPollingSleep' started at 2026-12-18 21:23:17.916
+Test Case 'PairingClientTests.testAttemptCancellationInterruptsPollingSleep' passed (0.001 seconds)
+Test Case 'PairingClientTests.testCancellationWinsOverApprovalAndBalancesLease' started at 2026-12-18 21:23:17.917
+Test Case 'PairingClientTests.testCancellationWinsOverApprovalAndBalancesLease' passed (0.001 seconds)
+Test Case 'PairingClientTests.testExpiredInvitationNeverCreatesTransport' started at 2026-12-18 21:23:17.918
+Test Case 'PairingClientTests.testExpiredInvitationNeverCreatesTransport' passed (0.0 seconds)
+Test Case 'PairingClientTests.testExpiryBoundsRequestsAndRetainsLocalNetworkDenial' started at 2026-12-18 21:23:17.918
+Test Case 'PairingClientTests.testExpiryBoundsRequestsAndRetainsLocalNetworkDenial' passed (0.001 seconds)
+Test Case 'PairingClientTests.testLANFailureAfterVerifiedProbeRetriesThroughRendezvousImmediately' started at 2026-12-18 21:23:17.919
+Test Case 'PairingClientTests.testLANFailureAfterVerifiedProbeRetriesThroughRendezvousImmediately' passed (0.001 seconds)
+Test Case 'PairingClientTests.testLANLinkNeverProbesAndCancelledProbeSendsNothing' started at 2026-12-18 21:23:17.920
+Test Case 'PairingClientTests.testLANLinkNeverProbesAndCancelledProbeSendsNothing' passed (0.001 seconds)
+Test Case 'PairingClientTests.testLANRejectionAndTLSFailureAreNotRetriedThroughRendezvous' started at 2026-12-18 21:23:17.920
+Test Case 'PairingClientTests.testLANRejectionAndTLSFailureAreNotRetriedThroughRendezvous' passed (0.001 seconds)
+Test Case 'PairingClientTests.testLANRequestEndsWithTheApprovalWindowAndIgnoresALateReply' started at 2026-12-18 21:23:17.921
+Test Case 'PairingClientTests.testLANRequestEndsWithTheApprovalWindowAndIgnoresALateReply' passed (0.001 seconds)
+Test Case 'PairingClientTests.testPendingRetryAndApprovalPreserveRequestContractAndEndEveryLease' started at 2026-12-18 21:23:17.922
+Test Case 'PairingClientTests.testPendingRetryAndApprovalPreserveRequestContractAndEndEveryLease' passed (0.001 seconds)
+Test Case 'PairingClientTests.testRemoteLinkPollsVerifiedLANHostWithoutRendezvous' started at 2026-12-18 21:23:17.923
+Test Case 'PairingClientTests.testRemoteLinkPollsVerifiedLANHostWithoutRendezvous' passed (0.0 seconds)
+Test Case 'PairingClientTests.testRemoteTimeoutAndReturnedRoute' started at 2026-12-18 21:23:17.924
+Test Case 'PairingClientTests.testRemoteTimeoutAndReturnedRoute' passed (0.0 seconds)
+Test Case 'PairingClientTests.testReplyDecodingRejectsAmbiguousOrOversizedInput' started at 2026-12-18 21:23:17.924
+Test Case 'PairingClientTests.testReplyDecodingRejectsAmbiguousOrOversizedInput' passed (0.0 seconds)
+Test Case 'PairingClientTests.testStopEndsAWindowedLANRequestAtOnceWhenTheTransportIgnoresTheCancel' started at 2026-12-18 21:23:17.924
+Test Case 'PairingClientTests.testStopEndsAWindowedLANRequestAtOnceWhenTheTransportIgnoresTheCancel' passed (0.001 seconds)
+Test Case 'PairingClientTests.testTLSHTTPAndMalformedReplyAreNotRetried' started at 2026-12-18 21:23:17.925
+Test Case 'PairingClientTests.testTLSHTTPAndMalformedReplyAreNotRetried' passed (0.001 seconds)
+Test Case 'PairingClientTests.testTaskCancellationClosesTheRegisteredRequestWithoutExplicitBinding' started at 2026-12-18 21:23:17.926
+Test Case 'PairingClientTests.testTaskCancellationClosesTheRegisteredRequestWithoutExplicitBinding' passed (0.001 seconds)
+Test Case 'PairingClientTests.testUnavailableLANProbeGoesStraightToRendezvous' started at 2026-12-18 21:23:17.927
+Test Case 'PairingClientTests.testUnavailableLANProbeGoesStraightToRendezvous' passed (0.001 seconds)
+Test Case 'PairingClientTests.testWindowClampsWithoutIntegerOverflow' started at 2026-12-18 21:23:17.927
+Test Case 'PairingClientTests.testWindowClampsWithoutIntegerOverflow' passed (0.0 seconds)
+Test Suite 'PairingClientTests' passed at 2026-12-18 21:23:17.927
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.011 (0.011) seconds
+Test Suite 'PausedStatusTests' started at 2026-12-18 21:23:17.927
+Test Case 'PausedStatusTests.testASavedConnectionNamesReconnectAndKeepsTheAcknowledgement' started at 2026-12-18 21:23:17.927
+Test Case 'PausedStatusTests.testASavedConnectionNamesReconnectAndKeepsTheAcknowledgement' passed (0.0 seconds)
+Test Case 'PausedStatusTests.testAnotherActionOrADisabledOneKeepsTheLifecycleText' started at 2026-12-18 21:23:17.928
+Test Case 'PausedStatusTests.testAnotherActionOrADisabledOneKeepsTheLifecycleText' passed (0.0 seconds)
+Test Case 'PausedStatusTests.testDuplexPauseKeepsTheResumeChoiceAndAnOutputHoldLeavesTheMicrophoneLive' started at 2026-12-18 21:23:17.928
+Test Case 'PausedStatusTests.testDuplexPauseKeepsTheResumeChoiceAndAnOutputHoldLeavesTheMicrophoneLive' passed (0.0 seconds)
+Test Case 'PausedStatusTests.testLossOfAutomaticResumeAfterCleanupStillNamesTheDuplexButton' started at 2026-12-18 21:23:17.928
+Test Case 'PausedStatusTests.testLossOfAutomaticResumeAfterCleanupStillNamesTheDuplexButton' passed (0.0 seconds)
+Test Case 'PausedStatusTests.testOtherPausesKeepTheirOwnText' started at 2026-12-18 21:23:17.929
+Test Case 'PausedStatusTests.testOtherPausesKeepTheirOwnText' passed (0.0 seconds)
+Test Case 'PausedStatusTests.testPausingAndInterruptedPlaybackShowPausedWithoutTurningOutputOff' started at 2026-12-18 21:23:17.929
+Test Case 'PausedStatusTests.testPausingAndInterruptedPlaybackShowPausedWithoutTurningOutputOff' passed (0.0 seconds)
+Test Suite 'PausedStatusTests' passed at 2026-12-18 21:23:17.929
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'PhoneControlHostRulesTests' started at 2026-12-18 21:23:17.929
+Test Case 'PhoneControlHostRulesTests.testAcknowledgmentBounds' started at 2026-12-18 21:23:17.929
+Test Case 'PhoneControlHostRulesTests.testAcknowledgmentBounds' passed (0.001 seconds)
+Test Case 'PhoneControlHostRulesTests.testEveryGoInvalidSnapshotIsRefused' started at 2026-12-18 21:23:17.930
+Test Case 'PhoneControlHostRulesTests.testEveryGoInvalidSnapshotIsRefused' passed (0.0 seconds)
+Test Case 'PhoneControlHostRulesTests.testFieldBounds' started at 2026-12-18 21:23:17.930
+Test Case 'PhoneControlHostRulesTests.testFieldBounds' passed (0.001 seconds)
+Test Case 'PhoneControlHostRulesTests.testGoEscapingCountsHTMLCharactersAsSixBytes' started at 2026-12-18 21:23:17.931
+Test Case 'PhoneControlHostRulesTests.testGoEscapingCountsHTMLCharactersAsSixBytes' passed (0.0 seconds)
+Test Case 'PhoneControlHostRulesTests.testGoFixtureIsValid' started at 2026-12-18 21:23:17.931
+Test Case 'PhoneControlHostRulesTests.testGoFixtureIsValid' passed (0.0 seconds)
+Test Case 'PhoneControlHostRulesTests.testMeasuredSizeMatchesTheCompactEncodingWithoutHTMLEscapes' started at 2026-12-18 21:23:17.932
+Test Case 'PhoneControlHostRulesTests.testMeasuredSizeMatchesTheCompactEncodingWithoutHTMLEscapes' passed (0.001 seconds)
+Test Case 'PhoneControlHostRulesTests.testSizeLimitUsesGoMarshalEscaping' started at 2026-12-18 21:23:17.932
+Test Case 'PhoneControlHostRulesTests.testSizeLimitUsesGoMarshalEscaping' passed (0.02 seconds)
+Test Case 'PhoneControlHostRulesTests.testUnknownOrMistypedMembersFailTheDecode' started at 2026-12-18 21:23:17.952
+Test Case 'PhoneControlHostRulesTests.testUnknownOrMistypedMembersFailTheDecode' passed (0.0 seconds)
+Test Suite 'PhoneControlHostRulesTests' passed at 2026-12-18 21:23:17.953
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.023 (0.023) seconds
+Test Suite 'PhoneControlKeysTests' started at 2026-12-18 21:23:17.953
+Test Case 'PhoneControlKeysTests.testExactlyTheTwoUnsupportedKeysAreOmittedWithTheirReason' started at 2026-12-18 21:23:17.953
+Test Case 'PhoneControlKeysTests.testExactlyTheTwoUnsupportedKeysAreOmittedWithTheirReason' passed (0.0 seconds)
+Test Case 'PhoneControlKeysTests.testIntDefaultsMatchAndroid' started at 2026-12-18 21:23:17.953
+Test Case 'PhoneControlKeysTests.testIntDefaultsMatchAndroid' passed (0.0 seconds)
+Test Case 'PhoneControlKeysTests.testTheIPhoneAdvertisesAndroidsKeysInOrderExceptTheTwoOmitted' started at 2026-12-18 21:23:17.953
+Test Case 'PhoneControlKeysTests.testTheIPhoneAdvertisesAndroidsKeysInOrderExceptTheTwoOmitted' passed (0.0 seconds)
+Test Suite 'PhoneControlKeysTests' passed at 2026-12-18 21:23:17.954
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'PhoneControlOptInStringsTests' started at 2026-12-18 21:23:17.954
+Test Case 'PhoneControlOptInStringsTests.testTheHelpStatesTheIPhoneLimits' started at 2026-12-18 21:23:17.954
+Test Case 'PhoneControlOptInStringsTests.testTheHelpStatesTheIPhoneLimits' passed (0.0 seconds)
+Test Case 'PhoneControlOptInStringsTests.testTheLabelIsTheOneDesktopNames' started at 2026-12-18 21:23:17.954
+Test Case 'PhoneControlOptInStringsTests.testTheLabelIsTheOneDesktopNames' passed (0.0 seconds)
+Test Suite 'PhoneControlOptInStringsTests' passed at 2026-12-18 21:23:17.954
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'PhoneControlTests' started at 2026-12-18 21:23:17.954
+Test Case 'PhoneControlTests.testAFailedApplyIsRememberedAsRejected' started at 2026-12-18 21:23:17.954
+Test Case 'PhoneControlTests.testAFailedApplyIsRememberedAsRejected' passed (0.0 seconds)
+Test Case 'PhoneControlTests.testANewReceiverCannotReplayTheOldReceiversAcknowledgment' started at 2026-12-18 21:23:17.954
+Test Case 'PhoneControlTests.testANewReceiverCannotReplayTheOldReceiversAcknowledgment' passed (0.0 seconds)
+Test Case 'PhoneControlTests.testAcceptsIsStrictPerKind' started at 2026-12-18 21:23:17.955
+Test Case 'PhoneControlTests.testAcceptsIsStrictPerKind' passed (0.0 seconds)
+Test Case 'PhoneControlTests.testDisabledOrStaleCommandsCannotChangeAnyPreference' started at 2026-12-18 21:23:17.955
+Test Case 'PhoneControlTests.testDisabledOrStaleCommandsCannotChangeAnyPreference' passed (0.0 seconds)
+Test Case 'PhoneControlTests.testHistoryLimitRefusesNewCommandsButKeepsReplays' started at 2026-12-18 21:23:17.955
+Test Case 'PhoneControlTests.testHistoryLimitRefusesNewCommandsButKeepsReplays' passed (0.02 seconds)
+Test Case 'PhoneControlTests.testLabelsAreSanitizedAndBounded' started at 2026-12-18 21:23:17.975
+Test Case 'PhoneControlTests.testLabelsAreSanitizedAndBounded' passed (0.0 seconds)
+Test Case 'PhoneControlTests.testMalformedEnvelopeAndUnknownFieldsAreRejected' started at 2026-12-18 21:23:17.975
+Test Case 'PhoneControlTests.testMalformedEnvelopeAndUnknownFieldsAreRejected' passed (0.0 seconds)
+Test Case 'PhoneControlTests.testOnlyNegotiatedStatusExchangesReceiveTheSettingsBodyBudget' started at 2026-12-18 21:23:17.975
+Test Case 'PhoneControlTests.testOnlyNegotiatedStatusExchangesReceiveTheSettingsBodyBudget' passed (0.0 seconds)
+Test Case 'PhoneControlTests.testOutcomesAndChangeLimits' started at 2026-12-18 21:23:17.976
+Test Case 'PhoneControlTests.testOutcomesAndChangeLimits' passed (0.001 seconds)
+Test Case 'PhoneControlTests.testPermissionAndCapabilityChangesInvalidateTheEditorRevision' started at 2026-12-18 21:23:17.976
+Test Case 'PhoneControlTests.testPermissionAndCapabilityChangesInvalidateTheEditorRevision' passed (0.0 seconds)
+Test Case 'PhoneControlTests.testReorderedEarlierCommandsCannotApplyAgainAfterASettingWasRestored' started at 2026-12-18 21:23:17.976
+Test Case 'PhoneControlTests.testReorderedEarlierCommandsCannotApplyAgainAfterASettingWasRestored' passed (0.0 seconds)
+Test Case 'PhoneControlTests.testRetriesReturnTheSameAcknowledgmentWithoutApplyingAgain' started at 2026-12-18 21:23:17.977
+Test Case 'PhoneControlTests.testRetriesReturnTheSameAcknowledgmentWithoutApplyingAgain' passed (0.0 seconds)
+Test Case 'PhoneControlTests.testRevisionCoversDescriptorsButNotFieldLabels' started at 2026-12-18 21:23:17.977
+Test Case 'PhoneControlTests.testRevisionCoversDescriptorsButNotFieldLabels' passed (0.0 seconds)
+Test Case 'PhoneControlTests.testRevisionFixtures' started at 2026-12-18 21:23:17.977
+Test Case 'PhoneControlTests.testRevisionFixtures' passed (0.0 seconds)
+Test Case 'PhoneControlTests.testSnapshotWireMembersAreInAndroidOrder' started at 2026-12-18 21:23:17.977
+Test Case 'PhoneControlTests.testSnapshotWireMembersAreInAndroidOrder' passed (0.0 seconds)
+Test Case 'PhoneControlTests.testValidatesTheWholePatchWithoutCoercionOrCaptureKeys' started at 2026-12-18 21:23:17.977
+Test Case 'PhoneControlTests.testValidatesTheWholePatchWithoutCoercionOrCaptureKeys' passed (0.0 seconds)
+Test Suite 'PhoneControlTests' passed at 2026-12-18 21:23:17.978
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.023 (0.023) seconds
+Test Suite 'PhoneOutputControlTests' started at 2026-12-18 21:23:17.978
+Test Case 'PhoneOutputControlTests.testSavableExcludesWiredHeadphonesAndTheTemporarySpeaker' started at 2026-12-18 21:23:17.978
+Test Case 'PhoneOutputControlTests.testSavableExcludesWiredHeadphonesAndTheTemporarySpeaker' passed (0.0 seconds)
+Test Case 'PhoneOutputControlTests.testTheChoicesStayWithinTheHostRules' started at 2026-12-18 21:23:17.978
+Test Case 'PhoneOutputControlTests.testTheChoicesStayWithinTheHostRules' passed (0.001 seconds)
+Test Case 'PhoneOutputControlTests.testTheOutputIsLiveOnlyWhereTheSessionPlaysThroughAMediaOutput' started at 2026-12-18 21:23:17.979
+Test Case 'PhoneOutputControlTests.testTheOutputIsLiveOnlyWhereTheSessionPlaysThroughAMediaOutput' passed (0.0 seconds)
+Test Case 'PhoneOutputControlTests.testTheSessionOutputIsTheValueAndAnUnsavableOneIsShownInUse' started at 2026-12-18 21:23:17.979
+Test Case 'PhoneOutputControlTests.testTheSessionOutputIsTheValueAndAnUnsavableOneIsShownInUse' passed (0.0 seconds)
+Test Case 'PhoneOutputControlTests.testWithoutASessionOutputTheSavedOutputIsTheValue' started at 2026-12-18 21:23:17.980
+Test Case 'PhoneOutputControlTests.testWithoutASessionOutputTheSavedOutputIsTheValue' passed (0.0 seconds)
+Test Suite 'PhoneOutputControlTests' passed at 2026-12-18 21:23:17.980
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'PlaybackReportTLSTests' started at 2026-12-18 21:23:17.980
+Test Case 'PlaybackReportTLSTests.testMemberFollowsRouteSelectionAndPrecedesAudioDirection' started at 2026-12-18 21:23:17.980
+Test Case 'PlaybackReportTLSTests.testMemberFollowsRouteSelectionAndPrecedesAudioDirection' passed (0.0 seconds)
+Test Case 'PlaybackReportTLSTests.testMemberIsAbsentByDefaultAndEqualsTheSnapshotWhenSet' started at 2026-12-18 21:23:17.980
+Test Case 'PlaybackReportTLSTests.testMemberIsAbsentByDefaultAndEqualsTheSnapshotWhenSet' passed (0.0 seconds)
+Test Suite 'PlaybackReportTLSTests' passed at 2026-12-18 21:23:17.980
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'RememberedAudioDevicesTests' started at 2026-12-18 21:23:17.980
+Test Case 'RememberedAudioDevicesTests.testAnIdentityIsRestoredOnlyForTheKindThePreferencesStillName' started at 2026-12-18 21:23:17.980
+Test Case 'RememberedAudioDevicesTests.testAnIdentityIsRestoredOnlyForTheKindThePreferencesStillName' passed (0.1 seconds)
+Test Case 'RememberedAudioDevicesTests.testIdentifiersStayOutOfTextReflectionAndReports' started at 2026-12-18 21:23:18.081
+Test Case 'RememberedAudioDevicesTests.testIdentifiersStayOutOfTextReflectionAndReports' passed (0.002 seconds)
+Test Case 'RememberedAudioDevicesTests.testMissingChangedOrDuplicatedIdentitiesStayUnavailable' started at 2026-12-18 21:23:18.082
+Test Case 'RememberedAudioDevicesTests.testMissingChangedOrDuplicatedIdentitiesStayUnavailable' passed (0.0 seconds)
+Test Case 'RememberedAudioDevicesTests.testOnlyExplicitExternalChoicesAreRemembered' started at 2026-12-18 21:23:18.083
+Test Case 'RememberedAudioDevicesTests.testOnlyExplicitExternalChoicesAreRemembered' passed (0.0 seconds)
+Test Case 'RememberedAudioDevicesTests.testReconnectingTheSameDeviceMakesTheRestoredSelectionUsableAgain' started at 2026-12-18 21:23:18.083
+Test Case 'RememberedAudioDevicesTests.testReconnectingTheSameDeviceMakesTheRestoredSelectionUsableAgain' passed (0.0 seconds)
+Test Case 'RememberedAudioDevicesTests.testRelaunchRestoresBothRememberedDevicesForTheirPersistedKinds' started at 2026-12-18 21:23:18.083
+Test Case 'RememberedAudioDevicesTests.testRelaunchRestoresBothRememberedDevicesForTheirPersistedKinds' passed (0.0 seconds)
+Test Case 'RememberedAudioDevicesTests.testRememberedChoicesGrantNoCaptureOrConsent' started at 2026-12-18 21:23:18.083
+Test Case 'RememberedAudioDevicesTests.testRememberedChoicesGrantNoCaptureOrConsent' passed (0.0 seconds)
+Test Case 'RememberedAudioDevicesTests.testStoredFieldsUseEnumNamesAndRoundTrip' started at 2026-12-18 21:23:18.083
+Test Case 'RememberedAudioDevicesTests.testStoredFieldsUseEnumNamesAndRoundTrip' passed (0.0 seconds)
+Test Case 'RememberedAudioDevicesTests.testStrictDecodingDropsOnlyTheMalformedDevice' started at 2026-12-18 21:23:18.084
+Test Case 'RememberedAudioDevicesTests.testStrictDecodingDropsOnlyTheMalformedDevice' passed (0.0 seconds)
+Test Case 'RememberedAudioDevicesTests.testWiredChoicesAskForReselectionAfterARelaunch' started at 2026-12-18 21:23:18.084
+Test Case 'RememberedAudioDevicesTests.testWiredChoicesAskForReselectionAfterARelaunch' passed (0.0 seconds)
+Test Suite 'RememberedAudioDevicesTests' passed at 2026-12-18 21:23:18.084
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.104 (0.104) seconds
+Test Suite 'RememberedDeviceControlsTests' started at 2026-12-18 21:23:18.084
+Test Case 'RememberedDeviceControlsTests.testABluetoothHeadsetMicrophoneSessionDisablesThePicker' started at 2026-12-18 21:23:18.084
+Test Case 'RememberedDeviceControlsTests.testABluetoothHeadsetMicrophoneSessionDisablesThePicker' passed (0.001 seconds)
+Test Case 'RememberedDeviceControlsTests.testALiveSessionOrSetupKeepsThePickerOffForAPin' started at 2026-12-18 21:23:18.085
+Test Case 'RememberedDeviceControlsTests.testALiveSessionOrSetupKeepsThePickerOffForAPin' passed (0.002 seconds)
+Test Case 'RememberedDeviceControlsTests.testARestoredInputThatIsMissingIsUnavailableAndImpliesNoConsent' started at 2026-12-18 21:23:18.087
+Test Case 'RememberedDeviceControlsTests.testARestoredInputThatIsMissingIsUnavailableAndImpliesNoConsent' passed (0.0 seconds)
+Test Case 'RememberedDeviceControlsTests.testARestoredOutputThatIsNotTheRouteIsUnavailableAndKeepsTheSystemPicker' started at 2026-12-18 21:23:18.087
+Test Case 'RememberedDeviceControlsTests.testARestoredOutputThatIsNotTheRouteIsUnavailableAndKeepsTheSystemPicker' passed (0.0 seconds)
+Test Case 'RememberedDeviceControlsTests.testAnExternalKindWithoutARestoredIdentityStillAsksForReselection' started at 2026-12-18 21:23:18.088
+Test Case 'RememberedDeviceControlsTests.testAnExternalKindWithoutARestoredIdentityStillAsksForReselection' passed (0.0 seconds)
+Test Case 'RememberedDeviceControlsTests.testAnIdlePinKeepsThePickerWithoutChangingTheSelection' started at 2026-12-18 21:23:18.088
+Test Case 'RememberedDeviceControlsTests.testAnIdlePinKeepsThePickerWithoutChangingTheSelection' passed (0.0 seconds)
+Test Case 'RememberedDeviceControlsTests.testFollowingTheSystemRouteKeepsThePickerDuringASession' started at 2026-12-18 21:23:18.088
+Test Case 'RememberedDeviceControlsTests.testFollowingTheSystemRouteKeepsThePickerDuringASession' passed (0.001 seconds)
+Test Case 'RememberedDeviceControlsTests.testMissingDeviceTextsAreTheSpecifiedStrings' started at 2026-12-18 21:23:18.089
+Test Case 'RememberedDeviceControlsTests.testMissingDeviceTextsAreTheSpecifiedStrings' passed (0.0 seconds)
+Test Case 'RememberedDeviceControlsTests.testTheMicrophoneDialogShowsTheStopFooterWheneverBluetoothInputsAreHidden' started at 2026-12-18 21:23:18.089
+Test Case 'RememberedDeviceControlsTests.testTheMicrophoneDialogShowsTheStopFooterWheneverBluetoothInputsAreHidden' passed (0.0 seconds)
+Test Case 'RememberedDeviceControlsTests.testTheOutputDialogExplainsMissingDevicesAndRepeatsTheStopCaption' started at 2026-12-18 21:23:18.090
+Test Case 'RememberedDeviceControlsTests.testTheOutputDialogExplainsMissingDevicesAndRepeatsTheStopCaption' passed (0.0 seconds)
+Test Suite 'RememberedDeviceControlsTests' passed at 2026-12-18 21:23:18.090
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+Test Suite 'RemoteICEInterruptionTests' started at 2026-12-18 21:23:18.090
+Test Case 'RemoteICEInterruptionTests.testInterruptedNetworkReopensThrottleForReplacementNetwork' started at 2026-12-18 21:23:18.090
+Test Case 'RemoteICEInterruptionTests.testInterruptedNetworkReopensThrottleForReplacementNetwork' passed (0.0 seconds)
+Test Case 'RemoteICEInterruptionTests.testInterruptionRetainsValidCachedCredentials' started at 2026-12-18 21:23:18.091
+Test Case 'RemoteICEInterruptionTests.testInterruptionRetainsValidCachedCredentials' passed (0.0 seconds)
+Test Suite 'RemoteICEInterruptionTests' passed at 2026-12-18 21:23:18.091
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'RemoteICEParserTests' started at 2026-12-18 21:23:18.091
+Test Case 'RemoteICEParserTests.testExactLifetimeBoundsAndOverflowAreRejectedSafely' started at 2026-12-18 21:23:18.091
+Test Case 'RemoteICEParserTests.testExactLifetimeBoundsAndOverflowAreRejectedSafely' passed (0.0 seconds)
+Test Case 'RemoteICEParserTests.testForcedRelayRequiresTURNAndUsesRetryableFailure' started at 2026-12-18 21:23:18.091
+Test Case 'RemoteICEParserTests.testForcedRelayRequiresTURNAndUsesRetryableFailure' passed (0.0 seconds)
+Test Case 'RemoteICEParserTests.testOnlyABodyWithNothingElseWrongIsPutDownToTheClock' started at 2026-12-18 21:23:18.092
+Test Case 'RemoteICEParserTests.testOnlyABodyWithNothingElseWrongIsPutDownToTheClock' passed (0.001 seconds)
+Test Case 'RemoteICEParserTests.testOrderedSTUNTURNAndIPv6Servers' started at 2026-12-18 21:23:18.092
+Test Case 'RemoteICEParserTests.testOrderedSTUNTURNAndIPv6Servers' passed (0.001 seconds)
+Test Case 'RemoteICEParserTests.testServerAndURLCountBounds' started at 2026-12-18 21:23:18.093
+Test Case 'RemoteICEParserTests.testServerAndURLCountBounds' passed (0.001 seconds)
+Test Case 'RemoteICEParserTests.testServerShapeAndCredentialTypes' started at 2026-12-18 21:23:18.094
+Test Case 'RemoteICEParserTests.testServerShapeAndCredentialTypes' passed (0.002 seconds)
+Test Case 'RemoteICEParserTests.testStrictJSONAndIntegerFields' started at 2026-12-18 21:23:18.096
+Test Case 'RemoteICEParserTests.testStrictJSONAndIntegerFields' passed (0.0 seconds)
+Test Case 'RemoteICEParserTests.testURLGrammarRejectsInjectionAmbiguityAndUnsupportedSchemes' started at 2026-12-18 21:23:18.096
+Test Case 'RemoteICEParserTests.testURLGrammarRejectsInjectionAmbiguityAndUnsupportedSchemes' passed (0.002 seconds)
+Test Suite 'RemoteICEParserTests' passed at 2026-12-18 21:23:18.098
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+Test Suite 'RemoteRouteTests' started at 2026-12-18 21:23:18.098
+Test Case 'RemoteRouteTests.testHostIsIPLiteralMatchesParsedAuthority' started at 2026-12-18 21:23:18.098
+Test Case 'RemoteRouteTests.testHostIsIPLiteralMatchesParsedAuthority' passed (0.1 seconds)
+Test Case 'RemoteRouteTests.testRejectsLeadingZeroIPv4Literals' started at 2026-12-18 21:23:18.198
+Test Case 'RemoteRouteTests.testRejectsLeadingZeroIPv4Literals' passed (0.0 seconds)
+Test Suite 'RemoteRouteTests' passed at 2026-12-18 21:23:18.199
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.101 (0.101) seconds
+Test Suite 'ReportDeliveryTests' started at 2026-12-18 21:23:18.199
+Test Case 'ReportDeliveryTests.testASnapshotWithoutAReportIsNotRetried' started at 2026-12-18 21:23:18.199
+Test Case 'ReportDeliveryTests.testASnapshotWithoutAReportIsNotRetried' passed (0.0 seconds)
+Test Case 'ReportDeliveryTests.testAnAcceptedBodyIsSentOnceUnchanged' started at 2026-12-18 21:23:18.199
+Test Case 'ReportDeliveryTests.testAnAcceptedBodyIsSentOnceUnchanged' passed (0.0 seconds)
+Test Case 'ReportDeliveryTests.testDiagnosticsFallbackPreservesTheSettingsSnapshot' started at 2026-12-18 21:23:18.200
+Test Case 'ReportDeliveryTests.testDiagnosticsFallbackPreservesTheSettingsSnapshot' passed (0.0 seconds)
+Test Case 'ReportDeliveryTests.testIceRejectionAfterRemovingReportIsStillFatal' started at 2026-12-18 21:23:18.200
+Test Case 'ReportDeliveryTests.testIceRejectionAfterRemovingReportIsStillFatal' passed (0.0 seconds)
+Test Case 'ReportDeliveryTests.testLiveTelemetryAcknowledgmentDoesNotClaimThatALogWasSaved' started at 2026-12-18 21:23:18.200
+Test Case 'ReportDeliveryTests.testLiveTelemetryAcknowledgmentDoesNotClaimThatALogWasSaved' passed (0.0 seconds)
+Test Case 'ReportDeliveryTests.testNegotiationAndAcknowledgement' started at 2026-12-18 21:23:18.200
+Test Case 'ReportDeliveryTests.testNegotiationAndAcknowledgement' passed (0.0 seconds)
+Test Case 'ReportDeliveryTests.testRejectedReportRetriesWithoutDroppingOrRegeneratingIce' started at 2026-12-18 21:23:18.201
+Test Case 'ReportDeliveryTests.testRejectedReportRetriesWithoutDroppingOrRegeneratingIce' passed (0.0 seconds)
+Test Case 'ReportDeliveryTests.testReportFallbackDoesNotRetryAuthenticationExpiryOrTransportFailures' started at 2026-12-18 21:23:18.201
+Test Case 'ReportDeliveryTests.testReportFallbackDoesNotRetryAuthenticationExpiryOrTransportFailures' passed (0.001 seconds)
+Test Case 'ReportDeliveryTests.testSchemaRejectionFallsBackWithoutMaskingSessionErrors' started at 2026-12-18 21:23:18.202
+Test Case 'ReportDeliveryTests.testSchemaRejectionFallsBackWithoutMaskingSessionErrors' passed (0.0 seconds)
+Test Case 'ReportDeliveryTests.testStatusBodyOrdersTheSettingsSnapshotFirstAndSendsItAlone' started at 2026-12-18 21:23:18.202
+Test Case 'ReportDeliveryTests.testStatusBodyOrdersTheSettingsSnapshotFirstAndSendsItAlone' passed (0.0 seconds)
+Test Case 'ReportDeliveryTests.testStopAndRequestsWithoutDiagnosticsCannotEnterReportFallback' started at 2026-12-18 21:23:18.202
+Test Case 'ReportDeliveryTests.testStopAndRequestsWithoutDiagnosticsCannotEnterReportFallback' passed (0.0 seconds)
+Test Suite 'ReportDeliveryTests' passed at 2026-12-18 21:23:18.203
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'ReportTextPeriodicTests' started at 2026-12-18 21:23:18.203
+Test Case 'ReportTextPeriodicTests.testCableTotalIsSharedAndOnlyShownForMicrophoneModes' started at 2026-12-18 21:23:18.203
+Test Case 'ReportTextPeriodicTests.testCableTotalIsSharedAndOnlyShownForMicrophoneModes' passed (0.0 seconds)
+Test Case 'ReportTextPeriodicTests.testMutedCaptureLineFollowsTheMicrophoneLinesInMicrophoneAndDuplexReports' started at 2026-12-18 21:23:18.203
+Test Case 'ReportTextPeriodicTests.testMutedCaptureLineFollowsTheMicrophoneLinesInMicrophoneAndDuplexReports' passed (0.0 seconds)
+Test Case 'ReportTextPeriodicTests.testOutputIsUnchangedWithoutTrustText' started at 2026-12-18 21:23:18.204
+Test Case 'ReportTextPeriodicTests.testOutputIsUnchangedWithoutTrustText' passed (0.0 seconds)
+Test Case 'ReportTextPeriodicTests.testPlaybackReportsHaveNoMutedCaptureLine' started at 2026-12-18 21:23:18.204
+Test Case 'ReportTextPeriodicTests.testPlaybackReportsHaveNoMutedCaptureLine' passed (0.0 seconds)
+Test Case 'ReportTextPeriodicTests.testTrustLinesFollowInitialGatheringAndPrecedeTrickle' started at 2026-12-18 21:23:18.204
+Test Case 'ReportTextPeriodicTests.testTrustLinesFollowInitialGatheringAndPrecedeTrickle' passed (0.0 seconds)
+Test Case 'ReportTextPeriodicTests.testTrustLinesPrecedeRouteSelectionWithoutGatheringText' started at 2026-12-18 21:23:18.205
+Test Case 'ReportTextPeriodicTests.testTrustLinesPrecedeRouteSelectionWithoutGatheringText' passed (0.0 seconds)
+Test Suite 'ReportTextPeriodicTests' passed at 2026-12-18 21:23:18.205
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'ReportTextTerminalTests' started at 2026-12-18 21:23:18.205
+Test Case 'ReportTextTerminalTests.testSetupFailureWithoutPeriodicSnapshotStillReportsFailuresAndRecovery' started at 2026-12-18 21:23:18.205
+Test Case 'ReportTextTerminalTests.testSetupFailureWithoutPeriodicSnapshotStillReportsFailuresAndRecovery' passed (0.0 seconds)
+Test Case 'ReportTextTerminalTests.testStaleSignalingAndRecoveryLinesAreReplaced' started at 2026-12-18 21:23:18.205
+Test Case 'ReportTextTerminalTests.testStaleSignalingAndRecoveryLinesAreReplaced' passed (0.0 seconds)
+Test Case 'ReportTextTerminalTests.testTerminalDeliveryAndMediaRecoveryLabelsDistinguishNoOfferRejectedAndAccepted' started at 2026-12-18 21:23:18.205
+Test Case 'ReportTextTerminalTests.testTerminalDeliveryAndMediaRecoveryLabelsDistinguishNoOfferRejectedAndAccepted' passed (0.0 seconds)
+Test Suite 'ReportTextTerminalTests' passed at 2026-12-18 21:23:18.205
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'RepositoryFixturesTests' started at 2026-12-18 21:23:18.205
+Test Case 'RepositoryFixturesTests.testIdentityFixturesAreAvailableAsData' started at 2026-12-18 21:23:18.205
+Test Case 'RepositoryFixturesTests.testIdentityFixturesAreAvailableAsData' passed (0.0 seconds)
+Test Case 'RepositoryFixturesTests.testMissingFixtureNamesThePath' started at 2026-12-18 21:23:18.206
+Test Case 'RepositoryFixturesTests.testMissingFixtureNamesThePath' passed (0.101 seconds)
+Test Case 'RepositoryFixturesTests.testPairingQRFixtureIsReadWithNormalizedLineEndings' started at 2026-12-18 21:23:18.306
+Test Case 'RepositoryFixturesTests.testPairingQRFixtureIsReadWithNormalizedLineEndings' passed (0.001 seconds)
+Test Case 'RepositoryFixturesTests.testRootIsTheRepositoryCheckout' started at 2026-12-18 21:23:18.308
+Test Case 'RepositoryFixturesTests.testRootIsTheRepositoryCheckout' passed (0.101 seconds)
+Test Suite 'RepositoryFixturesTests' passed at 2026-12-18 21:23:18.408
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.203 (0.203) seconds
+Test Suite 'RouteRecoveryWindowTests' started at 2026-12-18 21:23:18.408
+Test Case 'RouteRecoveryWindowTests.testANewChoiceReplacesTheEpisodeAndANewEpisodeGetsTheFullWindow' started at 2026-12-18 21:23:18.408
+Test Case 'RouteRecoveryWindowTests.testANewChoiceReplacesTheEpisodeAndANewEpisodeGetsTheFullWindow' passed (0.0 seconds)
+Test Case 'RouteRecoveryWindowTests.testDefaultAndCustomOutputWindowsEndAtTheirLimit' started at 2026-12-18 21:23:18.409
+Test Case 'RouteRecoveryWindowTests.testDefaultAndCustomOutputWindowsEndAtTheirLimit' passed (0.0 seconds)
+Test Case 'RouteRecoveryWindowTests.testGatesStayHeldUntilVerificationAndUserSilenceAndStopWin' started at 2026-12-18 21:23:18.409
+Test Case 'RouteRecoveryWindowTests.testGatesStayHeldUntilVerificationAndUserSilenceAndStopWin' passed (0.0 seconds)
+Test Case 'RouteRecoveryWindowTests.testHeadsetWindowIsFixedPerEpisodeAndRepeatedLossesDoNotExtendIt' started at 2026-12-18 21:23:18.409
+Test Case 'RouteRecoveryWindowTests.testHeadsetWindowIsFixedPerEpisodeAndRepeatedLossesDoNotExtendIt' passed (0.0 seconds)
+Test Case 'RouteRecoveryWindowTests.testRepeatedOutputCallbacksCannotExtendACustomEpisode' started at 2026-12-18 21:23:18.409
+Test Case 'RouteRecoveryWindowTests.testRepeatedOutputCallbacksCannotExtendACustomEpisode' passed (0.0 seconds)
+Test Case 'RouteRecoveryWindowTests.testStatusOutputHelpAndDuplexNameTheSessionWindow' started at 2026-12-18 21:23:18.410
+Test Case 'RouteRecoveryWindowTests.testStatusOutputHelpAndDuplexNameTheSessionWindow' passed (0.0 seconds)
+Test Case 'RouteRecoveryWindowTests.testStopCancelsAHeadsetEpisodeBeforeItsDeadline' started at 2026-12-18 21:23:18.410
+Test Case 'RouteRecoveryWindowTests.testStopCancelsAHeadsetEpisodeBeforeItsDeadline' passed (0.0 seconds)
+Test Case 'RouteRecoveryWindowTests.testTimeoutAndPauseTextsNameTheSessionWindow' started at 2026-12-18 21:23:18.410
+Test Case 'RouteRecoveryWindowTests.testTimeoutAndPauseTextsNameTheSessionWindow' passed (0.0 seconds)
+Test Suite 'RouteRecoveryWindowTests' passed at 2026-12-18 21:23:18.410
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'SelectedPathTests' started at 2026-12-18 21:23:18.410
+Test Case 'SelectedPathTests.testFailedAndObsoleteGenerationPairsCannotEstablishOrReplaceBaseline' started at 2026-12-18 21:23:18.410
+Test Case 'SelectedPathTests.testFailedAndObsoleteGenerationPairsCannotEstablishOrReplaceBaseline' passed (0.001 seconds)
+Test Case 'SelectedPathTests.testFailedAndUnselectedPairsCannotSupplyPathOrRTT' started at 2026-12-18 21:23:18.411
+Test Case 'SelectedPathTests.testFailedAndUnselectedPairsCannotSupplyPathOrRTT' passed (0.0 seconds)
+Test Case 'SelectedPathTests.testGenerationProofUsesInheritedAndOverriddenAudioUsernames' started at 2026-12-18 21:23:18.411
+Test Case 'SelectedPathTests.testGenerationProofUsesInheritedAndOverriddenAudioUsernames' passed (0.0 seconds)
+Test Case 'SelectedPathTests.testKeepaliveChecksPreserveSelectedPathAndRTTInBothDirections' started at 2026-12-18 21:23:18.412
+Test Case 'SelectedPathTests.testKeepaliveChecksPreserveSelectedPathAndRTTInBothDirections' passed (0.002 seconds)
+Test Case 'SelectedPathTests.testKeepaliveSelectionCountsSwitchesWithoutCountingRepeatedStates' started at 2026-12-18 21:23:18.414
+Test Case 'SelectedPathTests.testKeepaliveSelectionCountsSwitchesWithoutCountingRepeatedStates' passed (0.001 seconds)
+Test Case 'SelectedPathTests.testMissingAmbiguousAndOversizedStatsKeepTheLastKnownSelection' started at 2026-12-18 21:23:18.414
+Test Case 'SelectedPathTests.testMissingAmbiguousAndOversizedStatsKeepTheLastKnownSelection' passed (0.001 seconds)
+Test Case 'SelectedPathTests.testRenominationRequiresExactTokensOnEveryActiveAudioSection' started at 2026-12-18 21:23:18.415
+Test Case 'SelectedPathTests.testRenominationRequiresExactTokensOnEveryActiveAudioSection' passed (0.001 seconds)
+Test Case 'SelectedPathTests.testSessionMetricsKeepSelectedRelayPathAcrossRepeatedKeepalivePingsInEveryMode' started at 2026-12-18 21:23:18.416
+Test Case 'SelectedPathTests.testSessionMetricsKeepSelectedRelayPathAcrossRepeatedKeepalivePingsInEveryMode' passed (0.006 seconds)
+Test Suite 'SelectedPathTests' passed at 2026-12-18 21:23:18.422
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.012 (0.012) seconds
+Test Suite 'SessionLifecycleTests' started at 2026-12-18 21:23:18.422
+Test Case 'SessionLifecycleTests.testAnotherLossCancelsGainReceivedDuringTeardown' started at 2026-12-18 21:23:18.422
+Test Case 'SessionLifecycleTests.testAnotherLossCancelsGainReceivedDuringTeardown' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testBeginFromInterruptedClearsAPendingAutomaticResume' started at 2026-12-18 21:23:18.423
+Test Case 'SessionLifecycleTests.testBeginFromInterruptedClearsAPendingAutomaticResume' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testBeginIsAcceptedFromEveryPhaseWithoutAWorker' started at 2026-12-18 21:23:18.423
+Test Case 'SessionLifecycleTests.testBeginIsAcceptedFromEveryPhaseWithoutAWorker' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testBeginReplacesTheViewWithAFreshConnectingView' started at 2026-12-18 21:23:18.423
+Test Case 'SessionLifecycleTests.testBeginReplacesTheViewWithAFreshConnectingView' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testConfirmationSuffixKeepsEverythingAfterTheFirstNewline' started at 2026-12-18 21:23:18.424
+Test Case 'SessionLifecycleTests.testConfirmationSuffixKeepsEverythingAfterTheFirstNewline' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testDuplexResumeWaitsForTeardownAndStopCancelsAQueuedResume' started at 2026-12-18 21:23:18.424
+Test Case 'SessionLifecycleTests.testDuplexResumeWaitsForTeardownAndStopCancelsAQueuedResume' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testExplicitPauseAndPermanentLossCancelAutomaticResume' started at 2026-12-18 21:23:18.424
+Test Case 'SessionLifecycleTests.testExplicitPauseAndPermanentLossCancelAutomaticResume' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testExplicitPlayDuringInterruptedCleanupReplacesAutomaticIntent' started at 2026-12-18 21:23:18.424
+Test Case 'SessionLifecycleTests.testExplicitPlayDuringInterruptedCleanupReplacesAutomaticIntent' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testFailedFinishDuringPausingEndsTheSession' started at 2026-12-18 21:23:18.424
+Test Case 'SessionLifecycleTests.testFailedFinishDuringPausingEndsTheSession' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testFailureIdMarksOnlyFailedEnds' started at 2026-12-18 21:23:18.425
+Test Case 'SessionLifecycleTests.testFailureIdMarksOnlyFailedEnds' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testFinalCopyReportIsRetainedAfterStopAndRejectsAnOldWorker' started at 2026-12-18 21:23:18.425
+Test Case 'SessionLifecycleTests.testFinalCopyReportIsRetainedAfterStopAndRejectsAnOldWorker' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testFinishRequiresAnActivePhaseAndTheToken' started at 2026-12-18 21:23:18.425
+Test Case 'SessionLifecycleTests.testFinishRequiresAnActivePhaseAndTheToken' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testFocusGainedReturnsTrueOnlyOnceTheOldWorkerEnded' started at 2026-12-18 21:23:18.425
+Test Case 'SessionLifecycleTests.testFocusGainedReturnsTrueOnlyOnceTheOldWorkerEnded' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testFocusGainedWithoutArmedResumeChangesNothing' started at 2026-12-18 21:23:18.425
+Test Case 'SessionLifecycleTests.testFocusGainedWithoutArmedResumeChangesNothing' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testInitialStateIsIdleWithoutTokenOrIntent' started at 2026-12-18 21:23:18.425
+Test Case 'SessionLifecycleTests.testInitialStateIsIdleWithoutTokenOrIntent' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testLateNetworkNoticeCannotReviveStopOrOverwriteANewSession' started at 2026-12-18 21:23:18.425
+Test Case 'SessionLifecycleTests.testLateNetworkNoticeCannotReviveStopOrOverwriteANewSession' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testLifecycleMessagesAreTheSpecifiedStrings' started at 2026-12-18 21:23:18.425
+Test Case 'SessionLifecycleTests.testLifecycleMessagesAreTheSpecifiedStrings' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testOldControlsAndCallbacksCannotAffectNextSession' started at 2026-12-18 21:23:18.426
+Test Case 'SessionLifecycleTests.testOldControlsAndCallbacksCannotAffectNextSession' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testPauseFromEveryPhase' started at 2026-12-18 21:23:18.426
+Test Case 'SessionLifecycleTests.testPauseFromEveryPhase' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testPauseMessagesUseTheIOSInterruptionText' started at 2026-12-18 21:23:18.426
+Test Case 'SessionLifecycleTests.testPauseMessagesUseTheIOSInterruptionText' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testPauseStopAndFailureEachCancelQueuedPlay' started at 2026-12-18 21:23:18.426
+Test Case 'SessionLifecycleTests.testPauseStopAndFailureEachCancelQueuedPlay' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testPausingFinishKeepsTheTokenAndReplacesTheMessage' started at 2026-12-18 21:23:18.426
+Test Case 'SessionLifecycleTests.testPausingFinishKeepsTheTokenAndReplacesTheMessage' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testPermanentLossOrFailureCannotAutomaticallyRestartDuplexAfterTemporaryLoss' started at 2026-12-18 21:23:18.426
+Test Case 'SessionLifecycleTests.testPermanentLossOrFailureCannotAutomaticallyRestartDuplexAfterTemporaryLoss' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testPlayDuringManualPauseWaitsForCleanupAndCannotOverlapPeers' started at 2026-12-18 21:23:18.427
+Test Case 'SessionLifecycleTests.testPlayDuringManualPauseWaitsForCleanupAndCannotOverlapPeers' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testQueuePlayOnlyWhilePausing' started at 2026-12-18 21:23:18.427
+Test Case 'SessionLifecycleTests.testQueuePlayOnlyWhilePausing' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testRestorePauseIsIgnoredWhileBusy' started at 2026-12-18 21:23:18.427
+Test Case 'SessionLifecycleTests.testRestorePauseIsIgnoredWhileBusy' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testRestorePauseKeepsTheRetainedCardFields' started at 2026-12-18 21:23:18.427
+Test Case 'SessionLifecycleTests.testRestorePauseKeepsTheRetainedCardFields' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testRestoredPausedStateStaysSilentAndOldActionsCannotStopNewPlayback' started at 2026-12-18 21:23:18.427
+Test Case 'SessionLifecycleTests.testRestoredPausedStateStaysSilentAndOldActionsCannotStopNewPlayback' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testRestoringAHeadsetKeepsTheSessionOwnedAndStopRejectsLateSuccess' started at 2026-12-18 21:23:18.428
+Test Case 'SessionLifecycleTests.testRestoringAHeadsetKeepsTheSessionOwnedAndStopRejectsLateSuccess' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testSetDestinationRequiresTheCurrentToken' started at 2026-12-18 21:23:18.428
+Test Case 'SessionLifecycleTests.testSetDestinationRequiresTheCurrentToken' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testStopCannotBeUndoneByLateWorkerCallbacks' started at 2026-12-18 21:23:18.428
+Test Case 'SessionLifecycleTests.testStopCannotBeUndoneByLateWorkerCallbacks' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testStopOrOutputLossWinsAtEveryPauseStage' started at 2026-12-18 21:23:18.428
+Test Case 'SessionLifecycleTests.testStopOrOutputLossWinsAtEveryPauseStage' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testStoppingAcceptsEveryRetainedPhaseOnce' started at 2026-12-18 21:23:18.428
+Test Case 'SessionLifecycleTests.testStoppingAcceptsEveryRetainedPhaseOnce' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testSwitchRouteFromLivePhasesOnly' started at 2026-12-18 21:23:18.429
+Test Case 'SessionLifecycleTests.testSwitchRouteFromLivePhasesOnly' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testTerminalWorkerFailureWinsOverAConcurrentPauseAndQueuedGain' started at 2026-12-18 21:23:18.429
+Test Case 'SessionLifecycleTests.testTerminalWorkerFailureWinsOverAConcurrentPauseAndQueuedGain' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testTimeoutOrKeepPausedReleasesTheInterruptionState' started at 2026-12-18 21:23:18.429
+Test Case 'SessionLifecycleTests.testTimeoutOrKeepPausedReleasesTheInterruptionState' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testTransientGainDuringTeardownWaitsForNativeRelease' started at 2026-12-18 21:23:18.429
+Test Case 'SessionLifecycleTests.testTransientGainDuringTeardownWaitsForNativeRelease' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testUpdateCopiesOnlyTheGivenFields' started at 2026-12-18 21:23:18.429
+Test Case 'SessionLifecycleTests.testUpdateCopiesOnlyTheGivenFields' passed (0.0 seconds)
+Test Case 'SessionLifecycleTests.testUpdateIsAcceptedOnlyWhileAWorkerOwnsTheLiveSession' started at 2026-12-18 21:23:18.429
+Test Case 'SessionLifecycleTests.testUpdateIsAcceptedOnlyWhileAWorkerOwnsTheLiveSession' passed (0.0 seconds)
+Test Suite 'SessionLifecycleTests' passed at 2026-12-18 21:23:18.430
+	 Executed 39 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+Test Suite 'SessionPhaseOutputTests' started at 2026-12-18 21:23:18.430
+Test Case 'SessionPhaseOutputTests.testAPausedSessionKeepsThePickerOffForAnUnavailablePin' started at 2026-12-18 21:23:18.430
+Test Case 'SessionPhaseOutputTests.testAPausedSessionKeepsThePickerOffForAnUnavailablePin' passed (0.0 seconds)
+Test Case 'SessionPhaseOutputTests.testHeartbeatPhaseSeparatesANewOutputFromRecoveryOfTheSelection' started at 2026-12-18 21:23:18.430
+Test Case 'SessionPhaseOutputTests.testHeartbeatPhaseSeparatesANewOutputFromRecoveryOfTheSelection' passed (0.0 seconds)
+Test Case 'SessionPhaseOutputTests.testOutputChoiceAcceptanceForEveryPhase' started at 2026-12-18 21:23:18.430
+Test Case 'SessionPhaseOutputTests.testOutputChoiceAcceptanceForEveryPhase' passed (0.0 seconds)
+Test Case 'SessionPhaseOutputTests.testOutputChooserFollowsTheSharedRuleInEveryRetainedPhase' started at 2026-12-18 21:23:18.430
+Test Case 'SessionPhaseOutputTests.testOutputChooserFollowsTheSharedRuleInEveryRetainedPhase' passed (0.102 seconds)
+Test Case 'SessionPhaseOutputTests.testOutputRecoveryInRouteRecoveringKeepsTheBackgroundLeaseThatSwitchingHeld' started at 2026-12-18 21:23:18.532
+Test Case 'SessionPhaseOutputTests.testOutputRecoveryInRouteRecoveringKeepsTheBackgroundLeaseThatSwitchingHeld' passed (0.0 seconds)
+Test Case 'SessionPhaseOutputTests.testRouteRecoveryKeepsThePlaybackPauseThatSwitchingOffered' started at 2026-12-18 21:23:18.533
+Test Case 'SessionPhaseOutputTests.testRouteRecoveryKeepsThePlaybackPauseThatSwitchingOffered' passed (0.0 seconds)
+Test Case 'SessionPhaseOutputTests.testSelectedBluetoothRecoveryAcceptsAReplacementThatIsVerifiedAsANewSwitch' started at 2026-12-18 21:23:18.533
+Test Case 'SessionPhaseOutputTests.testSelectedBluetoothRecoveryAcceptsAReplacementThatIsVerifiedAsANewSwitch' passed (0.0 seconds)
+Test Case 'SessionPhaseOutputTests.testSpeakerRepairIsRecoveryAndDefaultProbingIsRouteRecovery' started at 2026-12-18 21:23:18.533
+Test Case 'SessionPhaseOutputTests.testSpeakerRepairIsRecoveryAndDefaultProbingIsRouteRecovery' passed (0.0 seconds)
+Test Suite 'SessionPhaseOutputTests' passed at 2026-12-18 21:23:18.534
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.104 (0.104) seconds
+Test Suite 'SessionRequestRegistrationTests' started at 2026-12-18 21:23:18.534
+Test Case 'SessionRequestRegistrationTests.testHandoffCancelsInflightStatusAndRemainsRetryable' started at 2026-12-18 21:23:18.534
+Test Case 'SessionRequestRegistrationTests.testHandoffCancelsInflightStatusAndRemainsRetryable' passed (0.0 seconds)
+Test Case 'SessionRequestRegistrationTests.testHandoffDoesNotMakeTLSFailureRetryable' started at 2026-12-18 21:23:18.534
+Test Case 'SessionRequestRegistrationTests.testHandoffDoesNotMakeTLSFailureRetryable' passed (0.0 seconds)
+Test Case 'SessionRequestRegistrationTests.testLateHandleIsCancelledAfterStopOrRequestRetirement' started at 2026-12-18 21:23:18.534
+Test Case 'SessionRequestRegistrationTests.testLateHandleIsCancelledAfterStopOrRequestRetirement' passed (0.0 seconds)
+Test Case 'SessionRequestRegistrationTests.testOrdinaryCancellationStaysTerminal' started at 2026-12-18 21:23:18.534
+Test Case 'SessionRequestRegistrationTests.testOrdinaryCancellationStaysTerminal' passed (0.0 seconds)
+Test Case 'SessionRequestRegistrationTests.testUserStopWinsAfterHandoff' started at 2026-12-18 21:23:18.535
+Test Case 'SessionRequestRegistrationTests.testUserStopWinsAfterHandoff' passed (0.0 seconds)
+Test Suite 'SessionRequestRegistrationTests' passed at 2026-12-18 21:23:18.535
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'SessionResumeTests' started at 2026-12-18 21:23:18.535
+Test Case 'SessionResumeTests.testEntryPointsReportDistinctCauses' started at 2026-12-18 21:23:18.535
+Test Case 'SessionResumeTests.testEntryPointsReportDistinctCauses' passed (0.0 seconds)
+Test Case 'SessionResumeTests.testPairedResumeIsDistinctFromExplicitConnect' started at 2026-12-18 21:23:18.535
+Test Case 'SessionResumeTests.testPairedResumeIsDistinctFromExplicitConnect' passed (0.0 seconds)
+Test Case 'SessionResumeTests.testReasonsUseTheHostsFixedLabels' started at 2026-12-18 21:23:18.535
+Test Case 'SessionResumeTests.testReasonsUseTheHostsFixedLabels' passed (0.0 seconds)
+Test Case 'SessionResumeTests.testResumeNeverEntersLegacyOrOrdinaryControlRequests' started at 2026-12-18 21:23:18.535
+Test Case 'SessionResumeTests.testResumeNeverEntersLegacyOrOrdinaryControlRequests' passed (0.0 seconds)
+Test Case 'SessionResumeTests.testTheReasonFollowsTheResumeHintExactlyOnce' started at 2026-12-18 21:23:18.535
+Test Case 'SessionResumeTests.testTheReasonFollowsTheResumeHintExactlyOnce' passed (0.0 seconds)
+Test Suite 'SessionResumeTests' passed at 2026-12-18 21:23:18.536
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'SessionViewTests' started at 2026-12-18 21:23:18.536
+Test Case 'SessionViewTests.testDefaultsMatchKotlinWithTheIOSReadyMessage' started at 2026-12-18 21:23:18.536
+Test Case 'SessionViewTests.testDefaultsMatchKotlinWithTheIOSReadyMessage' passed (0.0 seconds)
+Test Case 'SessionViewTests.testDerivedOwnershipFlagsForEveryPhase' started at 2026-12-18 21:23:18.536
+Test Case 'SessionViewTests.testDerivedOwnershipFlagsForEveryPhase' passed (0.0 seconds)
+Test Case 'SessionViewTests.testDiagnosticSnapshotMarkerHidesPeriodicReportsFromTheStatusCard' started at 2026-12-18 21:23:18.536
+Test Case 'SessionViewTests.testDiagnosticSnapshotMarkerHidesPeriodicReportsFromTheStatusCard' passed (0.0 seconds)
+Test Case 'SessionViewTests.testFollowSystemOutputIsOfferedForALivePhoneSelection' started at 2026-12-18 21:23:18.536
+Test Case 'SessionViewTests.testFollowSystemOutputIsOfferedForALivePhoneSelection' passed (0.0 seconds)
+Test Case 'SessionViewTests.testInitializerStoresEveryField' started at 2026-12-18 21:23:18.536
+Test Case 'SessionViewTests.testInitializerStoresEveryField' passed (0.0 seconds)
+Test Case 'SessionViewTests.testOutputPausedRequiresEnabledOutputAndARouteOrSessionPause' started at 2026-12-18 21:23:18.536
+Test Case 'SessionViewTests.testOutputPausedRequiresEnabledOutputAndARouteOrSessionPause' passed (0.0 seconds)
+Test Case 'SessionViewTests.testPhaseLabels' started at 2026-12-18 21:23:18.537
+Test Case 'SessionViewTests.testPhaseLabels' passed (0.0 seconds)
+Test Case 'SessionViewTests.testPhaseOrderAndRawValuesAreTheCaseNames' started at 2026-12-18 21:23:18.537
+Test Case 'SessionViewTests.testPhaseOrderAndRawValuesAreTheCaseNames' passed (0.0 seconds)
+Test Case 'SessionViewTests.testPhoneSpeakerFallbackIsOfferedOnlyForALiveDefaultSessionHeldForBluetooth' started at 2026-12-18 21:23:18.537
+Test Case 'SessionViewTests.testPhoneSpeakerFallbackIsOfferedOnlyForALiveDefaultSessionHeldForBluetooth' passed (0.0 seconds)
+Test Suite 'SessionViewTests' passed at 2026-12-18 21:23:18.537
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'SessionWorkerWaitTests' started at 2026-12-18 21:23:18.537
+Test Case 'SessionWorkerWaitTests.testACompletedWaitAfterStopCannotContinueSetup' started at 2026-12-18 21:23:18.538
+Test Case 'SessionWorkerWaitTests.testACompletedWaitAfterStopCannotContinueSetup' passed (0.0 seconds)
+Test Case 'SessionWorkerWaitTests.testACompletionDeliveredWhileTheWorkerSleepsIsCheckedAgainAfterWaking' started at 2026-12-18 21:23:18.538
+Test Case 'SessionWorkerWaitTests.testACompletionDeliveredWhileTheWorkerSleepsIsCheckedAgainAfterWaking' passed (0.001 seconds)
+Test Case 'SessionWorkerWaitTests.testAFailedCompletionRethrowsItsError' started at 2026-12-18 21:23:18.540
+Test Case 'SessionWorkerWaitTests.testAFailedCompletionRethrowsItsError' passed (0.0 seconds)
+Test Case 'SessionWorkerWaitTests.testAFailureAfterStopIsReportedAsSessionStopped' started at 2026-12-18 21:23:18.540
+Test Case 'SessionWorkerWaitTests.testAFailureAfterStopIsReportedAsSessionStopped' passed (0.001 seconds)
+Test Case 'SessionWorkerWaitTests.testAHandleRegisteredAfterStopIsCancelledImmediately' started at 2026-12-18 21:23:18.540
+Test Case 'SessionWorkerWaitTests.testAHandleRegisteredAfterStopIsCancelledImmediately' passed (0.002 seconds)
+Test Case 'SessionWorkerWaitTests.testAThrowingStartPropagatesWithoutRegisteringAWait' started at 2026-12-18 21:23:18.542
+Test Case 'SessionWorkerWaitTests.testAThrowingStartPropagatesWithoutRegisteringAWait' passed (0.0 seconds)
+Test Case 'SessionWorkerWaitTests.testAnExpiredWaitIsAStageTimeoutThatIsNotRetryable' started at 2026-12-18 21:23:18.542
+Test Case 'SessionWorkerWaitTests.testAnExpiredWaitIsAStageTimeoutThatIsNotRetryable' passed (0.021 seconds)
+Test Case 'SessionWorkerWaitTests.testCallbackSpellingCompletesFromAnyThreadAndTimesOut' started at 2026-12-18 21:23:18.563
+Test Case 'SessionWorkerWaitTests.testCallbackSpellingCompletesFromAnyThreadAndTimesOut' passed (0.021 seconds)
+Test Case 'SessionWorkerWaitTests.testCancelInterruptsTheRegisteredWait' started at 2026-12-18 21:23:18.583
+Test Case 'SessionWorkerWaitTests.testCancelInterruptsTheRegisteredWait' passed (0.001 seconds)
+Test Case 'SessionWorkerWaitTests.testCancelOutsideAWaitIsANoOp' started at 2026-12-18 21:23:18.585
+Test Case 'SessionWorkerWaitTests.testCancelOutsideAWaitIsANoOp' passed (0.02 seconds)
+Test Case 'SessionWorkerWaitTests.testCancellingAQueuedAudioOwnerDoesNotReleaseAnotherSessionsPermit' started at 2026-12-18 21:23:18.605
+Test Case 'SessionWorkerWaitTests.testCancellingAQueuedAudioOwnerDoesNotReleaseAnotherSessionsPermit' passed (0.002 seconds)
+Test Case 'SessionWorkerWaitTests.testCheckpointThrowsOnlyAfterClose' started at 2026-12-18 21:23:18.607
+Test Case 'SessionWorkerWaitTests.testCheckpointThrowsOnlyAfterClose' passed (0.0 seconds)
+Test Case 'SessionWorkerWaitTests.testCompletionFromAnotherThreadReturnsTheValue' started at 2026-12-18 21:23:18.607
+Test Case 'SessionWorkerWaitTests.testCompletionFromAnotherThreadReturnsTheValue' passed (0.0 seconds)
+Test Case 'SessionWorkerWaitTests.testLateAndRepeatedStopCannotInterruptOwnerCleanup' started at 2026-12-18 21:23:18.608
+Test Case 'SessionWorkerWaitTests.testLateAndRepeatedStopCannotInterruptOwnerCleanup' passed (0.0 seconds)
+Test Case 'SessionWorkerWaitTests.testOnlyTheFirstCompletionCounts' started at 2026-12-18 21:23:18.608
+Test Case 'SessionWorkerWaitTests.testOnlyTheFirstCompletionCounts' passed (0.0 seconds)
+Test Case 'SessionWorkerWaitTests.testOrElseAfterStopStillThrows' started at 2026-12-18 21:23:18.608
+Test Case 'SessionWorkerWaitTests.testOrElseAfterStopStillThrows' passed (0.0 seconds)
+Test Case 'SessionWorkerWaitTests.testOrElseReturnsTheFallbackOnTimeout' started at 2026-12-18 21:23:18.609
+Test Case 'SessionWorkerWaitTests.testOrElseReturnsTheFallbackOnTimeout' passed (0.03 seconds)
+Test Case 'SessionWorkerWaitTests.testOrdinaryRequestAfterCloseIsRefusedBeforeAnyIO' started at 2026-12-18 21:23:18.639
+Test Case 'SessionWorkerWaitTests.testOrdinaryRequestAfterCloseIsRefusedBeforeAnyIO' passed (0.001 seconds)
+Test Case 'SessionWorkerWaitTests.testRunAsyncRethrowsTheTaskError' started at 2026-12-18 21:23:18.640
+Test Case 'SessionWorkerWaitTests.testRunAsyncRethrowsTheTaskError' passed (0.0 seconds)
+Test Case 'SessionWorkerWaitTests.testRunAsyncReturnsTheTaskResult' started at 2026-12-18 21:23:18.640
+Test Case 'SessionWorkerWaitTests.testRunAsyncReturnsTheTaskResult' passed (0.0 seconds)
+Test Case 'SessionWorkerWaitTests.testRunAsyncTimeoutCancelsTheRegisteredHandleAndIsARetryableTimeout' started at 2026-12-18 21:23:18.641
+Test Case 'SessionWorkerWaitTests.testRunAsyncTimeoutCancelsTheRegisteredHandleAndIsARetryableTimeout' passed (0.031 seconds)
+Test Case 'SessionWorkerWaitTests.testSendJSONRejectsANonObjectBody' started at 2026-12-18 21:23:18.671
+Test Case 'SessionWorkerWaitTests.testSendJSONRejectsANonObjectBody' passed (0.0 seconds)
+Test Case 'SessionWorkerWaitTests.testSendPassesTheRequestTimeoutAndHandle' started at 2026-12-18 21:23:18.672
+Test Case 'SessionWorkerWaitTests.testSendPassesTheRequestTimeoutAndHandle' passed (0.0 seconds)
+Test Case 'SessionWorkerWaitTests.testSendPropagatesTransportErrorsUnchanged' started at 2026-12-18 21:23:18.672
+Test Case 'SessionWorkerWaitTests.testSendPropagatesTransportErrorsUnchanged' passed (0.001 seconds)
+Test Case 'SessionWorkerWaitTests.testSleepWaitsAndStopInterruptsIt' started at 2026-12-18 21:23:18.673
+Test Case 'SessionWorkerWaitTests.testSleepWaitsAndStopInterruptsIt' passed (0.032 seconds)
+Test Case 'SessionWorkerWaitTests.testStopAbortsAnInFlightSend' started at 2026-12-18 21:23:18.705
+Test Case 'SessionWorkerWaitTests.testStopAbortsAnInFlightSend' passed (0.002 seconds)
+Test Case 'SessionWorkerWaitTests.testStopAfterAcquiringTheAudioPermitReturnsItForTheNextConnection' started at 2026-12-18 21:23:18.707
+Test Case 'SessionWorkerWaitTests.testStopAfterAcquiringTheAudioPermitReturnsItForTheNextConnection' passed (0.002 seconds)
+Test Case 'SessionWorkerWaitTests.testStopBeforeTheOwnerStartsCannotCreateNativeResources' started at 2026-12-18 21:23:18.709
+Test Case 'SessionWorkerWaitTests.testStopBeforeTheOwnerStartsCannotCreateNativeResources' passed (0.0 seconds)
+Test Case 'SessionWorkerWaitTests.testStopCancelsTheRegisteredRequestAndThrowsSessionStopped' started at 2026-12-18 21:23:18.709
+Test Case 'SessionWorkerWaitTests.testStopCancelsTheRegisteredRequestAndThrowsSessionStopped' passed (0.001 seconds)
+Test Case 'SessionWorkerWaitTests.testStopDuringInFlightCreationDoesNotInterruptItAndTheResourceIsStillDisposed' started at 2026-12-18 21:23:18.710
+Test Case 'SessionWorkerWaitTests.testStopDuringInFlightCreationDoesNotInterruptItAndTheResourceIsStillDisposed' passed (0.001 seconds)
+Test Case 'SessionWorkerWaitTests.testStopWakesABlockedWaitWithoutLeavingAnInterruptForCleanup' started at 2026-12-18 21:23:18.711
+Test Case 'SessionWorkerWaitTests.testStopWakesABlockedWaitWithoutLeavingAnInterruptForCleanup' passed (0.001 seconds)
+Test Case 'SessionWorkerWaitTests.testStoppingRequestStillHonoursItsTimeout' started at 2026-12-18 21:23:18.713
+Test Case 'SessionWorkerWaitTests.testStoppingRequestStillHonoursItsTimeout' passed (0.031 seconds)
+Test Case 'SessionWorkerWaitTests.testStoppingRequestsIgnoreStopAndSkipCheckpoints' started at 2026-12-18 21:23:18.743
+Test Case 'SessionWorkerWaitTests.testStoppingRequestsIgnoreStopAndSkipCheckpoints' passed (0.002 seconds)
+Test Case 'SessionWorkerWaitTests.testTransportGraceIsFiveSeconds' started at 2026-12-18 21:23:18.745
+Test Case 'SessionWorkerWaitTests.testTransportGraceIsFiveSeconds' passed (0.0 seconds)
+Test Case 'SessionWorkerWaitTests.testZeroTimeoutStillReturnsASynchronousCompletion' started at 2026-12-18 21:23:18.745
+Test Case 'SessionWorkerWaitTests.testZeroTimeoutStillReturnsASynchronousCompletion' passed (0.0 seconds)
+Test Suite 'SessionWorkerWaitTests' passed at 2026-12-18 21:23:18.745
+	 Executed 35 tests, with 0 failures (0 unexpected) in 0.207 (0.207) seconds
+Test Suite 'SignalingRecoveryTests' started at 2026-12-18 21:23:18.746
+Test Case 'SignalingRecoveryTests.testFadedWifiWithoutCallbackCanRecoverTheSameSessionOnRendezvous' started at 2026-12-18 21:23:18.746
+Test Case 'SignalingRecoveryTests.testFadedWifiWithoutCallbackCanRecoverTheSameSessionOnRendezvous' passed (0.001 seconds)
+Test Case 'SignalingRecoveryTests.testFailedLanFallbackRetriesRendezvousWithThePreparedAnswer' started at 2026-12-18 21:23:18.746
+Test Case 'SignalingRecoveryTests.testFailedLanFallbackRetriesRendezvousWithThePreparedAnswer' passed (0.0 seconds)
+Test Case 'SignalingRecoveryTests.testHandoffCancelledRequestIsChargedFromItsStart' started at 2026-12-18 21:23:18.746
+Test Case 'SignalingRecoveryTests.testHandoffCancelledRequestIsChargedFromItsStart' passed (0.0 seconds)
+Test Case 'SignalingRecoveryTests.testOrdinaryCellularControlFailureDoesNotRequireAnIceDisconnect' started at 2026-12-18 21:23:18.747
+Test Case 'SignalingRecoveryTests.testOrdinaryCellularControlFailureDoesNotRequireAnIceDisconnect' passed (0.0 seconds)
+Test Case 'SignalingRecoveryTests.testRecoveryTextAndExhaustedRouteLabelMatchAndroid' started at 2026-12-18 21:23:18.747
+Test Case 'SignalingRecoveryTests.testRecoveryTextAndExhaustedRouteLabelMatchAndroid' passed (0.0 seconds)
+Test Case 'SignalingRecoveryTests.testRepeatedRouteFailuresAndLateCallbackCannotExtendTheDeadline' started at 2026-12-18 21:23:18.747
+Test Case 'SignalingRecoveryTests.testRepeatedRouteFailuresAndLateCallbackCannotExtendTheDeadline' passed (0.0 seconds)
+Test Case 'SignalingRecoveryTests.testStartupStopAndSecurityFailuresNeverEnterThisRecovery' started at 2026-12-18 21:23:18.747
+Test Case 'SignalingRecoveryTests.testStartupStopAndSecurityFailuresNeverEnterThisRecovery' passed (0.0 seconds)
+Test Suite 'SignalingRecoveryTests' passed at 2026-12-18 21:23:18.748
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'SignalingRequestFailureTests' started at 2026-12-18 21:23:18.748
+Test Case 'SignalingRequestFailureTests.testCategoriesUseFixedLabelsThroughWrappers' started at 2026-12-18 21:23:18.748
+Test Case 'SignalingRequestFailureTests.testCategoriesUseFixedLabelsThroughWrappers' passed (0.0 seconds)
+Test Case 'SignalingRequestFailureTests.testHistoryKeepsTheLastFourFailuresWithUptime' started at 2026-12-18 21:23:18.748
+Test Case 'SignalingRequestFailureTests.testHistoryKeepsTheLastFourFailuresWithUptime' passed (0.0 seconds)
+Test Case 'SignalingRequestFailureTests.testLabelsCannotExposeArbitraryPathsOrNegativeElapsedTime' started at 2026-12-18 21:23:18.748
+Test Case 'SignalingRequestFailureTests.testLabelsCannotExposeArbitraryPathsOrNegativeElapsedTime' passed (0.0 seconds)
+Test Case 'SignalingRequestFailureTests.testProgressOnlyMovesForwardAndTravelsWithTheHandle' started at 2026-12-18 21:23:18.748
+Test Case 'SignalingRequestFailureTests.testProgressOnlyMovesForwardAndTravelsWithTheHandle' passed (0.0 seconds)
+Test Suite 'SignalingRequestFailureTests' passed at 2026-12-18 21:23:18.749
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'SignalingRouteTests' started at 2026-12-18 21:23:18.749
+Test Case 'SignalingRouteTests.testAmbiguousAnswerNeverReplaysButUnsentAnswerCanUseVerifiedLAN' started at 2026-12-18 21:23:18.749
+Test Case 'SignalingRouteTests.testAmbiguousAnswerNeverReplaysButUnsentAnswerCanUseVerifiedLAN' passed (0.0 seconds)
+Test Case 'SignalingRouteTests.testAmbiguousLANOfferRequiresCancellationOnRendezvous' started at 2026-12-18 21:23:18.749
+Test Case 'SignalingRouteTests.testAmbiguousLANOfferRequiresCancellationOnRendezvous' passed (0.0 seconds)
+Test Case 'SignalingRouteTests.testFailedInitialProbeCannotLoopBackToLAN' started at 2026-12-18 21:23:18.749
+Test Case 'SignalingRouteTests.testFailedInitialProbeCannotLoopBackToLAN' passed (0.0 seconds)
+Test Case 'SignalingRouteTests.testFreshConnectVerifiesLANWithoutContactingRendezvous' started at 2026-12-18 21:23:18.749
+Test Case 'SignalingRouteTests.testFreshConnectVerifiesLANWithoutContactingRendezvous' passed (0.0 seconds)
+Test Case 'SignalingRouteTests.testHTTPTrustAndCancellationFailuresNeverTriggerFallback' started at 2026-12-18 21:23:18.749
+Test Case 'SignalingRouteTests.testHTTPTrustAndCancellationFailuresNeverTriggerFallback' passed (0.0 seconds)
+Test Case 'SignalingRouteTests.testHealthyUpgradeIsOneShotAndRecoveryUsesConfiguredOrder' started at 2026-12-18 21:23:18.749
+Test Case 'SignalingRouteTests.testHealthyUpgradeIsOneShotAndRecoveryUsesConfiguredOrder' passed (0.0 seconds)
+Test Case 'SignalingRouteTests.testHistoryIsBoundedAndSuppressesConsecutiveDuplicates' started at 2026-12-18 21:23:18.750
+Test Case 'SignalingRouteTests.testHistoryIsBoundedAndSuppressesConsecutiveDuplicates' passed (0.0 seconds)
+Test Case 'SignalingRouteTests.testNetworkChangeDuringProbeCannotIssueANewRequest' started at 2026-12-18 21:23:18.750
+Test Case 'SignalingRouteTests.testNetworkChangeDuringProbeCannotIssueANewRequest' passed (0.0 seconds)
+Test Case 'SignalingRouteTests.testNetworkChangePreventsTransportFallbackAndStillAllowsCleanup' started at 2026-12-18 21:23:18.750
+Test Case 'SignalingRouteTests.testNetworkChangePreventsTransportFallbackAndStillAllowsCleanup' passed (0.0 seconds)
+Test Case 'SignalingRouteTests.testOnlyAcknowledgedCancellationRotatesOfferNonce' started at 2026-12-18 21:23:18.750
+Test Case 'SignalingRouteTests.testOnlyAcknowledgedCancellationRotatesOfferNonce' passed (0.0 seconds)
+Test Case 'SignalingRouteTests.testOnlyProvablyUnsentOfferCanFallBackWithoutCancellation' started at 2026-12-18 21:23:18.751
+Test Case 'SignalingRouteTests.testOnlyProvablyUnsentOfferCanFallBackWithoutCancellation' passed (0.0 seconds)
+Test Case 'SignalingRouteTests.testPlainLANDiagnosticsAndExhaustedRoutesClassification' started at 2026-12-18 21:23:18.751
+Test Case 'SignalingRouteTests.testPlainLANDiagnosticsAndExhaustedRoutesClassification' passed (0.0 seconds)
+Test Case 'SignalingRouteTests.testRepeatableOperationsTryEachRouteOnlyOnce' started at 2026-12-18 21:23:18.751
+Test Case 'SignalingRouteTests.testRepeatableOperationsTryEachRouteOnlyOnce' passed (0.0 seconds)
+Test Suite 'SignalingRouteTests' passed at 2026-12-18 21:23:18.751
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'StopReasonTests' started at 2026-12-18 21:23:18.751
+Test Case 'StopReasonTests.testEndedMessageUsesTheGivenReconnectAction' started at 2026-12-18 21:23:18.751
+Test Case 'StopReasonTests.testEndedMessageUsesTheGivenReconnectAction' passed (0.0 seconds)
+Test Case 'StopReasonTests.testEveryWireLabelIsAcceptedByTheHostWithItsEndReason' started at 2026-12-18 21:23:18.751
+Test Case 'StopReasonTests.testEveryWireLabelIsAcceptedByTheHostWithItsEndReason' passed (0.006 seconds)
+Test Case 'StopReasonTests.testMicrophoneModesUseTheirOwnEndMessages' started at 2026-12-18 21:23:18.757
+Test Case 'StopReasonTests.testMicrophoneModesUseTheirOwnEndMessages' passed (0.0 seconds)
+Test Case 'StopReasonTests.testOlderLifecycleVersionsReceiveTheLegacyLabels' started at 2026-12-18 21:23:18.757
+Test Case 'StopReasonTests.testOlderLifecycleVersionsReceiveTheLegacyLabels' passed (0.0 seconds)
+Test Case 'StopReasonTests.testPlaybackEndedMessageIsTheReasonMessage' started at 2026-12-18 21:23:18.758
+Test Case 'StopReasonTests.testPlaybackEndedMessageIsTheReasonMessage' passed (0.0 seconds)
+Test Case 'StopReasonTests.testPlaybackMessagesUseTheIOSWording' started at 2026-12-18 21:23:18.758
+Test Case 'StopReasonTests.testPlaybackMessagesUseTheIOSWording' passed (0.0 seconds)
+Test Case 'StopReasonTests.testPreciseReasonsFallBackForPreviouslyReleasedHosts' started at 2026-12-18 21:23:18.758
+Test Case 'StopReasonTests.testPreciseReasonsFallBackForPreviouslyReleasedHosts' passed (0.101 seconds)
+Test Case 'StopReasonTests.testStreamEndCarriesReasonMessageAndOptionalDiagnostics' started at 2026-12-18 21:23:18.859
+Test Case 'StopReasonTests.testStreamEndCarriesReasonMessageAndOptionalDiagnostics' passed (0.0 seconds)
+Test Case 'StopReasonTests.testStreamModeEndedMessageUsesTheLifecycleStrings' started at 2026-12-18 21:23:18.859
+Test Case 'StopReasonTests.testStreamModeEndedMessageUsesTheLifecycleStrings' passed (0.0 seconds)
+Test Case 'StopReasonTests.testWireLabelsAreTheProtocolConstants' started at 2026-12-18 21:23:18.859
+Test Case 'StopReasonTests.testWireLabelsAreTheProtocolConstants' passed (0.0 seconds)
+Test Suite 'StopReasonTests' passed at 2026-12-18 21:23:18.859
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.108 (0.108) seconds
+Test Suite 'TurnTLSTrustTests' started at 2026-12-18 21:23:18.859
+Test Case 'TurnTLSTrustTests.testConcurrentRecordsAreAllCounted' started at 2026-12-18 21:23:18.859
+Test Case 'TurnTLSTrustTests.testConcurrentRecordsAreAllCounted' passed (0.001 seconds)
+Test Case 'TurnTLSTrustTests.testCountersSaturateAtTheHostBound' started at 2026-12-18 21:23:18.860
+Test Case 'TurnTLSTrustTests.testCountersSaturateAtTheHostBound' passed (0.0 seconds)
+Test Case 'TurnTLSTrustTests.testCountersStartUncheckedAndCountEveryNonTrustedResultAsFailure' started at 2026-12-18 21:23:18.860
+Test Case 'TurnTLSTrustTests.testCountersStartUncheckedAndCountEveryNonTrustedResultAsFailure' passed (0.0 seconds)
+Test Case 'TurnTLSTrustTests.testEverySnapshotOfARandomSequenceIsAcceptedByTheHost' started at 2026-12-18 21:23:18.861
+Test Case 'TurnTLSTrustTests.testEverySnapshotOfARandomSequenceIsAcceptedByTheHost' passed (0.005 seconds)
+Test Case 'TurnTLSTrustTests.testInputAcceptsFramedCertificatesWithinBounds' started at 2026-12-18 21:23:18.866
+Test Case 'TurnTLSTrustTests.testInputAcceptsFramedCertificatesWithinBounds' passed (0.002 seconds)
+Test Case 'TurnTLSTrustTests.testInputBoundsAndFramingRejectMalformedChains' started at 2026-12-18 21:23:18.868
+Test Case 'TurnTLSTrustTests.testInputBoundsAndFramingRejectMalformedChains' passed (0.103 seconds)
+Test Case 'TurnTLSTrustTests.testResultLabelsAreTheHostLabels' started at 2026-12-18 21:23:18.971
+Test Case 'TurnTLSTrustTests.testResultLabelsAreTheHostLabels' passed (0.0 seconds)
+Test Case 'TurnTLSTrustTests.testSnapshotJSONIsTheHostExtensionShape' started at 2026-12-18 21:23:18.971
+Test Case 'TurnTLSTrustTests.testSnapshotJSONIsTheHostExtensionShape' passed (0.0 seconds)
+Test Case 'TurnTLSTrustTests.testTextNamesTheIPhoneFallbackAndWhatItDoesNotProve' started at 2026-12-18 21:23:18.971
+Test Case 'TurnTLSTrustTests.testTextNamesTheIPhoneFallbackAndWhatItDoesNotProve' passed (0.0 seconds)
+Test Suite 'TurnTLSTrustTests' passed at 2026-12-18 21:23:18.972
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.112 (0.112) seconds
+Test Suite 'debug.xctest' passed at 2026-12-18 21:23:18.972
+	 Executed 647 tests, with 0 failures (0 unexpected) in 2.74 (2.74) seconds
+Test Suite 'All tests' passed at 2026-12-18 21:23:18.972
+	 Executed 647 tests, with 0 failures (0 unexpected) in 2.74 (2.74) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.3.3 (48d727cc1cf4eda)
+↳ Target Platform: x86_64-unknown-linux-gnu
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.

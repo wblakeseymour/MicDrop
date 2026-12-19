@@ -1,0 +1,34 @@
+mediaEvent=app_connect phase=IDLE type=0
+mediaEvent=stop_user_stop phase=STOPPING type=0
+mediaEvent=stream_closed phase=ENDED type=0
+mediaEvent=app_connect phase=ENDED type=0
+check=retry pass=true phase=PLAYING type=2 interactive=true starts=[initial]
+mediaEvent=focus_loss_transient phase=PLAYING type=2
+mediaEvent=automatic_resume_armed phase=PAUSING type=2
+mediaEvent=stream_closed phase=INTERRUPTED type=2
+mediaEvent=focus_gain phase=INTERRUPTED type=2
+mediaEvent=focus_resume phase=INTERRUPTED type=2
+check=timely_gain pass=true phase=PLAYING type=2 interactive=true starts=[initial, focus_regain]
+mediaEvent=focus_loss_transient phase=PLAYING type=2
+mediaEvent=automatic_resume_armed phase=PAUSING type=2
+mediaEvent=stream_closed phase=INTERRUPTED type=2
+mediaEvent=focus_loss_transient phase=INTERRUPTED type=2
+mediaEvent=automatic_resume_armed phase=INTERRUPTED type=2
+check=asleep pass=true phase=INTERRUPTED type=2 interactive=false starts=[initial, focus_regain]
+mediaEvent=focus_resume_timeout phase=PAUSED type=2
+check=released pass=true phase=PAUSED type=0 interactive=false starts=[initial, focus_regain]
+mediaEvent=media_play phase=PAUSED type=0
+check=media_play pass=true phase=PLAYING type=2 interactive=false starts=[initial, focus_regain, manual]
+mediaEvent=focus_loss_transient phase=PLAYING type=2
+mediaEvent=automatic_resume_armed phase=PAUSING type=2
+mediaEvent=focus_gain phase=PAUSING type=2
+mediaEvent=focus_resume_timeout phase=PAUSING type=2
+mediaEvent=stream_closed phase=PAUSED type=2
+check=cleanup_at_deadline pass=true phase=PAUSED type=2 interactive=false starts=[initial, focus_regain, manual]
+mediaEvent=media_play phase=PAUSED type=2
+check=rapid_play_pause stayedPaused=true phase=PAUSED starts=3
+mediaEvent=media_play phase=PAUSED type=2
+check=manual_play_after_cleanup pass=true phase=PLAYING type=2 interactive=false starts=[initial, focus_regain, manual, manual]
+mediaEvent=stop_user_stop phase=STOPPING type=2
+mediaEvent=stream_closed phase=ENDED type=2
+check=stop pass=true phase=ENDED type=0 interactive=false starts=[initial, focus_regain, manual, manual]

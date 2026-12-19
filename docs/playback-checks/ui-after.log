@@ -1,0 +1,5 @@
+scene=denied status=Stopped pill=Listen · On active=true accessibility=Audio on action=Reconnect enabled=true stop=false mic=Mic · Off micState=Microphone off
+scene=paused status=Paused pill=Listen · Paused active=false accessibility=Audio paused action=Reconnect enabled=true stop=true mic=Mic · Off micState=Microphone off
+scene=interrupted status=Waiting for audio focus pill=Listen · Paused active=false accessibility=Audio paused action=Reconnect enabled=false stop=true mic=Mic · Off micState=Microphone off
+scene=duplex status=Paused pill=Listen · Paused active=false accessibility=Audio paused action=Resume listen & talk enabled=true stop=true mic=Mic · Paused micState=Microphone paused
+scene=muted_pause status=Paused pill=Listen · Off active=false accessibility=Audio silenced action=Reconnect enabled=true stop=true mic=Mic · Off micState=Microphone off

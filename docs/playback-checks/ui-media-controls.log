@@ -1,0 +1,14 @@
+mediaEvent=app_connect phase=IDLE type=0
+mediaEvent=stop_user_stop phase=STOPPING type=0
+mediaEvent=stream_closed phase=ENDED type=0
+mediaEvent=app_connect phase=ENDED type=0
+check=retry pass=true phase=PLAYING type=2 interactive=true starts=[initial]
+mediaEvent=manual_pause phase=PAUSING type=2
+mediaEvent=stream_closed phase=PAUSED type=2
+check=paused pass=true phase=PAUSED type=2 interactive=true starts=[initial]
+check=released pass=true phase=PAUSED type=0 interactive=false starts=[initial]
+mediaEvent=media_play phase=PAUSED type=0
+check=media_play pass=true phase=PLAYING type=2 interactive=false starts=[initial, manual]
+mediaEvent=stop_user_stop phase=STOPPING type=2
+mediaEvent=stream_closed phase=ENDED type=2
+check=stop pass=true phase=ENDED type=2 interactive=false starts=[initial, manual]

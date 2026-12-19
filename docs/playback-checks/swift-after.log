@@ -1,0 +1,39 @@
+Building for debugging...
+[0/3] Write sources
+[1/3] Write swift-version-24593BA9C3E375BF.txt
+[3/5] Compiling MicDropCoreTests LocalFocusTest.swift
+[4/5] Emitting module MicDropCoreTests
+[5/12] <work>/MicDropKit/.build/x86_64-unknown-linux-gnu/debug/MicDropKitPackageDiscoveredTests.derived/all-discovered-tests.swift
+[6/13] Write sources
+[7/13] Wrapping AST for MicDropCoreTests for debugging
+[9/18] Compiling MicDropKitPackageDiscoveredTests MicDropIdentityTests.swift
+[10/18] Compiling MicDropKitPackageDiscoveredTests all-discovered-tests.swift
+[11/18] Compiling MicDropKitPackageDiscoveredTests MicDropTransportTests.swift
+[12/18] Emitting module MicDropKitPackageDiscoveredTests
+[13/18] Compiling MicDropKitPackageDiscoveredTests MicDropCoreTests.swift
+[15/18] Emitting module MicDropKitPackageTests
+[16/18] Write Objects.LinkFileList
+[17/18] Linking MicDropKitPackageTests.xctest
+Build complete! (2.90s)
+Test Suite 'Selected tests' started at 2026-12-18 21:13:18.443
+Test Suite 'LocalFocusTest' started at 2026-12-18 21:13:18.444
+Test Case 'LocalFocusTest.testGainAfterDeadline' started at 2026-12-18 21:13:18.444
+Test Case 'LocalFocusTest.testGainAfterDeadline' passed (0.001 seconds)
+Test Case 'LocalFocusTest.testGainAndCleanupBeforeDeadline' started at 2026-12-18 21:13:18.445
+Test Case 'LocalFocusTest.testGainAndCleanupBeforeDeadline' passed (0.0 seconds)
+Test Case 'LocalFocusTest.testGainBeforeDeadlineWithLateTeardown' started at 2026-12-18 21:13:18.445
+Test Case 'LocalFocusTest.testGainBeforeDeadlineWithLateTeardown' passed (0.0 seconds)
+Test Case 'LocalFocusTest.testNoGainBeforeDeadlineAndLateTeardown' started at 2026-12-18 21:13:18.445
+Test Case 'LocalFocusTest.testNoGainBeforeDeadlineAndLateTeardown' passed (0.0 seconds)
+Test Case 'LocalFocusTest.testQueuedPlaySurvivesCleanup' started at 2026-12-18 21:13:18.445
+Test Case 'LocalFocusTest.testQueuedPlaySurvivesCleanup' passed (0.0 seconds)
+Test Case 'LocalFocusTest.testStaleWorkerCannotConsumeTheDeadline' started at 2026-12-18 21:13:18.445
+Test Case 'LocalFocusTest.testStaleWorkerCannotConsumeTheDeadline' passed (0.0 seconds)
+Test Suite 'LocalFocusTest' passed at 2026-12-18 21:13:18.445
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Selected tests' passed at 2026-12-18 21:13:18.445
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.3.3 (48d727cc1cf4eda)
+↳ Target Platform: x86_64-unknown-linux-gnu
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.

@@ -1,0 +1,38 @@
+Internal ctest changing into directory: <work>/check-focus/nine/build/native
+Test project <work>/check-focus/nine/build/native
+      Start  1: rtc_certificate
+ 1/16 Test  #1: rtc_certificate ..................   Passed    0.01 sec
+      Start  2: rtc_media_transport
+ 2/16 Test  #2: rtc_media_transport ..............   Passed    0.00 sec
+      Start  3: rtc_audio_hub
+ 3/16 Test  #3: rtc_audio_hub ....................   Passed    0.12 sec
+      Start  4: rtc_route
+ 4/16 Test  #4: rtc_route ........................   Passed    0.85 sec
+      Start  5: rtc_continuous
+ 5/16 Test  #5: rtc_continuous ...................   Passed    1.26 sec
+      Start  6: rtc_trickle
+ 6/16 Test  #6: rtc_trickle ......................   Passed    0.33 sec
+      Start  7: rtc_loopback
+ 7/16 Test  #7: rtc_loopback .....................   Passed   12.89 sec
+      Start  8: rtc_gathering
+ 8/16 Test  #8: rtc_gathering ....................   Passed   30.28 sec
+      Start  9: media_contract
+ 9/16 Test  #9: media_contract ...................   Passed    0.00 sec
+      Start 10: pcm_contract
+10/16 Test #10: pcm_contract .....................   Passed    0.00 sec
+      Start 11: stereo_contract
+11/16 Test #11: stereo_contract ..................   Passed    0.00 sec
+      Start 12: bridge_signal_contract
+12/16 Test #12: bridge_signal_contract ...........   Passed    0.01 sec
+      Start 13: playout_buffer_contract
+13/16 Test #13: playout_buffer_contract ..........   Passed    0.00 sec
+      Start 14: playout_transport_contract
+14/16 Test #14: playout_transport_contract .......   Passed    0.00 sec
+      Start 15: ice_gathering_contract
+15/16 Test #15: ice_gathering_contract ...........   Passed    0.00 sec
+      Start 16: windows_capture_contract
+16/16 Test #16: windows_capture_contract .........   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 16
+
+Total Test time (real) =  45.77 sec

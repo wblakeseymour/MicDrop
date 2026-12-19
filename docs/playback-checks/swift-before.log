@@ -1,0 +1,50 @@
+[0/1] Planning build
+Building for debugging...
+[0/36] Write swift-version-24593BA9C3E375BF.txt
+[1/27] Write sources
+[3/11] Compiling MicDropCoreTests LocalFocusTest.swift
+[4/11] Emitting module MicDropCoreTests
+[5/12] Wrapping AST for MicDropCoreTests for debugging
+[6/12] <work>/MicDropKit/.build/x86_64-unknown-linux-gnu/debug/MicDropKitPackageDiscoveredTests.derived/all-discovered-tests.swift
+[7/13] Write sources
+[9/18] Compiling MicDropKitPackageDiscoveredTests MicDropIdentityTests.swift
+[10/18] Compiling MicDropKitPackageDiscoveredTests MicDropTransportTests.swift
+[11/18] Compiling MicDropKitPackageDiscoveredTests all-discovered-tests.swift
+[12/18] Emitting module MicDropKitPackageDiscoveredTests
+[13/18] Compiling MicDropKitPackageDiscoveredTests MicDropCoreTests.swift
+[14/19] <work>/MicDropKit/.build/x86_64-unknown-linux-gnu/debug/MicDropKitPackageTests.derived/runner.swift
+[15/20] Write sources
+[16/20] Wrapping AST for MicDropKitPackageDiscoveredTests for debugging
+[18/22] Emitting module MicDropKitPackageTests
+[19/22] Compiling MicDropKitPackageTests runner.swift
+[20/22] Write Objects.LinkFileList
+[21/22] Linking MicDropKitPackageTests.xctest
+Build complete! (8.84s)
+Test Suite 'Selected tests' started at 2026-12-18 21:13:15.114
+Test Suite 'LocalFocusTest' started at 2026-12-18 21:13:15.122
+Test Case 'LocalFocusTest.testGainAfterDeadline' started at 2026-12-18 21:13:15.122
+Test Case 'LocalFocusTest.testGainAfterDeadline' passed (0.001 seconds)
+Test Case 'LocalFocusTest.testGainAndCleanupBeforeDeadline' started at 2026-12-18 21:13:15.123
+Test Case 'LocalFocusTest.testGainAndCleanupBeforeDeadline' passed (0.101 seconds)
+Test Case 'LocalFocusTest.testGainBeforeDeadlineWithLateTeardown' started at 2026-12-18 21:13:15.224
+<work>/MicDropKit/Tests/MicDropCoreTests/Lifecycle/LocalFocusTest.swift:156: error: LocalFocusTest.testGainBeforeDeadlineWithLateTeardown : XCTAssertEqual failed: ("connecting") is not equal to ("paused") -
+<work>/MicDropKit/Tests/MicDropCoreTests/Lifecycle/LocalFocusTest.swift:157: error: LocalFocusTest.testGainBeforeDeadlineWithLateTeardown : XCTAssertTrue failed -
+<work>/MicDropKit/Tests/MicDropCoreTests/Lifecycle/LocalFocusTest.swift:158: error: LocalFocusTest.testGainBeforeDeadlineWithLateTeardown : XCTAssertTrue failed -
+<work>/MicDropKit/Tests/MicDropCoreTests/Lifecycle/LocalFocusTest.swift:159: error: LocalFocusTest.testGainBeforeDeadlineWithLateTeardown : XCTAssertEqual failed: ("Connecting securely to your computer…") is not equal to ("Paused. Play reconnects to live audio.
+Windows acknowledged Stop.") -
+Test Case 'LocalFocusTest.testGainBeforeDeadlineWithLateTeardown' failed (0.0 seconds)
+Test Case 'LocalFocusTest.testNoGainBeforeDeadlineAndLateTeardown' started at 2026-12-18 21:13:15.224
+<work>/MicDropKit/Tests/MicDropCoreTests/Lifecycle/LocalFocusTest.swift:165: error: LocalFocusTest.testNoGainBeforeDeadlineAndLateTeardown : XCTAssertEqual failed: ("interrupted") is not equal to ("paused") -
+Test Case 'LocalFocusTest.testNoGainBeforeDeadlineAndLateTeardown' failed (0.0 seconds)
+Test Case 'LocalFocusTest.testQueuedPlaySurvivesCleanup' started at 2026-12-18 21:13:15.224
+Test Case 'LocalFocusTest.testQueuedPlaySurvivesCleanup' passed (0.0 seconds)
+Test Case 'LocalFocusTest.testStaleWorkerCannotConsumeTheDeadline' started at 2026-12-18 21:13:15.224
+Test Case 'LocalFocusTest.testStaleWorkerCannotConsumeTheDeadline' passed (0.0 seconds)
+Test Suite 'LocalFocusTest' failed at 2026-12-18 21:13:15.225
+	 Executed 6 tests, with 5 failures (0 unexpected) in 0.103 (0.103) seconds
+Test Suite 'Selected tests' failed at 2026-12-18 21:13:15.225
+	 Executed 6 tests, with 5 failures (0 unexpected) in 0.103 (0.103) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.3.3 (48d727cc1cf4eda)
+↳ Target Platform: x86_64-unknown-linux-gnu
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.

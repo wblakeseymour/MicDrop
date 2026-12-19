@@ -1,0 +1,15 @@
+ok  	github.com/maskarauder/MicDrop/apps/windows-host	1.456s
+ok  	github.com/maskarauder/MicDrop/internal/desktop	1.838s
+ok  	github.com/maskarauder/MicDrop/internal/diagnostics	1.182s
+ok  	github.com/maskarauder/MicDrop/internal/discovery	1.023s
+ok  	github.com/maskarauder/MicDrop/internal/identity	1.214s
+ok  	github.com/maskarauder/MicDrop/internal/pairing	1.148s
+ok  	github.com/maskarauder/MicDrop/internal/phonecontrol	1.097s
+ok  	github.com/maskarauder/MicDrop/internal/rendezvous	4.052s
+ok  	github.com/maskarauder/MicDrop/internal/rtc	1.100s
+ok  	github.com/maskarauder/MicDrop/internal/session	1.338s
+ok  	github.com/maskarauder/MicDrop/internal/updater	1.076s
+ok  	github.com/maskarauder/MicDrop/internal/version	1.029s
+ok  	github.com/maskarauder/MicDrop/native/media	1.027s
+ok  	github.com/maskarauder/MicDrop/native/platform/windows	1.023s
+ok  	github.com/maskarauder/MicDrop/services/signaling	3.106s
