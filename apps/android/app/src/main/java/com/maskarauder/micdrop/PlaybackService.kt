@@ -40,6 +40,14 @@ class PlaybackService : MediaLibraryService() {
     private val emulateReceiver get() = debugEmulator
     internal val debugStarts = mutableListOf<Pair<String, String?>>()
     internal fun debugController() = android.media.session.MediaController(this, mediaSession.platformToken)
+    internal var debugTime = 1000L
+    internal var debugHoldWorker = false
+    internal fun debugLoss() = focusChanged(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+    internal fun debugGain() = focusChanged(AudioManager.AUDIOFOCUS_GAIN)
+    internal fun debugFinish() {
+        debugHoldWorker = false
+        finish(checkNotNull(sessionState.token), "Paused.\nWindows acknowledged Stop.")
+    }
     private var focus: AudioFocusRequest? = null
     private var focusGeneration: String? = null
     private val interruptionWindow = PauseWindow()
@@ -397,7 +405,7 @@ class PlaybackService : MediaLibraryService() {
         record(if (automatic) "automatic_resume_armed" else "manual_pause")
         receiver?.close(reason) // mute locally before publishing Play
         if (sessionState.resumeOnFocus && !wasWaiting) {
-            interruptionWindow.retain(SystemClock.elapsedRealtime())
+            interruptionWindow.retain(if (emulateReceiver) debugTime else SystemClock.elapsedRealtime())
             handler.postDelayed(interruptionTimeout, interruptionWindow.limitMs)
         }
         if (!sessionState.resumeOnFocus) {
@@ -405,9 +413,9 @@ class PlaybackService : MediaLibraryService() {
             abandonFocus()
         }
         publish()
-        if (BuildConfig.DEBUG && emulateReceiver && sessionState.view.phase == SessionPhase.PAUSING)
-            finish(id, "Paused.")
-        else if (receiver == null) completePause(id)
+        if (BuildConfig.DEBUG && emulateReceiver && sessionState.view.phase == SessionPhase.PAUSING) {
+            if (!debugHoldWorker) debugFinish()
+        } else if (receiver == null) completePause(id)
     }
 
     private fun resumeInterrupted(userRequested: Boolean) {
@@ -470,7 +478,7 @@ class PlaybackService : MediaLibraryService() {
         interruptionWindow.clear()
     }
     private fun takeExpiredInterruption(id: String): Boolean {
-        if (!interruptionWindow.expirePlayback(sessionState, id, SystemClock.elapsedRealtime())) return false
+        if (!interruptionWindow.expirePlayback(sessionState, id, if (emulateReceiver) debugTime else SystemClock.elapsedRealtime())) return false
         handler.removeCallbacks(interruptionTimeout)
         abandonFocus()
         record("focus_resume_timeout")

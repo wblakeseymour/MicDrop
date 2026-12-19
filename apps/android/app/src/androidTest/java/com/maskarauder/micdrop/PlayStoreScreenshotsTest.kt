@@ -206,21 +206,57 @@ class PlayStoreScreenshotsTest {
                     service.foregroundServiceType and media != 0 &&
                     SavedConnections.get(targetContext).connection() == fixture
             }
-            controls.pause()
-            waitFor("paused") { PlaybackService.lastView.phase == SessionPhase.PAUSED &&
-                PausedPlayback.ticket(targetContext)?.id == expectedId }
+            instrumentation.runOnMainSync {
+                service.debugLoss()
+                check(PlaybackService.lastView.phase == SessionPhase.INTERRUPTED)
+                service.debugTime += 299_999
+                service.debugGain()
+            }
+            waitFor("timely_gain") {
+                service.debugStarts.map { it.second } == listOf(null, "focus_regain") &&
+                    PlaybackService.lastView.phase == SessionPhase.PLAYING
+            }
+            instrumentation.runOnMainSync {
+                expectedId = checkNotNull(service.outputActionToken())
+                service.debugLoss()
+                service.debugTime += 200_000
+                service.debugLoss()
+            }
             shell("input keyevent KEYCODE_SLEEP")
+            waitFor("asleep") { !power.isInteractive && PlaybackService.lastView.phase == SessionPhase.INTERRUPTED }
+            instrumentation.runOnMainSync {
+                service.debugTime += 100_000
+                service.debugGain()
+            }
             waitFor("released") { !power.isInteractive && service.foregroundServiceType == 0 &&
-                PlaybackService.lastView.phase == SessionPhase.PAUSED }
+                PlaybackService.lastView.phase == SessionPhase.PAUSED && service.debugStarts.size == 2 &&
+                PausedPlayback.ticket(targetContext)?.id == expectedId }
             controls.play()
             waitFor("media_play") {
                 !power.isInteractive && service.foregroundServiceType and media != 0 &&
-                    service.debugStarts.size == 2 && service.debugStarts.last().first != expectedId &&
+                    service.debugStarts.size == 3 && service.debugStarts.last().first != expectedId &&
                     service.debugStarts.last().second == "manual" && PlaybackService.lastView.phase == SessionPhase.PLAYING
+            }
+            instrumentation.runOnMainSync {
+                service.debugHoldWorker = true
+                service.debugLoss()
+                service.debugTime += 299_999
+                service.debugGain()
+                check(PlaybackService.lastView.phase == SessionPhase.PAUSING)
+                service.debugTime += 1
+                service.debugFinish()
+            }
+            waitFor("cleanup_at_deadline") { !power.isInteractive && service.debugStarts.size == 3 &&
+                PlaybackService.lastView.phase == SessionPhase.PAUSED &&
+                PlaybackService.lastView.message == PAUSED_MESSAGE + "\nWindows acknowledged Stop." }
+            controls.play()
+            waitFor("manual_play_after_cleanup") {
+                service.debugStarts.map { it.second } == listOf(null, "focus_regain", "manual", "manual") &&
+                PlaybackService.lastView.phase == SessionPhase.PLAYING
             }
             controls.stop()
             waitFor("stop") { PlaybackService.lastView.phase == SessionPhase.ENDED &&
-                PausedPlayback.ticket(targetContext) == null && service.debugStarts.size == 2 }
+                PausedPlayback.ticket(targetContext) == null && service.debugStarts.size == 4 }
         } finally {
             shell("input keyevent KEYCODE_WAKEUP")
             shell("wm dismiss-keyguard")
