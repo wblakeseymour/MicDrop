@@ -262,11 +262,8 @@ class PlayStoreScreenshotsTest {
                 stayedPaused = service.debugStarts.size == 3 && PlaybackService.lastView.phase == SessionPhase.PAUSED
                 Log.i("MicDropCheck", "check=rapid_play_pause stayedPaused=$stayedPaused phase=${PlaybackService.lastView.phase} starts=${service.debugStarts.size}")
             }
-            if (!stayedPaused) {
-                controls.stop()
-                waitFor("baseline_stop") { PlaybackService.lastView.phase == SessionPhase.ENDED }
-                return
-            }
+            assertTrue("A queued saved link must not beat the later Pause", stayedPaused)
+            check(PausedPlayback.ticket(targetContext) != null)
             controls.play()
             waitFor("manual_play_after_cleanup") {
                 service.debugStarts.map { it.second } == listOf(null, "focus_regain", "manual", "manual") &&
