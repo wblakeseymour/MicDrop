@@ -12,13 +12,13 @@ adb shell wm dismiss-keyguard
 adb shell rm -rf /data/local/tmp/micdrop-screenshots
 adb shell mkdir -p /data/local/tmp/micdrop-screenshots
 
+trap 'adb logcat -d -s MicDropCheck:I' EXIT
 ./gradlew --no-daemon \
   -PmicdropEmulatorScreenshots=true \
   :app:connectedDebugAndroidTest \
   -Pandroid.testInstrumentationRunnerArguments.class=com.maskarauder.micdrop.PlayStoreScreenshotsTest \
   -Pandroid.testInstrumentationRunnerArguments.micdropScreenshots=true
 
-adb logcat -d -s MicDropCheck:I
 RAW_DIR="${RUNNER_TEMP:-/tmp}/raw-screenshots"
 OUT_DIR="${RUNNER_TEMP:-/tmp}/play-screenshots"
 rm -rf "$RAW_DIR" "$OUT_DIR"

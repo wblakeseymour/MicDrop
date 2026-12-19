@@ -983,6 +983,11 @@ open class MainActivity : ComponentActivity() {
         return "ok"
     }
 
+    internal fun debugPlaybackService(): PlaybackService {
+        check(BuildConfig.DEBUG)
+        return checkNotNull(playback)
+    }
+
     internal fun debugScreenshotReady(): Boolean {
         check(BuildConfig.DEBUG)
         return screenResumed && screenVisible && playback != null && microphone != null &&

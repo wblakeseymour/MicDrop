@@ -37,6 +37,9 @@ class PlaybackService : MediaLibraryService() {
     private lateinit var player: LiveMediaPlayer
     private lateinit var mediaSession: MediaLibrarySession
     private var pending: PendingConnection? = null
+    private val emulateReceiver get() = debugEmulator
+    internal val debugStarts = mutableListOf<Pair<String, String?>>()
+    internal fun debugController() = android.media.session.MediaController(this, mediaSession.platformToken)
     private var focus: AudioFocusRequest? = null
     private var focusGeneration: String? = null
     @Volatile private var wakeLock: PowerManager.WakeLock? = null
@@ -227,6 +230,16 @@ class PlaybackService : MediaLibraryService() {
             if (wakeLock == null) wakeLock = getSystemService(PowerManager::class.java)
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MicDrop:playback").apply { setReferenceCounted(false) }
             handler.removeCallbacks(renewWakeLock); renewWakeLock.run()
+            if (BuildConfig.DEBUG && emulateReceiver) {
+                check(sessionState.update(id, phase = SessionPhase.PLAYING))
+                debugStarts.add(id to connection.resume?.wire)
+                outputPause = null
+                resumable = true
+                saved.remember(connection.text)
+                saveTicket(id)
+                publish()
+                return
+            }
             var remembered = false
             receiver = StreamReceiver(applicationContext, invitation, connection.fast, connection.baseline,
                 { message -> handler.post { if (!destroyed && sessionState.update(id, message = message)) publish() } },
@@ -383,7 +396,9 @@ class PlaybackService : MediaLibraryService() {
             abandonFocus()
         }
         publish()
-        if (receiver == null) completePause(id)
+        if (BuildConfig.DEBUG && emulateReceiver && sessionState.view.phase == SessionPhase.PAUSING)
+            finish(id, "Paused.")
+        else if (receiver == null) completePause(id)
     }
 
     private fun resumeInterrupted(userRequested: Boolean) {
@@ -485,6 +500,8 @@ class PlaybackService : MediaLibraryService() {
         abandonFocus()
     }
     private fun record(event: String) {
+        if (BuildConfig.DEBUG && emulateReceiver) android.util.Log.i("MicDropCheck",
+            "mediaEvent=$event phase=${sessionState.view.phase} type=$foregroundServiceType")
         controls.addLast("${SystemClock.elapsedRealtime()} ms: $event")
         while (controls.size > 32) controls.removeFirst()
     }
@@ -516,6 +533,7 @@ class PlaybackService : MediaLibraryService() {
         super.onDestroy()
     }
     companion object {
+        internal var debugEmulator = false
         internal val ACTION_LOCAL_BIND = "com.maskarauder.micdrop.LOCAL_BIND.${UUID.randomUUID()}"
         private val controls = java.util.ArrayDeque<String>()
         internal var lastView = SessionView()

@@ -161,5 +161,69 @@ class PlayStoreScreenshotsTest {
             val bytes = shell("stat -c %s $remotePath").trim().toLongOrNull() ?: 0L
             assertTrue("Expected non-empty PNG for $fileName, got $bytes bytes", bytes > 15_000L)
         }
+
+        // Extra diagnostic only in this emulator branch. No socket, no audio data.
+        val power = targetContext.getSystemService(android.os.PowerManager::class.java)
+        val record = org.json.JSONObject()
+            .put("host", "192.168.1.42").put("port", 8443)
+            .put("token", "x".repeat(43)).put("fingerprint", "0".repeat(64))
+            .put("expires_at", System.currentTimeMillis() / 1000 + 3600)
+        val fixture = "micdrop://v2/" + java.util.Base64.getUrlEncoder().withoutPadding()
+            .encodeToString(record.toString().toByteArray(Charsets.UTF_8))
+        lateinit var service: PlaybackService
+        lateinit var controls: android.media.session.MediaController.TransportControls
+        lateinit var expectedId: String
+        val media = android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+        fun waitFor(label: String, condition: () -> Boolean) {
+            val until = SystemClock.elapsedRealtime() + 17_000
+            var ok = false
+            var detail = ""
+            do {
+                instrumentation.runOnMainSync {
+                    ok = condition()
+                    detail = "phase=${PlaybackService.lastView.phase} type=${service.foregroundServiceType} interactive=${power.isInteractive} starts=${service.debugStarts.map { it.second ?: "initial" }}"
+                }
+                if (ok) break
+                Thread.sleep(125)
+            } while (SystemClock.elapsedRealtime() < until)
+            Log.i("MicDropCheck", "check=$label pass=$ok $detail")
+            assertTrue("Timeout $label $detail", ok)
+        }
+        instrumentation.runOnMainSync {
+            PlaybackService.debugEmulator = true
+            service = launched.debugPlaybackService()
+            controls = service.debugController().transportControls
+            service.connectFromActivity(fixture, true, null, false)
+            val first = checkNotNull(service.outputActionToken())
+            service.stopFromActivity()
+            service.connectFromActivity(fixture, true, null, true)
+            expectedId = checkNotNull(service.outputActionToken())
+            check(first != expectedId)
+        }
+        try {
+            waitFor("retry") {
+                service.debugStarts.size == 1 && service.debugStarts.single().first == expectedId &&
+                    service.foregroundServiceType and media != 0 &&
+                    SavedConnections.get(targetContext).connection() == fixture
+            }
+            controls.pause()
+            waitFor("paused") { PlaybackService.lastView.phase == SessionPhase.PAUSED &&
+                PausedPlayback.ticket(targetContext)?.id == expectedId }
+            shell("input keyevent KEYCODE_SLEEP")
+            waitFor("released") { !power.isInteractive && service.foregroundServiceType == 0 &&
+                PlaybackService.lastView.phase == SessionPhase.PAUSED }
+            controls.play()
+            waitFor("media_play") {
+                !power.isInteractive && service.foregroundServiceType and media != 0 &&
+                    service.debugStarts.size == 2 && service.debugStarts.last().first != expectedId &&
+                    service.debugStarts.last().second == "manual" && PlaybackService.lastView.phase == SessionPhase.PLAYING
+            }
+            controls.stop()
+            waitFor("stop") { PlaybackService.lastView.phase == SessionPhase.ENDED &&
+                PausedPlayback.ticket(targetContext) == null && service.debugStarts.size == 2 }
+        } finally {
+            shell("input keyevent KEYCODE_WAKEUP")
+            shell("wm dismiss-keyguard")
+        }
     }
 }
