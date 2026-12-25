@@ -632,3 +632,44 @@ func TestHostCloseWaitsForInFlightCheckAll(t *testing.T) {
 	}
 	<-checkDone
 }
+
+func TestBlockedWatchdogCallbackDoesNotStallReceiverTimeout(t *testing.T) {
+	now := time.Now()
+	h := NewHost(reusableToken, now.Add(time.Hour), func(time.Time, OfferOptions) (Resources, error) {
+		return Resources{Peer: &cyclePeer{fakePeer: fakePeer{status: rtc.Status{State: "connected"}}}}, nil
+	})
+	h.now = func() time.Time { return now }
+	defer h.Close("test")
+
+	token, current := hostClaim(t, h)
+	hostAnswer(t, h, token)
+
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	if err := h.StartChecks(false, func(SessionStatus, *PhoneStatus) {
+		close(entered)
+		<-release
+	}); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-entered:
+	case <-time.After(2 * time.Second):
+		t.Fatal("first watchdog check did not deliver a live status")
+	}
+
+	now = now.Add(16 * time.Second)
+	if err := h.StartChecks(false, nil); err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(2 * time.Second)
+	for current.server.EndReason() != "receiver_timeout" && time.Now().Before(deadline) {
+		time.Sleep(5 * time.Millisecond)
+	}
+	if current.server.EndReason() != "receiver_timeout" {
+		close(release)
+		t.Fatalf("blocked status delivery stalled heartbeat enforcement: reason=%q", current.server.EndReason())
+	}
+	close(release)
+	waitSession(t, current)
+}
