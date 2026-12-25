@@ -919,6 +919,10 @@ void md_app_stop_loop(void) {
   }
 }
 
+int md_app_system_terminate_pending(void) {
+  return gApp != nil && gApp.pendingSystemTerminate ? 1 : 0;
+}
+
 void md_app_dismiss_modal(void) {
   @autoreleasepool {
     mdDismissModal();

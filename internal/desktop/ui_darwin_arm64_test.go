@@ -839,7 +839,13 @@ func TestDarwinApplicationShouldTerminateWithModalDismissesAndStops(t *testing.T
 	}
 
 	var reply, modalResult int
-	uiDo(func() { reply, modalResult = runModalTerminateForTest() })
+	uiDo(func() {
+		reply, modalResult = runModalTerminateForTest()
+		// Calling the delegate directly does not enter AppKit's nested
+		// NSTerminateLater wait loop. Model its stack order: the original
+		// dialog cannot unwind to Go until termination is approved.
+		activeWindow.modal = true
+	})
 	if reply != nsTerminateLater {
 		close(allowStop)
 		t.Fatalf("applicationShouldTerminate during modal returned %d, want NSTerminateLater (%d)", reply, nsTerminateLater)
@@ -858,10 +864,14 @@ func TestDarwinApplicationShouldTerminateWithModalDismissesAndStops(t *testing.T
 
 	time.Sleep(50 * time.Millisecond)
 	var approvedWhileStopping int
-	uiDo(func() { approvedWhileStopping = terminateApprovedCountForTest() })
-	if approvedWhileStopping != 0 {
+	var modalWhileStopping bool
+	uiDo(func() {
+		approvedWhileStopping = terminateApprovedCountForTest()
+		modalWhileStopping = activeWindow.modal
+	})
+	if approvedWhileStopping != 0 || !modalWhileStopping {
 		close(allowStop)
-		t.Fatalf("termination approved before host cleanup finished (count=%d)", approvedWhileStopping)
+		t.Fatalf("before host cleanup: termination approvals=%d, modal=%v", approvedWhileStopping, modalWhileStopping)
 	}
 
 	close(allowStop)
@@ -871,7 +881,19 @@ func TestDarwinApplicationShouldTerminateWithModalDismissesAndStops(t *testing.T
 			t.Fatalf("runWindow returned error on modal system terminate: %v", err)
 		}
 	case <-time.After(10 * time.Second):
-		t.Fatal("modal system termination did not finish after host cleanup")
+		// Unwind the simulated modal to allow the old implementation to
+		// finish and avoid stranding AppKit on a regression failure.
+		uiDo(func() {
+			if activeWindow != nil {
+				activeWindow.modal = false
+				activeWindow.tick()
+			}
+		})
+		select {
+		case <-finished:
+		case <-time.After(5 * time.Second):
+		}
+		t.Fatal("modal system termination waited for dialog unwind before replying")
 	}
 	if got := terminateApprovedCountForTest(); got != 1 {
 		t.Fatalf("terminateApprovedCount = %d, want 1", got)

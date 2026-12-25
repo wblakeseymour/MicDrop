@@ -796,7 +796,7 @@ func (u *desktopWindow) askConfirm(text string) bool {
 	defer func() { u.modal = false }()
 	cs := C.CString(text)
 	defer C.free(unsafe.Pointer(cs))
-	return C.md_ui_confirm(cs) != 0
+	return C.md_ui_confirm(cs) != 0 && !u.closing && !u.destroyed
 }
 
 func (u *desktopWindow) pickConfig() (string, error) {
@@ -810,6 +810,9 @@ func (u *desktopWindow) pickConfig() (string, error) {
 		return "", nil
 	}
 	defer C.free(unsafe.Pointer(ptr))
+	if u.closing || u.destroyed {
+		return "", nil
+	}
 	return C.GoString(ptr), nil
 }
 
@@ -860,7 +863,11 @@ func (u *desktopWindow) tick() {
 		u.updates.Close()
 		u.controller.Stop()
 	}
-	if u.closing && u.modal {
+	// AppKit can be waiting for a system-termination reply in a nested
+	// modal run loop above our own dialog. Do not stop that wait loop or
+	// require the underlying dialog to unwind before replying.
+	systemTerminate := C.md_app_system_terminate_pending() != 0
+	if u.closing && u.modal && !systemTerminate {
 		C.md_app_dismiss_modal()
 	}
 	if u.requestShow.Swap(false) && !u.closing {
@@ -890,7 +897,7 @@ func (u *desktopWindow) tick() {
 	state := u.controller.Snapshot()
 	u.renderConnections(state)
 	stopped, ready := state.Phase == "stopped", state.Phase == "ready"
-	if u.closing && stopped && !u.busy && !u.modal {
+	if u.closing && stopped && !u.busy && (!u.modal || systemTerminate) {
 		u.destroyed = true
 		<-u.controller.Stop()
 		if u.releaseLock != nil {
