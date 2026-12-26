@@ -1,0 +1,33 @@
+expected.txt: OK
+Baseline (expect differences)
+example expected timing 12 3 1 0 0 0 32 vs actual timing 12 3 1 480 0 1 96
+example expected timing 13 3 1 0 0 0 32 vs actual timing 13 3 1 600 0 1 96
+example expected holes 1 5 1 0 vs actual holes 1 5 1 1
+example expected holes 3 4 1 0 vs actual holes 3 4 1 2
+packed: 11799 checked, 0 differed
+half: 131077 checked, 0 differed
+sample: 65536 checked, 0 differed
+holes: 64 checked, 56 differed
+timing: 256 checked, 81 differed
+Patched with g++
+packed: 11799 checked, 0 differed
+half: 131077 checked, 0 differed
+sample: 65536 checked, 0 differed
+holes: 64 checked, 0 differed
+timing: 256 checked, 0 differed
+Patched with clang++
+packed: 11799 checked, 0 differed
+half: 131077 checked, 0 differed
+sample: 65536 checked, 0 differed
+holes: 64 checked, 0 differed
+timing: 256 checked, 0 differed
+AudioHub soft-clip, CaptureHub fan-out, and BridgeMixer mixing/flush contracts passed
+CaptureHub before
+contiguous | 480 input frames | 0 timestamp errors | 0 discontinuities | 480 output frames
+missing timestamp | 480 input frames | 1 timestamp errors | 1 discontinuities | 0 output frames
+real 120-frame gap | 480 input frames | 0 timestamp errors | 1 discontinuities | 0 output frames
+CaptureHub after
+contiguous | 480 input frames | 0 timestamp errors | 0 discontinuities | 480 output frames
+missing timestamp | 480 input frames | 1 timestamp errors | 0 discontinuities | 480 output frames
+real 120-frame gap | 480 input frames | 0 timestamp errors | 1 discontinuities | 0 output frames
+Replay passed.
