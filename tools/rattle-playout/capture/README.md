@@ -64,3 +64,15 @@ git clone --no-checkout https://github.com/anthropics/rattle.git rattle-source
 bash micdrop-kit/tools/rattle-playout/capture/four.sh \
   micdrop-kit rattle-source /path/to/rattle /path/to/.deps/webrtc/linux
 ```
+
+## Concurrent controls during capture
+
+A [separate C++ stress test](concurrent.cc) runs three independent control threads while capture continues on a fourth thread. The first phone stays audible. Each of the other phones enters Deafen, sometimes stops and restarts recording while deafened, then receives two requests to leave Deafen. The driver varies input packet sizes and injects gaps and timestamp errors. It allows one callback that was already in flight when Deafen took effect. It checks for silence after that, no callbacks after stopping, resumed audio, and uninterrupted nonzero blocks for the first phone.
+
+[The script](concurrent.sh) uses the same MicDrop checkout and WebRTC dependencies as the two-listener replay. It runs without Rattle.
+
+```bash
+bash micdrop-kit/tools/rattle-playout/capture/concurrent.sh micdrop-kit /path/to/.deps/webrtc/linux
+```
+
+Three passes at 8, 44.1, 48, 96 and 384 kHz completed 18,000 Deafen cycles and 3,600 recording restarts with all checks passing on `abd02fd`. Callback counts vary with scheduling. These tests run faster than real time on synthetic inputs and do not establish playback latency or rule out every possible race.
