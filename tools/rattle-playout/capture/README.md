@@ -37,3 +37,30 @@ Compare [8fb176b](https://github.com/maskarauder/MicDrop/commit/8fb176b0210924a7
 The affected listener gets silence for any mixed block and for one additional block when a filter is in use. It then gets the same samples as the uninterrupted phone. Repeated requests to stay enabled must leave the whole stream unchanged. All four blocks delivered to the first listener matched byte for byte in every scenario.
 
 The allocation counter covers ordinary C++ `new` and `new[]` on the thread while it calls the packet sink. It does not count direct malloc, aligned allocation or other threads. The tests end before encoding and do not measure a physical playback path.
+
+## Four phones sharing a capture device
+
+[four.rt](four.rt) generates a repeatable schedule and an expected delivery mask for each input packet. The first phone stays on. At every step one of the other three starts or stops recording, changes Deafen, or repeats the current state. A stop followed by a start represents a pause and resume of its recording device. Packet sizes range from zero to three 10 ms blocks. The schedule also includes true capture gaps and timestamp-only warnings.
+
+The model counts source frames since each phone became audible. At 48 kHz input the first fully fresh block is audible. At other input rates a second fresh block covers resampler history. A true capture gap starts a new timeline with a clean filter. The model never reads MicDrop's packet IDs, client slots or audio samples.
+
+The [C++ driver](four.cc) applies the schedule to the real shared capture hub and WebRTC resampler. Its synthetic stereo signal changes with each packet and has opposite channel signs. A stopped device must receive no callbacks. Each active device must receive exactly the right number of callbacks. The driver compares both channels of every expected silent delivery with zeros and every audible delivery with the uninterrupted reference phone.
+
+| Measurement | Before [#211](https://github.com/maskarauder/MicDrop/pull/211) | With #211 |
+| --- | ---: | ---: |
+| Total listener blocks | 190,949 | 190,949 |
+| Expected silent blocks | 83,070 | 83,070 |
+| Unexpected audio during those blocks | 19,192 | 0 |
+| Missing or different audible blocks | 0 | 0 |
+
+[Recorded output](four-results.txt) covers 4,096 steps at each of 15 input rates from 8 to 384 kHz. All four devices were attached for 18,272 of 61,440 steps. The schedule includes 2,654 capture gaps. Operations occur between packet callbacks. This tests delivery rules under many state changes. It does not exercise overlapping control calls, encoding, network delivery, physical phones or speaker synchronization. The Rattle build uses `--unproved`, so this is a comparison test and carries no formal proof.
+
+### Run the four-phone comparison
+
+Use the MicDrop checkout and pinned fetch above. The [Rattle setup](../README.md#replay-on-x86-64-linux) describes the compiler hash and isolation requirements. The script checks the compiler and generated schedule hashes, runs the compiler and model in a separate network namespace with a restricted filesystem, and verifies both sets of results. It prints the temporary directory containing logs and the schedule. The accompanying two-listener comparison still works without Rattle.
+
+```bash
+git clone --no-checkout https://github.com/anthropics/rattle.git rattle-source
+bash micdrop-kit/tools/rattle-playout/capture/four.sh \
+  micdrop-kit rattle-source /path/to/rattle /path/to/.deps/webrtc/linux
+```

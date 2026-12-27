@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: MPL-2.0
+// A listener may hear a block only once the input covering it and any
+// filter history is entirely inside its current audible interval.
+#![dialect(Rust)]
+fn main() {
+    let rates = [8000u64, 11000, 16000, 22000, 24000, 32000, 44100, 47900,
+                 48000, 48100, 88200, 96000, 176400, 192000, 384000];
+    let mut x = 1234567u64;
+    for &rate in rates.iter() {
+        let n = rate / 100;
+        let span = if rate == 48000 { n } else { 2 * n };
+        // 0 stopped, 1 deafened, 2 listening. Phone zero stays on.
+        let mut state = [2u64, 0, 0, 0];
+        let mut start = [0u64; 4];
+        let mut elapsed = 0u64;
+        for step in 0u64..4096 {
+            x = (48271 * x) % 2147483647;
+            let who = (1 + x % 3) as usize;
+            let target = (x / 3) % 3;
+            if target == 2 && state[who] != 2 {
+                start[who] = elapsed;
+            }
+            state[who] = target;
+            x = (48271 * x) % 2147483647;
+            let flags = if x % 23 == 0 { 1u64 } else if x % 7 == 0 { 4 } else { 0 };
+            if flags == 1 {
+                // A gap flushes the partial block and any filter history.
+                elapsed = 0;
+                start = [0u64; 4];
+            }
+            let frames = if x % 13 == 0 { 0 } else if x % 11 == 0 { n - elapsed % n }
+                         else if x % 5 == 0 { 1 } else { 1 + (x / 13) % (3 * n) };
+            let mut active = 0u64;
+            for i in 0usize..4 {
+                if state[i] != 0 { active |= 1u64 << i; }
+            }
+            let old = elapsed / n;
+            elapsed += frames;
+            let blocks = elapsed / n - old;
+            let mut mask = 0u64;
+            for j in 0u64..blocks {
+                let end = (old + j + 1) * n;
+                for i in 0usize..4 {
+                    let fresh = start[i] == 0 || end - start[i] >= span;
+                    if state[i] == 2 && fresh {
+                        mask |= 1u64 << (4 * j + i as u64);
+                    }
+                }
+            }
+            println!("{} {} {} {} {} {} {} {} {}", rate, step, who, target, frames, flags, active, blocks, mask);
+        }
+    }
+}

@@ -4,7 +4,7 @@ A standalone comparison for [MicDrop #195](https://github.com/maskarauder/MicDro
 
 See also the [phone comparison](#can-mute-interrupt-a-pending-unmute) for Mute during a pending Unmute.
 
-The [desktop capture replay](capture/README.md) checks gaps and two simultaneous listeners with the real WebRTC resampler. It runs independently of the Rattle compiler.
+The [desktop capture replay](capture/README.md) checks gaps and two simultaneous listeners with the real WebRTC resampler. It runs independently of the Rattle compiler. A separate [four-phone comparison](capture/README.md#four-phones-sharing-a-capture-device) uses Rattle to predict 190,949 listener blocks while phones join, leave and change Deafen.
 
 ## What survives an audio restart?
 
