@@ -1,0 +1,21 @@
+Español (Argentina)
+
+Escuchá tu compu en el celu
+
+1. Instalá la aplicación de escritorio gratuita de MicDrop en tu compu con Windows 11 x64. Conectá el celu al wifi de tu casa. La compu puede estar en la misma red por cable.
+
+2. En la compu, abrí Audio y elegí la salida que estás usando. En Connection, elegí la red de tu casa, guardá los cambios y hacé clic en Start host. Abrí Phones → Pair a phone.
+
+3. En el celu, activá Play desktop audio y dejá Send microphone apagado. Tocá Scan pairing QR, escaneá el código y tocá Connect. Aprobá la solicitud en la compu solo si los dos identificadores coinciden.
+
+4. Bajá el volumen del celu y poné algo en la compu. ¿No se escucha? Revisá la salida de audio y fijate si la compu bloqueó el sonido del celu. Podés sumar hasta cuatro celus en total. Generá un QR nuevo para cada uno y usen auriculares porque puede haber diferencias de tiempo.
+
+Usá el celu como micrófono
+
+Para escuchar la compu no necesitás ningún cable. Si querés usar el micrófono en una aplicación de Windows, instalá un cable de audio virtual por separado. Usá auriculares para evitar acoples.
+
+Con el host detenido, abrí Audio en la compu y elegí la salida del cable como destino del micrófono (CABLE Input si usás VB-CABLE). Guardá y hacé clic en Start host.
+
+En la aplicación donde vas a hablar o grabar, elegí el otro extremo (CABLE Output) como micrófono. Dejá desactivado el monitoreo de la entrada.
+
+Si ya estás conectado, tocá Stop en el celu. Activá Send microphone, tocá Reconnect y dale permiso para usar el micrófono cuando te lo pida. Fijate si se mueve el medidor de la aplicación en la compu. Para cortar la transmisión, tocá Stop. La compu mezcla los micrófonos activos de todos los celus.
