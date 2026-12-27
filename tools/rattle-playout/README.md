@@ -4,6 +4,8 @@ A standalone comparison for [MicDrop #195](https://github.com/maskarauder/MicDro
 
 See also the [phone comparison](#can-mute-interrupt-a-pending-unmute) for Mute during a pending Unmute.
 
+The [desktop capture replay](capture/README.md) checks gaps and two simultaneous listeners with the real WebRTC resampler. It runs independently of the Rattle compiler.
+
 ## What survives an audio restart?
 
 Each decoder read supplies 480 stereo frames. Left samples increase from 1, and right samples have the opposite sign. Read 120 frames. Stop and restart the same playout device with its microphone still enabled, then read 120 more. The original implementation resumed the old block at 121. The corrected one starts a new block at 481. When muted the output stayed silent, but the old implementation could skip a new decoder read.

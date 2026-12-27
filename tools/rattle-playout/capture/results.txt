@@ -1,0 +1,6 @@
+gaps original cases=11283 expected_silent=3761 stale=3760 observed_new=0
+gaps patched cases=11283 expected_silent=3761 stale=0 observed_new=0
+gaps controls byte-identical
+listeners original cases=120352 expected_silent=45132 stale=45129 observed_new=0
+listeners patched cases=120352 expected_silent=45132 stale=0 observed_new=0
+listeners controls byte-identical
