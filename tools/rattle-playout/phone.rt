@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: MPL-2.0
+// Independent model of the MicDrop phone view's local and host mute affordances.
+// 0 playback, 1 microphone, 2 duplex. Phase IDs follow SessionPhase in both apps.
+#![dialect(Rust)]
+fn main() {
+    for mode in 0u32..3 {
+        for phase in 0u32..11 {
+            for flags in 0u32..64 {
+                let muted = flags & 1 != 0;
+                let busy = flags & 2 != 0;
+                let permission = flags & 4 != 0;
+                let opened = flags & 8 != 0;
+                let active = flags & 16 != 0;
+                let retained = flags & 32 != 0;
+                let talking = mode != 0;
+                let pause = mode == 2 && phase >= 5 && phase <= 7;
+                let live = talking && phase >= 2 && phase <= 4;
+                let starting = talking && (phase == 1 || phase == 8);
+                let silence = !muted && (starting || live || pause);
+                let resume = muted && !busy && (live || pause);
+                let host = !busy && (silence || (resume && permission && opened));
+                let ios_host = host && (!muted || active || retained);
+                println!("{} {} {} {} {} {} {}", mode, phase, flags, silence as u32,
+                         resume as u32, host as u32, ios_host as u32);
+            }
+        }
+    }
+}
