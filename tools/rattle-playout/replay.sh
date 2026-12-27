@@ -37,7 +37,7 @@ cage /rattle build --unproved --crate-name check --output /work/check \
     check=/in.rt,core,std
 cage /work/check > expected.txt
 echo '769e1507f9f00d75dfa9f259ab3dc5506aa01cd489f5c133549c62c3de6f2414  expected.txt' | sha256sum -c -
-cp "$kit/harness.cc" .
+cp "$kit/harness.cc" "$kit/synthetic.h" "$kit/shared.cc" .
 echo "Baseline"
 rc=0
 bash "$kit/compare.sh" before "$deps" >before.log || rc=$?
@@ -53,3 +53,15 @@ for round in 2 3 4 5; do
     cmp expected.txt actual.txt
 done
 echo "All 1350 cases agree on five consecutive runs."
+for tree in before after; do
+    bash "$kit/build.sh" "$tree" "$deps" shared.cc shared
+    timeout 40 ./shared > "shared-$tree.txt"
+    awk -v tree="$tree" '
+      { muted=$1; early+=$3; expected=muted?185:(tree=="before"?306:666)
+        if($4!=expected || $5!=(tree=="before"?1:2)) bad++
+      }
+      END {
+        print tree,NR,"shared mixer restarts,",early+0,"acknowledged before first pull,",bad+0,"unexpected samples or reads"
+        if(NR!=16 || bad || (tree=="after" && early)) exit 1
+      }' "shared-$tree.txt"
+done

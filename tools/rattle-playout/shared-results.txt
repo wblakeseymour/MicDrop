@@ -1,0 +1,2 @@
+before 16 shared mixer restarts, 16 acknowledged before first pull, 0 unexpected samples or reads
+after 16 shared mixer restarts, 0 acknowledged before first pull, 0 unexpected samples or reads

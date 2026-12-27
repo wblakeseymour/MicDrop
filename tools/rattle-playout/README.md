@@ -36,6 +36,19 @@ bash micdrop-playout/tools/rattle-playout/replay.sh \
 
 The [replay script](replay.sh) works on archived snapshots in a new temporary directory and leaves the results there. The compiler and model run in a separate network namespace with a restricted filesystem view. The Rattle comparison output must match the recorded digest, the old C++ output must reproduce the two mismatch counts and the fixed output must match on all five runs. If namespaces are unavailable use an isolated Linux VM that supports them.
 
+### Two phones on one desktop output
+
+The [shared mixer driver](shared.cc) adds a C++ timing check. A first phone stays enabled and a second one restarts on the same mixer. Both supply the ramp described above. After the first 120 frames the first phone supplies 64 frames alone. At reattachment it should continue at 185. The restarted phone should contribute 481 or silence.
+
+| Second phone | Repeats | Original first sum | Patched first sum | Original decoder reads | Patched decoder reads |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Enabled | 8 | 306 | 666 | 1 | 2 |
+| Muted | 8 | 185 | 185 | 1 | 2 |
+
+The mixer reports its existing revision while the test withholds the new client's first read for a 50 ms observation window. In the [recorded runs](shared-results.txt), the baseline acknowledged the second phone's unchanged mute state early in 16 of 16 trials. The patch did so in zero. The first phone then continued alone at sample 305 in every trial. This is a scheduling observation on a synthetic device. The script requires correct samples, reads and no early acknowledgement on the patch. The baseline timing count is descriptive because an overloaded scheduler can delay the control thread.
+
+The replay writes `shared-before.txt` and `shared-after.txt` with five columns (muted, trial, early acknowledgement, first mixed sample, restarted phone's decoder reads). This additional C++ check is separate from the 1,350 Rattle predictions.
+
 ## Can Mute interrupt a pending Unmute?
 
 The [second Rattle model](phone.rt) checks the phone controls in [#192](https://github.com/maskarauder/MicDrop/pull/192) and [#193](https://github.com/maskarauder/MicDrop/pull/193). A local Mute should remain available when the user wants to silence a pending Unmute in Playing or Recovering. A busy phone should still withhold host controls. Unmute keeps its own restrictions.
