@@ -1,0 +1,21 @@
+box/rattle: OK
+note: this build checks no proof, so no theorem covers it
+expected.txt: OK
+Baseline
+expected 1 1 1 2 481 481 481 actual 1 1 1 1 2 2 2
+expected 1 1 4 2 0 0 0 actual 1 1 4 1 0 0 0
+action 0 cases 225 different 0
+action 1 cases 225 different 180
+action 2 cases 225 different 0
+action 3 cases 225 different 0
+action 4 cases 225 different 105
+action 5 cases 225 different 0
+expected.txt actual.txt differ: byte 21, line 2
+Patched
+action 0 cases 225 different 0
+action 1 cases 225 different 0
+action 2 cases 225 different 0
+action 3 cases 225 different 0
+action 4 cases 225 different 0
+action 5 cases 225 different 0
+All 1350 cases agree on five consecutive runs.

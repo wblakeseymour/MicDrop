@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: MPL-2.0
+// Synthetic stereo decoder, 48 kHz, 480 frames per pull.
+// An output restart starts a new render timeline. Muted callbacks consume the
+// decoder but emit zeros. A changed gate also starts a fresh block.
+#![dialect(Rust)]
+
+fn main() {
+    let sizes = [1u64, 24, 64, 120, 127, 240, 256, 479, 480, 481, 512, 960, 1024, 4799, 4800];
+    for &prefix in sizes.iter() {
+        for &suffix in sizes.iter() {
+            for action in 0u64..6 {
+                // continue, restart, mute, unmute, restart muted, continue muted
+                let silent = action == 2 || action == 4 || action == 5;
+                let consumed = if action == 0 || action == 5 {
+                    prefix
+                } else {
+                    ((prefix + 479) / 480) * 480
+                };
+                let end = consumed + suffix;
+                let pulls = (end + 479) / 480;
+                let first = if silent { 0 } else { consumed + 1 };
+                let last = if silent { 0 } else { end };
+                let sum = (first + last) * suffix / 2;
+                println!("{} {} {} {} {} {} {}", prefix, suffix, action, pulls, first, last, sum);
+            }
+        }
+    }
+}
