@@ -1,0 +1,103 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+:root {
+  color-scheme: dark;
+  --bg: #101516;
+  --line: #364345;
+  --ink: #f2f6f5;
+  --muted: #bececc;
+  --mint: #8ce7c5;
+  --gold: #f5c853;
+  font: 112.5%/1.6 system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+body { margin: auto; width: min(92%, 65rem); overflow-wrap: anywhere; }
+header, footer div, .actions {
+  display: flex;
+  align-items: center;
+  gap: .5rem 1.4rem;
+  flex-wrap: wrap;
+}
+header { justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+a { color: var(--mint); text-underline-offset: .22em; }
+a:hover { color: var(--ink); }
+:focus-visible { outline: .18rem solid var(--gold); outline-offset: .22rem; }
+.skip { position: absolute; left: 4%; top: -12rem; background: var(--bg); padding: .5rem; }
+.skip:focus { top: .5rem; }
+header a, footer a, .actions a { display: inline-block; padding-block: .65rem; }
+.brand { color: var(--ink); font-size: 1.35rem; font-weight: 800; letter-spacing: -.05em; text-decoration: none; }
+.brand span, .kicker, .hero h1 span { color: var(--gold); }
+.kicker { font: 700 .78rem/1.6 ui-monospace, monospace; letter-spacing: .09em; }
+.hero {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0,1.07fr) minmax(0,1fr);
+  gap: 2rem;
+  padding: clamp(2.5rem, 6vw, 5rem) 0;
+}
+h1, h2, h3 { line-height: 1.12; margin: 0; letter-spacing: -.035em; text-wrap: balance; }
+h1 { font-size: clamp(2.4rem, 5.4vw, 4rem); letter-spacing: -.052em; line-height: 1.02; }
+h2 { font-size: clamp(1.7rem, 4vw, 2.35rem); }
+h3 { font-size: 1.25rem; }
+p { margin: .85rem 0; color: var(--muted); max-width: 69ch; }
+b, .lead { color: var(--ink); }
+.lead { font-size: 1.1rem; margin-top: 1.4rem; }
+.trade, .manual, small, figcaption, footer { font-size: .9rem; }
+.actions { margin-top: 1.6rem; }
+.button { background: var(--mint); color: var(--bg); font-weight: 710; padding-inline: 1rem; text-decoration: none; border-radius: .5rem; }
+.button:hover { background: var(--ink); color: var(--bg); }
+figure { margin: 0; min-width: 0; }
+.phones {
+  display: flex;
+  gap: 3%;
+  justify-content: center;
+  align-items: center;
+  padding: .5rem 0;
+  background: radial-gradient(ellipse, #314745, transparent 72%);
+}
+img {
+  display: block;
+  width: 49%;
+  height: auto;
+  border: 3px solid var(--line);
+  border-radius: 1.1rem;
+  box-shadow: 0 .9rem 1.5rem #0005;
+}
+img + img { width: 41%; }
+figcaption { margin: 1rem auto 0; max-width: 42ch; color: var(--muted); text-align: center; }
+.downloads, .walkthrough, .faq, footer { padding: 2.5rem 0; border-top: 1px solid var(--line); }
+.downloads, .walkthrough, .faq { max-width: 49rem; margin: auto; }
+.stores { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .75rem; margin: 1.5rem 0 .8rem; }
+.stores a {
+  padding: 1rem;
+  text-decoration: none;
+  font-weight: 680;
+  background: #182222;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+}
+.stores a:hover { border-color: var(--mint); }
+small { color: var(--muted); display: block; font-size: .82rem; font-weight: 450; }
+ol { padding-inline-start: 1.9rem; margin-block: 2rem; }
+li { padding-inline-start: .45rem; margin-block: 1.8rem; }
+li::marker { color: var(--gold); font-size: 1.25rem; font-weight: 750; }
+aside { border-inline-start: .2rem solid var(--gold); padding: 1.35rem; background: #202424; }
+aside p { margin-bottom: 0; }
+.faq h2 { margin-bottom: 1.5rem; }
+details { border-top: 1px solid var(--line); }
+summary { padding: 1rem 0; cursor: pointer; font-weight: 670; }
+summary::marker { color: var(--mint); }
+details p { margin: 0 0 1.5rem; }
+@media (max-width: 51rem) {
+  body { width: min(90%, 38rem); }
+  .hero, .stores { grid-template-columns: 1fr; }
+  figure { max-width: 28rem; margin-inline: auto; width: 100%; }
+  .stores a { padding: .8rem 1rem; }
+}
+@media (max-width: 24rem) {
+  h1 { font-size: 2.08rem; }
+  img { border-radius: .6rem; }
+  ol { padding-inline-start: 1.35rem; }
+  aside { padding: .85rem; }
+}
