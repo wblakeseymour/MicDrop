@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: NoahSeymour.MicDrop
+PackageVersion: 0.1.8
+PackageLocale: en-US
+Publisher: Noah Seymour
+PublisherUrl: https://github.com/maskarauder
+PublisherSupportUrl: https://github.com/maskarauder/MicDrop/issues
+PackageName: MicDrop
+PackageUrl: https://github.com/maskarauder/MicDrop
+License: MPL-2.0
+LicenseUrl: https://github.com/maskarauder/MicDrop/blob/v0.1.8/LICENSE
+ShortDescription: Stream Windows audio to an iPhone or Android phone over Wi-Fi.
+Description: |-
+  MicDrop is a free Windows 11 x64 host. Keep listening to PC audio through headphones connected to your phone, even when the phone screen is locked. Up to four phones can listen together.
+  Each phone needs the companion app. It requires iOS 17+ or Android 12+ (arm64). The App Store and Google Play versions are separate one-time purchases. Developer builds are available free on GitHub.
+  Optional phone microphone input for Windows apps requires a separate virtual audio cable.
+Moniker: micdrop
+Tags:
+- android
+- audio
+- headphones
+- ios
+- iphone
+- microphone
+- streaming
+- wifi
+ReleaseNotesUrl: https://github.com/maskarauder/MicDrop/releases/tag/v0.1.8
+Documentations:
+- DocumentLabel: Windows setup
+  DocumentUrl: https://github.com/maskarauder/MicDrop/blob/v0.1.8/docs/WINDOWS_INSTALLER.md
+- DocumentLabel: Listen on multiple phones
+  DocumentUrl: https://github.com/maskarauder/MicDrop/blob/v0.1.8/docs/SHARE_PC_AUDIO.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
