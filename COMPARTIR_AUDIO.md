@@ -1,6 +1,6 @@
 # Cómo escuchar el audio de la compu en dos, tres o cuatro celulares por wifi
 
-[English](https://github.com/wblakeseymour/MicDrop/blob/0a6afe93e5ccf17e5c1c2c039d8ef0139bee3a63/docs/SHARE_PC_AUDIO.md) · **Español (Argentina)**
+[English](https://maskarauder.com/guides/share-pc-audio-multiple-phones/) · **Español (Argentina)**
 
 ¿Quieren ver una peli sin despertar a nadie? Si vos tenés un iPhone y la otra
 persona tiene un Android, cada uno puede usar sus propios auriculares y elegir
@@ -52,7 +52,7 @@ y los enlaces de vinculación en privado.
 
 Para comprobar que los podés manejar por separado, seleccioná el segundo
 celu en la compu y hacé clic en **Deafen**. El primero tiene que seguir
-sonando. Desactivá **Deafen** y fijate si vuelve el audio al segundo. Si
+sonando. Hacé clic en **Undeafen** y fijate si vuelve el audio al segundo. Si
 son tres o cuatro, repetí el procedimiento con cada celu. La próxima vez,
 tocá **Reconnect** en los que ya estén vinculados.
 
