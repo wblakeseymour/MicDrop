@@ -33,7 +33,7 @@ are also available.
 
 **0:04** Coffee break? Keep listening. Follow a tutorial over home Wi-Fi with your phone locked.
 
-**0:08** Listen only. Leave the mic off. Both iPhone and Android show **Listen · On** and **Mic · Off**. Scan the PC’s QR. Tap **Connect**. Approve only if both IDs match.
+**0:08** Listen only. Leave the mic off. Both iPhone and Android show **Listen · On** and **Mic · Off**. Scan the pairing QR. Tap **Connect**. Approve only if both IDs match.
 
 **0:14** One PC. Up to four phones. Each listener controls the volume on their own phone.
 
@@ -70,7 +70,7 @@ de iPhone y Android son de versiones de prueba. Las otras escenas son ilustracio
 
 **0:04** ¿Un cafecito? Seguí escuchando. Seguí el tutorial por Wi-Fi con la pantalla bloqueada.
 
-**0:08** ¿Solo escuchás? Dejá el mic apagado. En iPhone y Android se ven **Listen · On** y **Mic · Off**. Escaneá el QR de la PC. Tocá **Connect**. Aprobá solo si los ID coinciden.
+**0:08** ¿Solo escuchás? Dejá el mic apagado. En iPhone y Android se ven **Listen · On** y **Mic · Off**. Escaneá el QR de vinculación. Tocá **Connect**. Aprobá solo si los ID coinciden.
 
 **0:14** Una compu. Hasta cuatro celus. Cada persona maneja el volumen desde su celu.
 
