@@ -1,6 +1,6 @@
 # MicDrop | PC audio on your phone
 
-[Get the free Windows app](https://github.com/maskarauder/MicDrop/releases/latest) · [Google Play](https://play.google.com/store/apps/details?id=com.maskarauder.micdrop) · [App Store](https://apps.apple.com/us/app/micdrop-audio/id6834570593)
+[Free Windows 11 x64 installer](https://github.com/maskarauder/MicDrop/releases/download/v0.1.8/MicDrop-0.1.8-windows-x64-setup.exe) · [Google Play](https://play.google.com/store/apps/details?id=com.maskarauder.micdrop) · [App Store](https://apps.apple.com/app/id6834570593) · [Setup in 39 languages](https://github.com/wblakeseymour/MicDrop/tree/6d62f5a6d1516ce6765d3ee09b20b2d7d2782ed9)
 
 **Leave your earbuds paired to your phone.** Play a tutorial on your Windows 11 PC.
 MicDrop sends the sound over your home network, so you can lock your phone and keep
@@ -8,13 +8,16 @@ listening in the next room. The PC must stay awake. Up to four people can listen
 through their own phones. Each controls their own volume. Playback timing can vary,
 and the computer speakers can still play.
 
-Use the **PDF** for tappable links or the **image** for a post. Scan the store codes
+Watch a **24-second video** or open the **PDF** for tappable links. The videos
+are silent, with on-screen text. The iPhone and Android controls come from test
+builds. The other scenes are illustrations. Scan the store codes
 with the phone camera. To pair, scan the private code from **Phones → Pair a phone**
 inside MicDrop. Approve only if the request IDs match.
-[See the four setup steps](https://github.com/maskarauder/MicDrop#setup-in-4-steps).
+[See the four setup steps](https://github.com/wblakeseymour/MicDrop/blob/6d62f5a6d1516ce6765d3ee09b20b2d7d2782ed9/guides/en.md).
 
 | English (US) | Español rioplatense (Argentina) |
 | --- | --- |
+| [Download the vertical video (MP4)](MicDrop-US.mp4?raw=true) | [Bajá el video vertical (MP4)](MicDrop-AR.mp4?raw=true) |
 | [![Windows audio over Wi-Fi with Android and iPhone store codes](MicDrop-US.png)](MicDrop-US.png) | [![Audio de la compu al celu por Wi-Fi, con los códigos de las dos tiendas](MicDrop-AR.png)](MicDrop-AR.png) |
 | [Open PDF](MicDrop-US.pdf) · [Open image](MicDrop-US.png) | [Abrí el PDF](MicDrop-AR.pdf) · [Abrí la imagen](MicDrop-AR.png) |
 
@@ -22,6 +25,21 @@ The desktop app is free on Windows 11 x64. The phone apps are one-time purchases
 on their respective stores. Check the price shown in your region. The controls
 are in English. [Free developer builds](https://github.com/maskarauder/MicDrop/releases/latest)
 are also available.
+
+<details>
+<summary>English video transcript</summary>
+
+**0:00** Your PC audio on your phone. Keep your earbuds connected to your phone.
+
+**0:04** Coffee break? Keep listening. Follow a tutorial over home Wi-Fi with your phone locked.
+
+**0:08** Listen only. Leave the mic off. Both iPhone and Android show **Listen · On** and **Mic · Off**. Scan the PC’s QR. Tap **Connect**. Approve only if both IDs match.
+
+**0:14** One PC. Up to four phones. Each listener controls the volume on their own phone.
+
+**0:18** Free PC app. Paid store apps. Windows 11 x64, Android 12+ arm64 or iOS 17+. One-time purchase per store. Google Play and App Store. [MicDrop](https://maskarauder.com/micdrop/).
+
+</details>
 
 ## Escuchá la compu en el celu
 
@@ -31,7 +49,7 @@ pantalla del celu bloqueada. La compu tiene que seguir encendida y sin suspender
 Pueden escuchar hasta cuatro personas, cada una con su propio volumen. Puede haber
 algo de desfase entre los celus y los parlantes de la compu pueden seguir sonando.
 
-Bajá [la app gratis para Windows 11 x64](https://github.com/maskarauder/MicDrop/releases/latest).
+Bajá [la app gratis para Windows 11 x64](https://github.com/maskarauder/MicDrop/releases/download/v0.1.8/MicDrop-0.1.8-windows-x64-setup.exe).
 Para el celu, elegí [Google Play](https://play.google.com/store/apps/details?id=com.maskarauder.micdrop)
 o [App Store Argentina](https://apps.apple.com/ar/app/micdrop-audio/id6834570593).
 Es un pago único por tienda. Fijate cuánto sale antes de comprar. Los controles
@@ -40,7 +58,25 @@ están en inglés.
 Escaneá el código de la tienda con la cámara del celu. Para vincularlo, abrí
 **Phones → Pair a phone** en la compu y escaneá ese código privado desde MicDrop.
 Aprobá la solicitud solo si los identificadores coinciden.
-[Guía paso a paso](https://github.com/maskarauder/MicDrop/blob/main/docs/es-AR/ESCUCHAR_LA_COMPU.md)
+[Guía paso a paso](https://github.com/wblakeseymour/MicDrop/blob/6d62f5a6d1516ce6765d3ee09b20b2d7d2782ed9/guides/es-AR.md)
+
+El video dura 24 segundos y tiene texto en pantalla, sin sonido. Los controles
+de iPhone y Android son de versiones de prueba. Las otras escenas son ilustraciones.
+
+<details>
+<summary>Transcripción del video en español rioplatense</summary>
+
+**0:00** Tu compu suena en el celu. Dejá los auriculares conectados al celu.
+
+**0:04** ¿Un cafecito? Seguí escuchando. Seguí el tutorial por Wi-Fi con la pantalla bloqueada.
+
+**0:08** ¿Solo escuchás? Dejá el mic apagado. En iPhone y Android se ven **Listen · On** y **Mic · Off**. Escaneá el QR de la PC. Tocá **Connect**. Aprobá solo si los ID coinciden.
+
+**0:14** Una compu. Hasta cuatro celus. Cada persona maneja el volumen desde su celu.
+
+**0:18** Gratis en la compu. Pago en la tienda. Windows 11 x64, Android 12+ arm64 o iOS 17+. Un pago por tienda. Google Play y App Store. [MicDrop](https://maskarauder.com/micdrop/).
+
+</details>
 
 *Precios consultados el 28 de diciembre de 2026. En la imagen para Argentina
 figura el precio del App Store. Consultá el precio de Android en Google Play.*
