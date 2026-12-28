@@ -1,0 +1,18 @@
+MicDrop — license and source information
+
+SPDX-License-Identifier: MPL-2.0
+
+Unless a file or its accompanying notices state otherwise, all first-party
+MicDrop files in this repository are covered by the Mozilla Public License,
+version 2.0. This includes application and native code, services, tests, build
+and deployment scripts, configuration, and documentation. The following notice
+applies to those files:
+
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+The complete license is included in LICENSE.
+
+These community guides adapt MicDrop’s setup instructions and localized descriptions.
+Source links are in README.md. No application or installer is included.

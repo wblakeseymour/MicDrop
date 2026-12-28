@@ -1,0 +1,69 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+:root {
+  color-scheme: dark;
+  --paper: #161c22;
+  --panel: #202931;
+  --line: #46515b;
+  --ink: #f8f5ee;
+  --soft: #c4d0da;
+  --gold: #f3cf72;
+  --reverse: #161c22;
+  font: 100%/1.64 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+* { box-sizing: border-box }
+body { margin: 0; overflow-wrap: anywhere }
+main { width: min(100% - 2.25rem, 47rem); margin: auto; padding-block-end: 3rem }
+main:has(.languages) { width: min(100% - 2.25rem, 65rem) }
+main:has(.languages) p { max-width: 44rem }
+header { display: flex; align-items: center; gap: .65rem; border-bottom: 1px solid var(--line); padding: .9rem 0 }
+header a { display: inline-flex; align-items: center; gap: .58rem; color: var(--ink);
+  font-size: 1.28rem; font-weight: 780; letter-spacing: -.035em; text-decoration: none }
+header a::before { content: ""; width: 4px; height: 1.55rem; background: #d4ac45; border-radius: 2px;
+  box-shadow: -6px 0 0 -1px #d4ac45, 6px 0 0 -1px #d4ac45; margin: 0 .42rem }
+header span { font-variant-numeric: tabular-nums; margin-left: auto; font-size: .94rem; color: var(--soft) }
+h1, h2 { line-height: 1.24; text-wrap: balance }
+h1 { font-size: clamp(1.75rem, 4.3vw, 2.8rem); margin: .7em 0 .36em }
+h2 { font-size: 1.45rem; margin-top: 1.6em }
+p { font-size: 1.075rem; margin: .85rem 0 }
+a { color: var(--gold); text-underline-offset: .18em }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px }
+strong { font-weight: 700; color: var(--ink) }
+.intro, .cost, .back { color: var(--soft) }
+.back { margin-block-end: .4rem }
+.back a, header a, main > ul a { padding-block: .52rem; display: inline-flex; min-height: 44px }
+.back + h1 { margin-top: .2em }
+.cost { font-size: 1rem }
+.stores, .languages { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem),1fr)) }
+.stores a, .languages a { display: flex; align-items: center; color: var(--ink);
+  background: var(--panel); border: 1px solid var(--line); border-radius: .65rem;
+  line-height: 1.4; padding: .8rem 1rem; font-weight: 620; text-decoration: none; min-height: 3rem }
+.stores a { justify-content: center; text-align: center; text-wrap: balance }
+.stores a:first-child { background: var(--gold); color: var(--reverse); border-color: var(--gold) }
+.stores a:hover, .languages a:hover { border-color: var(--gold); text-decoration: underline }
+.languages { list-style: none; padding: 0; grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)) }
+.languages a { height: 100%; align-items: flex-start; flex-direction: column; gap: .12rem; font-weight: 400; color: var(--soft) }
+.languages a strong { color: var(--gold); font-weight: 670; font-size: 1.12rem }
+.languages a span { font-size: .98rem; line-height: 1.55 }
+.steps { padding: 0; margin: 1.65rem 0 1rem; font-size: 1.08rem; list-style: decimal inside }
+.steps li { padding: 1.05rem 0; border-top: 1px solid var(--line) }
+.steps li::marker { color: var(--gold); font-weight: 800; font-variant-numeric: tabular-nums }
+.steps li p { margin: .75rem 0 0; color: var(--soft) }
+.hint, .consent { background: var(--panel); padding: .88rem 1rem; border-inline-start: 4px solid var(--gold) }
+details { margin: 1.65rem 0; border-block: 1px solid var(--line) }
+summary { color: var(--gold); font-weight: 690; font-size: 1.18rem; padding-block: .95rem; cursor: pointer }
+main > p:last-child { font-size: 1rem; color: var(--soft); margin-top: 1.55rem }
+.related a, main > p:last-child a { display: inline-block; min-height: 44px; padding-block: .52rem; max-width: 100% }
+@media (prefers-color-scheme: light), print {
+  :root { color-scheme: light; --paper: #fffdf8; --ink: #161c22; --soft: #3d4956; --panel: #f7f3e8;
+    --line: #ccc6b8; --gold: #775200; --reverse: #fff }
+}
+@media print {
+  main { width: 100%; max-width: none }
+  summary, h1 { break-after: avoid }
+  .steps li, .hint, .languages a, .consent { break-inside: avoid }
+  .stores a:first-child { background: none; color: var(--ink) }
+  .stores, .languages { grid-template-columns: repeat(2,1fr) }
+  details::details-content { display: block; content-visibility: visible }
+}
