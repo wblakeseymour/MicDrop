@@ -42,17 +42,18 @@ your laptop mic. Try this with one phone and your call and streaming apps
 closed. Your voice goes to the PC during the check. You can leave Record off.
 
 1. Finish listening first. **Stop host** disconnects all phones. Follow the
-   [Windows cable setup](https://github.com/wblakeseymour/MicDrop/blob/1452e41c4c14c654a8a31ff0bbaa0f871e8637bb/docs/VIRTUAL_AUDIO_CABLE.md#windows-11).
+   [Windows cable setup](https://github.com/wblakeseymour/MicDrop/blob/2f29d03f6149179e104eaea2af32a1317dabe4bd/docs/VIRTUAL_AUDIO_CABLE.md#windows-11).
    With VB-CABLE, MicDrop sends to **CABLE Input**. Under **Audio setup** in
    Audacity, choose **CABLE Output** for recording and headphones for playback.
 2. In Audacity 4, click the toolbar microphone. Enable **Show mic metering when
    not recording** and leave input monitoring off. In 3.7, right-click the
    recording meter and choose **Enable Silent Monitoring**. Keep audible
-   monitoring off. [See both menus and troubleshooting steps](https://github.com/wblakeseymour/MicDrop/blob/1452e41c4c14c654a8a31ff0bbaa0f871e8637bb/docs/VIRTUAL_AUDIO_CABLE.md#check-your-phone-mic-in-audacity-without-recording).
+   monitoring off. [See both menus and troubleshooting steps](https://github.com/wblakeseymour/MicDrop/blob/2f29d03f6149179e104eaea2af32a1317dabe4bd/docs/VIRTUAL_AUDIO_CABLE.md#check-your-phone-mic-in-audacity-without-recording).
 3. On your phone, enable **Send microphone**, turn **Play desktop audio** off
-   and tap **Reconnect**. Allow access if prompted. Count aloud and tap **Mute**,
-   **Unmute**, then **Stop**. Watch the moving bars. They should drop, return
-   and drop again. Restore your previous settings when you're done.
+   and tap **Reconnect**. Allow access if prompted. Count aloud with MicDrop
+   open. Turn **Send microphone** off. Once the switch is available again,
+   turn it on. Tap **Stop**. The bars should fall, return and fall again.
+   Restore your previous settings, including the mic choice on your phone.
 
 ## Optional voice notes in OBS
 

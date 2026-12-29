@@ -12,6 +12,10 @@ and the computer speakers can still play.
 or [check which mic Audacity hears](podcast.md#check-which-microphone-audacity-hears)
 before recording. You can also send the phone mic to OBS for a voice note.
 
+**Headphones with no mic?** [Use your phone as the mic in Google Meet](meet.md).
+Keep your camera and headphones on the PC. Check the sound before joining.
+This setup needs a separate virtual audio cable.
+
 Watch a **24-second video** or open the **PDF** for tappable links. The videos
 are silent, with on-screen text. The iPhone and Android controls come from test
 builds. The other scenes are illustrations. Scan the store codes
@@ -56,6 +60,10 @@ algo de desfase entre los celus y los parlantes de la compu pueden seguir sonand
 **¿Estás editando un pódcast?** [Probá la mezcla con dos pares de auriculares](mezcla-es-AR.md)
 o [fijate qué micrófono toma Audacity](mezcla-es-AR.md#prueba-de-mic-en-audacity)
 antes de grabar. También podés usar el micrófono del celu para una nota de voz en OBS.
+
+**¿Tus auriculares no tienen micrófono?** [Usá el micrófono del celu en Google Meet](meet-es-AR.md).
+Dejá la cámara y los auriculares en la compu. Probá el sonido antes de entrar.
+Para esto necesitás instalar un cable de audio virtual aparte.
 
 Bajá [la app gratis para Windows 11 x64](https://github.com/maskarauder/MicDrop/releases/download/v0.1.8/MicDrop-0.1.8-windows-x64-setup.exe).
 Para el celu, elegí [Google Play](https://play.google.com/store/apps/details?id=com.maskarauder.micdrop)

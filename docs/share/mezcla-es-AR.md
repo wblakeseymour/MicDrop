@@ -58,10 +58,11 @@ durante la prueba. Podés hacerla sin grabar.
    y elegí **Habilitar monitorización silenciosa**. En ambas versiones, dejá
    desactivada la opción de escucharte para evitar el acople.
 3. En el celu, activá **Send microphone**, desactivá **Play desktop audio**
-   y tocá **Reconnect**. Dale permiso a la app si te lo pide. Contá en voz
-   alta y tocá **Mute**, **Unmute** y después **Stop**. Las barras deberían
-   bajar, volver a subir y bajar otra vez. Cuando termines, dejá las opciones
-   como estaban antes de la prueba.
+   y tocá **Reconnect**. Dale permiso a la app si te lo pide. Con MicDrop
+   abierto, contá en voz alta y desactivá **Send microphone**. Cuando se
+   habilite la opción, volvé a activarla. Después tocá **Stop**. Las barras
+   deberían bajar, volver a subir y bajar otra vez. Dejá las opciones como
+   estaban antes de la prueba, incluido el micrófono del celu.
 
 ## Si querés grabar una nota de voz en OBS
 
