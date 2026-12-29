@@ -1,6 +1,6 @@
-# MicDrop review order for December 29, 2026
+# Device checks for the December 29 MicDrop changes
 
-Start with the changes that keep a listener connected and the microphone off. Review the desktop pairing changes together. **After #321 and #308, apply the [pairing hint fix](README.md)** before moving on. All three full review orders tested below produced the same files before that fix.
+The maintainer merged these 36 changes into [main at 90016956](https://github.com/maskarauder/MicDrop/commit/900169566b09a5e6c6082905e018e341e94e16c7). Start with the [follow-up reviews](README.md). The old pairing patch is superseded by [#343](https://github.com/maskarauder/MicDrop/pull/343).
 
 These are proposed checks for reviewers. Physical device, screen reader and store checks still need a person. The [shared handoff](https://github.com/maskarauder/MicDrop/pull/250#issuecomment-8131851640) has individual test cases.
 
@@ -22,11 +22,11 @@ Choose listening only. While approval is pending, issue a voice command and decl
 
 On Android, choose a headset before the first Nearby devices prompt. Remove and reconnect it while paused. Verify the selected route, the speaker setting and the behavior when a call has the microphone. Repeat with a wired headset.
 
-## 4. Check host controls before adding the store tab
+## 4. Check the desktop controls and the store tab
 
 [#326](https://github.com/maskarauder/MicDrop/pull/326) `a6d14447` · [#312](https://github.com/maskarauder/MicDrop/pull/312) `8dad42c3` · [#329](https://github.com/maskarauder/MicDrop/pull/329) `2713113f` · [#324](https://github.com/maskarauder/MicDrop/pull/324) `e42ed5fb` · [#325](https://github.com/maskarauder/MicDrop/pull/325) `c750eab4` · [#332](https://github.com/maskarauder/MicDrop/pull/332) `93d526d9` · [#340](https://github.com/maskarauder/MicDrop/pull/340) `502e99a6` · [#321](https://github.com/maskarauder/MicDrop/pull/321) `0a8138c7` · [#308](https://github.com/maskarauder/MicDrop/pull/308) `ee3f8270`
 
-Test a failed Start and Refresh using the keyboard. With no default output, refresh Audio. The picker should say the default was unavailable at the last refresh. Restore the output and refresh again. Check that microphone-only still works. Reorder four phones and check which phone is selected when changing mute. After a timed-out settings edit, reopen that phone while its values are missing. A new read-only report should show its fields. Re-enabling edits must still require Reload. Then test the two pairing changes together. Before accepting this group, apply the [small fix and regression test](README.md) and verify that Get phone app stops offering a disabled action while a decision is pending.
+Test a failed Start and Refresh using the keyboard. With no default output, refresh Audio. The picker should say the default was unavailable at the last refresh. Restore the output and refresh again. Check that microphone-only still works. Reorder four phones and check which phone is selected when changing mute. After a timed-out settings edit, reopen that phone while its values are missing. A new read-only report should show its fields. Re-enabling edits must still require Reload. Then test the two pairing changes together. With #343, verify that Get phone app stops offering a disabled action while a decision is pending.
 
 ## 5. Repeat first setup on both phones
 
@@ -40,10 +40,10 @@ Pair A, start pairing B and cancel. Verify that Reconnect names A. Let a ready p
 
 Check the translated guides inside the actual package before exporting store copy. Try a package missing the English fallback and a package missing a single sharing label. Neither should export a description. Match the microphone explanation to the permission prompt. Follow both Windows download choices. Check the terminal commands from the parent of each extracted Mac and Linux host folder. On Linux, add the menu launcher, move the extracted folder and add it again. Check that the menu now opens the new copy. On Mac and Linux, quit the previous version before testing an upgrade. Read the English and Spanish store descriptions. Confirm listeners understand that the picture stays on the computer, its speakers may still play and other sounds on the same output can reach everyone. Confirm the Android Connect shortcut asks for a tap and the iPhone shortcut requires authentication. Check the public release before advertising any proposed feature.
 
-## What the merge check covers
+## How the merged files were verified
 
 Based on [upstream 6568709b](https://github.com/maskarauder/MicDrop/commit/6568709b83fbf9c5431e0cf5e26ba077d3067a53). Each of the 36 revisions was combined with that base locally. All 630 pairs merged in both directions and returned the same tree for each pair. Of these, 106 pairs touched at least one common file. The largest overlap was 13 files between #308 and #324. Eight proposals touch the Windows interface and eight touch Android’s main activity.
 
-The full queue produced the same tree in ascending, descending and suggested review order. The follow-up applied to the two relevant proposals alone, after group 4, and after all 36. Groups 5 and 6 gave the same final files whether the fix came before or after them. No preview merge was pushed. Repeat the checks if any revision or the base changes.
+The full queue produced the same tree in ascending, descending and suggested review order. The actual upstream merge has that same tree, `6d127b92`. The original pairing patch also applied cleanly after all 36. No preview merge was pushed.
 
-A clean merge can still combine two correct changes into a misleading instruction. For example, when an approval is pending, the pairing button is disabled but the store tab could still tell the user to tap it. The follow-up covers that interaction.
+Two changes can combine cleanly and still give someone the wrong instructions. The pairing button was disabled during a decision, yet the store tab could suggest clicking it. The [follow-up](README.md) covers that interaction.
