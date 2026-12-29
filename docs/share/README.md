@@ -8,6 +8,9 @@ listening in the next room. The PC must stay awake. Up to four people can listen
 through their own phones. Each controls their own volume. Playback timing can vary,
 and the computer speakers can still play.
 
+**Waiting for a video to export?** [Hear the Adobe Media Encoder chime on your phone](media-encoder.md).
+Try one short clip with the phone locked before you leave the room. Keep the mic off.
+
 **Editing a podcast?** [Check the mix on two sets of earbuds](podcast.md)
 or [check which mic Audacity hears](podcast.md#check-which-microphone-audacity-hears)
 before recording. You can also send the phone mic to OBS for a voice note.
@@ -60,6 +63,9 @@ dejá el tutorial en la compu y seguí escuchando en la cocina, incluso con la
 pantalla del celu bloqueada. La compu tiene que seguir encendida y sin suspenderse.
 Pueden escuchar hasta cuatro personas, cada una con su propio volumen. Puede haber
 algo de desfase entre los celus y los parlantes de la compu pueden seguir sonando.
+
+**¿Estás esperando que termine de exportarse un video?** [Escuchá el aviso de Adobe Media Encoder en el celu](media-encoder-es-AR.md).
+Probá primero con un video corto y la pantalla bloqueada. Dejá el mic apagado.
 
 **¿Estás editando un pódcast?** [Probá la mezcla con dos pares de auriculares](mezcla-es-AR.md)
 o [fijate qué micrófono toma Audacity](mezcla-es-AR.md#prueba-de-mic-en-audacity)
