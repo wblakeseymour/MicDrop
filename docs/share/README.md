@@ -16,6 +16,10 @@ before recording. You can also send the phone mic to OBS for a voice note.
 Keep your camera and headphones on the PC. Check the sound before joining.
 This setup needs a separate virtual audio cable.
 
+**Headset mic broken?** [Test your phone mic in Steam voice chat](steam.md).
+Keep game sound on the PC and check which mic Steam hears before joining.
+You’ll need a separate virtual audio cable for this setup too.
+
 Watch a **24-second video** or open the **PDF** for tappable links. The videos
 are silent, with on-screen text. The iPhone and Android controls come from test
 builds. The other scenes are illustrations. Scan the store codes
@@ -64,6 +68,10 @@ antes de grabar. También podés usar el micrófono del celu para una nota de vo
 **¿Tus auriculares no tienen micrófono?** [Usá el micrófono del celu en Google Meet](meet-es-AR.md).
 Dejá la cámara y los auriculares en la compu. Probá el sonido antes de entrar.
 Para esto necesitás instalar un cable de audio virtual aparte.
+
+**¿Se rompió el micrófono de los auriculares?** [Probá el del celu en el chat de voz de Steam](steam-es-AR.md).
+Seguí escuchando el juego en la compu y fijate qué micrófono toma Steam
+antes de entrar al chat. Para esto también necesitás un cable de audio virtual.
 
 Bajá [la app gratis para Windows 11 x64](https://github.com/maskarauder/MicDrop/releases/download/v0.1.8/MicDrop-0.1.8-windows-x64-setup.exe).
 Para el celu, elegí [Google Play](https://play.google.com/store/apps/details?id=com.maskarauder.micdrop)
