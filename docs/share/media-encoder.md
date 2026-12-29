@@ -23,14 +23,15 @@ works without a virtual cable or microphone permission.
 1. **Pick the output you just heard.** If you need to change a running host,
    warn other listeners first. **Stop host** disconnects everyone. In MicDrop
    on the PC, choose the output under **Audio → Desktop audio source**.
-   In **Connection**, select your home
-   **LAN adapter**. Click **Save settings**, then **Start host**.
+   In **Connection**, select your home **LAN adapter**. Click **Save settings**,
+   then **Start host**. If Windows asks for network access, follow the
+   [Windows setup guide](https://github.com/maskarauder/MicDrop/blob/v0.1.8/docs/WINDOWS_DESKTOP.md#start-without-a-console).
 2. **Connect over home Wi-Fi.** The PC can use Ethernet. If the phone is
-   already streaming, tap **Stop** first. Turn on **Play desktop audio** and
-   leave **Send microphone** off. Allow local network access on iPhone.
+   already streaming, tap **Stop** first. Turn on **Audio output → Play desktop audio**
+   and leave **Microphone → Send microphone** off. Allow local network access on iPhone.
    For a saved PC, tap **Reconnect**. For a new phone, choose **Phones → Pair a phone**
-   on the PC. On the phone, tap **Scan pairing QR**, scan the private code and
-   tap **Connect**. Approve on the PC only if the IDs match. If paired but
+   on the PC. On the phone, tap **Connection setup → Scan pairing QR**. Scan the private
+   code and tap **Connect**. Approve on the PC only if the IDs match. If paired but
    idle, tap **Reconnect**.
 3. **Try a second short export.** Start with the phone volume low. Lock the
    phone and listen in the next room. If you hear the chime, try your long

@@ -25,16 +25,18 @@ Para escuchar no necesitás un cable virtual ni dar permiso para usar el micróf
 1. **Elegí la salida por la que escuchaste el aviso.** Si tenés que cambiarla,
    avisales a los demás antes de tocar **Stop host** porque se van a desconectar.
    En MicDrop, en la compu, elegí la salida en **Audio → Desktop audio source**.
-   En **Connection**, elegí el
-   **LAN adapter** de tu red de casa. Hacé clic en **Save settings** y después
-   en **Start host**.
+   En **Connection**, elegí el **LAN adapter** de tu red de casa. Hacé clic en
+   **Save settings** y después en **Start host**. Si Windows pide acceso a la red,
+   seguí los pasos de la [guía de Windows](https://github.com/maskarauder/MicDrop/blob/v0.1.8/docs/WINDOWS_DESKTOP.md#start-without-a-console) (en inglés).
 2. **Conectá el celu al Wi-Fi de casa.** La compu puede estar conectada por
-   Ethernet. Si el celu ya está conectado a MicDrop, primero tocá **Stop**. Activá
-   **Play desktop audio** y dejá **Send microphone** desactivado. En iPhone,
+   Ethernet. Si el celu ya está conectado a MicDrop, primero tocá **Stop**.
+   Activá **Audio output → Play desktop audio** y dejá desactivada la opción
+   **Microphone → Send microphone**. En iPhone,
    permití el acceso a la red local. Si ya guardaste la compu, tocá
    **Reconnect**. Si es la primera vez, abrí **Phones → Pair a phone** en
-   la compu. En el celu, tocá **Scan pairing QR**, escaneá el código privado
-   y tocá **Connect**. Aprobá en la compu solo si los identificadores coinciden.
+   la compu. En el celu, tocá **Connection setup → Scan pairing QR**.
+   Escaneá el código privado y tocá **Connect**. Aprobá en la compu solo si
+   los identificadores coinciden.
    Si se vinculó pero no se conectó, tocá **Reconnect**.
 3. **Exportá otro video corto.** Empezá con el volumen del celu bajo.
    Bloqueá la pantalla y escuchá desde otra habitación. Si escuchás el aviso,
