@@ -8,6 +8,9 @@ listening in the next room. The PC must stay awake. Up to four people can listen
 through their own phones. Each controls their own volume. Playback timing can vary,
 and the computer speakers can still play.
 
+**Editing a podcast?** [Check the mix on two sets of earbuds](podcast.md)
+and see how to route a phone mic into OBS for a voice note.
+
 Watch a **24-second video** or open the **PDF** for tappable links. The videos
 are silent, with on-screen text. The iPhone and Android controls come from test
 builds. The other scenes are illustrations. Scan the store codes
@@ -48,6 +51,9 @@ dejá el tutorial en la compu y seguí escuchando en la cocina, incluso con la
 pantalla del celu bloqueada. La compu tiene que seguir encendida y sin suspenderse.
 Pueden escuchar hasta cuatro personas, cada una con su propio volumen. Puede haber
 algo de desfase entre los celus y los parlantes de la compu pueden seguir sonando.
+
+**¿Estás editando un pódcast?** [Probá la mezcla con dos pares de auriculares](mezcla-es-AR.md)
+y aprendé a grabar una nota de voz en OBS con el micrófono del celu.
 
 Bajá [la app gratis para Windows 11 x64](https://github.com/maskarauder/MicDrop/releases/download/v0.1.8/MicDrop-0.1.8-windows-x64-setup.exe).
 Para el celu, elegí [Google Play](https://play.google.com/store/apps/details?id=com.maskarauder.micdrop)
