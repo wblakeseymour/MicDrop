@@ -30,7 +30,7 @@ escucharte en Windows.
 1. **Prepará la compu.** Cerrá las apps que puedan usar el micrófono.
    Si necesitás parar el servidor para cambiar de dispositivo, avisá antes
    de tocar **Stop host**. Se desconectan todos. Buscá «Usá el celu como
-   micrófono» en la [guía para Windows](https://github.com/wblakeseymour/MicDrop/blob/6d62f5a6d1516ce6765d3ee09b20b2d7d2782ed9/guides/es-AR.md).
+   micrófono» en la [guía para Windows](https://github.com/wblakeseymour/MicDrop/blob/370239715956266b7999acf8b11437a350637038/guides/es-AR.md).
    En **Audio**, hacé clic en **Refresh devices**. Elegí los auriculares en
    **Desktop audio source** y el destino de la tabla para el micrófono.
    En **Connection → LAN adapter**, elegí tu red. Hacé clic en **Save settings**

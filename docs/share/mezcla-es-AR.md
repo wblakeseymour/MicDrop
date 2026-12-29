@@ -49,7 +49,7 @@ llamadas y de streaming. Probá con un solo celu. Tu voz llega a la compu
 durante la prueba. Podés hacerla sin grabar.
 
 1. Avisales a quienes estén escuchando. **Stop host** desconecta a todos.
-   Seguí los [pasos para configurar el cable](https://github.com/wblakeseymour/MicDrop/blob/6d62f5a6d1516ce6765d3ee09b20b2d7d2782ed9/guides/es-AR.md).
+   Seguí los [pasos para configurar el cable](https://github.com/wblakeseymour/MicDrop/blob/370239715956266b7999acf8b11437a350637038/guides/es-AR.md).
    Si usás VB-CABLE, MicDrop envía tu voz a **CABLE Input**. En
    **Configuración de audio** de Audacity (**Conf. audio** en 3.7), elegí
    **CABLE Output** para grabar y los auriculares para reproducir.
@@ -79,4 +79,4 @@ grabar. Cuando termines, tocá **Stop** en el celu. La grabación la hace OBS.
 Las voces de los celus que tienen el micrófono activo llegan en una sola mezcla.
 No vas a tener una pista separada por persona.
 
-[Guía de conexión en español rioplatense](https://github.com/wblakeseymour/MicDrop/blob/6d62f5a6d1516ce6765d3ee09b20b2d7d2782ed9/guides/es-AR.md) · [Video y fichas](README.md)
+[Guía de conexión en español rioplatense](https://github.com/wblakeseymour/MicDrop/blob/370239715956266b7999acf8b11437a350637038/guides/es-AR.md) · [Video y fichas](README.md)

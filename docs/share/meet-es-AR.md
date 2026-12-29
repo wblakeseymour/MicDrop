@@ -26,7 +26,7 @@ virtual aparte. Si solo querés entrar por teléfono, fijate si podés usar la
 
 1. **Prepará la compu.** Cerrá las otras apps que usen el micrófono. Si el
    servidor está activo, avisá antes de tocar **Stop host**. Se desconectan
-   todos. Seguí los [pasos para configurar el cable](https://github.com/wblakeseymour/MicDrop/blob/6d62f5a6d1516ce6765d3ee09b20b2d7d2782ed9/guides/es-AR.md).
+   todos. Seguí los [pasos para configurar el cable](https://github.com/wblakeseymour/MicDrop/blob/370239715956266b7999acf8b11437a350637038/guides/es-AR.md).
    Con VB-CABLE, tocá **Refresh devices** y usá la tabla de arriba. Elegí
    los auriculares como salida en Windows y en **Desktop audio source**.
    Dejá desactivada la opción de escucharte. En **Connection → LAN adapter**, elegí

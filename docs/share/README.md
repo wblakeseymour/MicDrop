@@ -1,6 +1,6 @@
 # MicDrop | PC audio on your phone
 
-[Free Windows 11 x64 installer](https://github.com/maskarauder/MicDrop/releases/download/v0.1.8/MicDrop-0.1.8-windows-x64-setup.exe) · [Google Play](https://play.google.com/store/apps/details?id=com.maskarauder.micdrop) · [App Store](https://apps.apple.com/app/id6834570593) · [Setup in 39 languages](https://github.com/wblakeseymour/MicDrop/tree/6d62f5a6d1516ce6765d3ee09b20b2d7d2782ed9)
+[Free Windows 11 x64 installer](https://github.com/maskarauder/MicDrop/releases/download/v0.1.8/MicDrop-0.1.8-windows-x64-setup.exe) · [Google Play](https://play.google.com/store/apps/details?id=com.maskarauder.micdrop) · [App Store](https://apps.apple.com/app/id6834570593) · [Setup in 39 languages](https://github.com/wblakeseymour/MicDrop/tree/370239715956266b7999acf8b11437a350637038)
 
 **Leave your earbuds paired to your phone.** Play a tutorial on your Windows 11 PC.
 MicDrop sends the sound over your home network, so you can lock your phone and keep
@@ -26,9 +26,14 @@ You’ll need a separate virtual audio cable for this setup too.
 Watch a **24-second video** or open the **PDF** for tappable links. The videos
 are silent, with on-screen text. The iPhone and Android controls come from test
 builds. The other scenes are illustrations. Scan the store codes
-with the phone camera. To pair, scan the private code from **Phones → Pair a phone**
-inside MicDrop. Approve only if the request IDs match.
-[See the four setup steps](https://github.com/wblakeseymour/MicDrop/blob/6d62f5a6d1516ce6765d3ee09b20b2d7d2782ed9/guides/en.md).
+with the phone camera. To pair, open **Phones → Pair a phone** on the PC
+and scan that private code inside MicDrop.
+
+**Can't scan?** Use the store links above. On the PC, click **Copy pairing link**
+and transfer the link privately to your phone. In **Connection setup**, use
+the field labeled **Or paste a pairing link**. After scanning or pasting,
+tap **Connect**. Approve only if the request IDs match.
+[See the four setup steps](https://github.com/wblakeseymour/MicDrop/blob/370239715956266b7999acf8b11437a350637038/guides/en.md).
 
 | English (US) | Español rioplatense (Argentina) |
 | --- | --- |
@@ -87,8 +92,13 @@ están en inglés.
 
 Escaneá el código de la tienda con la cámara del celu. Para vincularlo, abrí
 **Phones → Pair a phone** en la compu y escaneá ese código privado desde MicDrop.
-Aprobá la solicitud solo si los identificadores coinciden.
-[Guía paso a paso](https://github.com/wblakeseymour/MicDrop/blob/6d62f5a6d1516ce6765d3ee09b20b2d7d2782ed9/guides/es-AR.md)
+
+**¿No podés escanear?** Usá los enlaces de las tiendas de arriba. En la compu,
+hacé clic en **Copy pairing link** y pasate el enlace al celu por privado.
+En **Connection setup**, usá el campo **Or paste a pairing link**. Después
+de escanear o pegar el enlace, tocá **Connect**. Aprobá la solicitud solo si
+los identificadores coinciden.
+[Guía paso a paso](https://github.com/wblakeseymour/MicDrop/blob/370239715956266b7999acf8b11437a350637038/guides/es-AR.md)
 
 El video dura 24 segundos y tiene texto en pantalla, sin sonido. Los controles
 de iPhone y Android son de versiones de prueba. Las otras escenas son ilustraciones.
