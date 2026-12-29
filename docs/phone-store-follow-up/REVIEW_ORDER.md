@@ -12,9 +12,9 @@ Run the relay test first. Then change Wi-Fi on a listening phone during a retry 
 
 ## 2. Protect the listening choice
 
-[#265](https://github.com/maskarauder/MicDrop/pull/265) `29c8593f` · [#318](https://github.com/maskarauder/MicDrop/pull/318) `6dea787d` · [#327](https://github.com/maskarauder/MicDrop/pull/327) `54ae8dc3` · [#328](https://github.com/maskarauder/MicDrop/pull/328) `0eaa049f` · [#330](https://github.com/maskarauder/MicDrop/pull/330) `5add2f43` · [#333](https://github.com/maskarauder/MicDrop/pull/333) `275a568c` · [#320](https://github.com/maskarauder/MicDrop/pull/320) `ae1e4056`
+[#265](https://github.com/maskarauder/MicDrop/pull/265) `29c8593f` · [#318](https://github.com/maskarauder/MicDrop/pull/318) `bcf1537b` · [#327](https://github.com/maskarauder/MicDrop/pull/327) `54ae8dc3` · [#328](https://github.com/maskarauder/MicDrop/pull/328) `0eaa049f` · [#330](https://github.com/maskarauder/MicDrop/pull/330) `5add2f43` · [#333](https://github.com/maskarauder/MicDrop/pull/333) `275a568c` · [#320](https://github.com/maskarauder/MicDrop/pull/320) `ae1e4056`
 
-Choose listening only. While approval is pending, issue a voice command and decline any new permission. The mic must stay off. Check the distinction between Pause and Deafen, then interrupt and resume. Confirm that Stop clears stale voice state.
+Choose listening only. While approval is pending, issue a voice command and decline any new permission. The mic must stay off. Check the distinction between Pause and Deafen, then interrupt and resume. On iPhone, interrupt Bluetooth recovery. The old wait should clear from the lock screen and help while paused. The speaker warning must still appear when appropriate. Confirm that Stop clears stale voice state.
 
 ## 3. Exercise Android headset routing
 
@@ -36,9 +36,9 @@ Pair A, start pairing B and cancel. Verify that Reconnect names A. Try the small
 
 ## 6. Verify the release materials last
 
-[#342](https://github.com/maskarauder/MicDrop/pull/342) `eef7620f` · [#310](https://github.com/maskarauder/MicDrop/pull/310) `39ad553b` · [#309](https://github.com/maskarauder/MicDrop/pull/309) `96529ecb` · [#313](https://github.com/maskarauder/MicDrop/pull/313) `dfe234eb`
+[#342](https://github.com/maskarauder/MicDrop/pull/342) `eef7620f` · [#310](https://github.com/maskarauder/MicDrop/pull/310) `39ad553b` · [#309](https://github.com/maskarauder/MicDrop/pull/309) `96529ecb` · [#313](https://github.com/maskarauder/MicDrop/pull/313) `2fd9cd18`
 
-Check the translated guides inside the actual package before exporting store copy. Try a package missing the English fallback and a package missing a single sharing label. Neither should export a description. Match the microphone explanation to the permission prompt. Follow both Windows download choices and read the four-phone purchase guidance in English and Argentine Spanish. Confirm the Android Connect shortcut asks for a tap and the iPhone shortcut requires authentication. Check the public release before advertising any proposed feature.
+Check the translated guides inside the actual package before exporting store copy. Try a package missing the English fallback and a package missing a single sharing label. Neither should export a description. Match the microphone explanation to the permission prompt. Follow both Windows download choices. Check the terminal commands from the parent of each extracted Mac and Linux host folder. Read the four-phone purchase guidance in English and Argentine Spanish. Confirm the Android Connect shortcut asks for a tap and the iPhone shortcut requires authentication. Check the public release before advertising any proposed feature.
 
 ## What the merge check covers
 
