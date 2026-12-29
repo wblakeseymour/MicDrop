@@ -30,9 +30,9 @@ Test a failed Start and Refresh using the keyboard. With no default output, refr
 
 ## 5. Repeat first setup on both phones
 
-[#314](https://github.com/maskarauder/MicDrop/pull/314) `39afce8f` · [#315](https://github.com/maskarauder/MicDrop/pull/315) `08d8025f` · [#317](https://github.com/maskarauder/MicDrop/pull/317) `7712a9ec` · [#311](https://github.com/maskarauder/MicDrop/pull/311) `d95eb5eb` · [#316](https://github.com/maskarauder/MicDrop/pull/316) `f17f8a4f` · [#339](https://github.com/maskarauder/MicDrop/pull/339) `307dff93`
+[#314](https://github.com/maskarauder/MicDrop/pull/314) `39afce8f` · [#315](https://github.com/maskarauder/MicDrop/pull/315) `08d8025f` · [#317](https://github.com/maskarauder/MicDrop/pull/317) `b1efdf38` · [#311](https://github.com/maskarauder/MicDrop/pull/311) `d95eb5eb` · [#316](https://github.com/maskarauder/MicDrop/pull/316) `f17f8a4f` · [#339](https://github.com/maskarauder/MicDrop/pull/339) `307dff93`
 
-Pair A, start pairing B and cancel. Verify that Reconnect names A. On iPhone, let a ready pairing QR expire while VoiceOver is on. Listen for one instruction to open a new code. A later alert should keep its place. Try the smallest phone layout with large text, a screen reader, a new approval ID and a long translated guide name. On Android, try Arabic help on a Spanish phone. Listen for both parts of the first language option in TalkBack and check that the text wraps. Install both Android builds and verify the free one is labeled MicDrop Dev.
+Pair A, start pairing B and cancel. Verify that Reconnect names A. Let a ready pairing QR expire with VoiceOver or TalkBack enabled. Listen for one instruction to get a new code. An unrelated alert should keep its place. On Android, try it with Connection collapsed and again behind a system dialog. Clear or replace the code before returning and check that the old instruction stays gone. Try the smallest phone layout with large text, a screen reader, a new approval ID and a long translated guide name. On Android, try Arabic help on a Spanish phone. Listen for both parts of the first language option in TalkBack and check that the text wraps. Install both Android builds and verify the free one is labeled MicDrop Dev.
 
 ## 6. Verify the release materials last
 
