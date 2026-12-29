@@ -1,0 +1,49 @@
+# MicDrop review order for December 29, 2026
+
+Start with the changes that keep a listener connected and the microphone off. Review the desktop pairing changes together. **After #321 and #308, apply the [pairing hint fix](README.md)** before moving on. All three full review orders tested below produced the same files before that fix.
+
+These are proposed checks for reviewers. Physical device, screen reader and store checks still need a person. The [shared handoff](https://github.com/maskarauder/MicDrop/pull/250#issuecomment-8131851640) has individual test cases.
+
+## 1. Start with the host and network
+
+[#341](https://github.com/maskarauder/MicDrop/pull/341) `f2ac255b` · [#322](https://github.com/maskarauder/MicDrop/pull/322) `b3f9c61d` · [#323](https://github.com/maskarauder/MicDrop/pull/323) `618ea789` · [#334](https://github.com/maskarauder/MicDrop/pull/334) `08f5b15d` · [#335](https://github.com/maskarauder/MicDrop/pull/335) `f3768504` · [#336](https://github.com/maskarauder/MicDrop/pull/336) `c792d177` · [#338](https://github.com/maskarauder/MicDrop/pull/338) `2bd79af7`
+
+Run the relay test first. Then change Wi-Fi on a listening phone during a retry and press Stop once. Check the desktop gets a single usable report and the app can reconnect. Check the saved host audio choice after a rejected update.
+
+## 2. Protect the listening choice
+
+[#265](https://github.com/maskarauder/MicDrop/pull/265) `29c8593f` · [#318](https://github.com/maskarauder/MicDrop/pull/318) `6dea787d` · [#327](https://github.com/maskarauder/MicDrop/pull/327) `54ae8dc3` · [#328](https://github.com/maskarauder/MicDrop/pull/328) `0eaa049f` · [#330](https://github.com/maskarauder/MicDrop/pull/330) `5add2f43` · [#333](https://github.com/maskarauder/MicDrop/pull/333) `275a568c` · [#320](https://github.com/maskarauder/MicDrop/pull/320) `ae1e4056`
+
+Choose listening only. While approval is pending, issue a voice command and decline any new permission. The mic must stay off. Check the distinction between Pause and Deafen, then interrupt and resume. Confirm that Stop clears stale voice state.
+
+## 3. Exercise Android headset routing
+
+[#319](https://github.com/maskarauder/MicDrop/pull/319) `2f756565` · [#337](https://github.com/maskarauder/MicDrop/pull/337) `95c7d114` · [#331](https://github.com/maskarauder/MicDrop/pull/331) `eadbca1d`
+
+On Android, choose a headset before the first Nearby devices prompt. Remove and reconnect it while paused. Verify the selected route, the speaker setting and the behavior when a call has the microphone. Repeat with a wired headset.
+
+## 4. Check host controls before adding the store tab
+
+[#326](https://github.com/maskarauder/MicDrop/pull/326) `a6d14447` · [#312](https://github.com/maskarauder/MicDrop/pull/312) `8dad42c3` · [#329](https://github.com/maskarauder/MicDrop/pull/329) `d23a0e45` · [#324](https://github.com/maskarauder/MicDrop/pull/324) `1a92cbc1` · [#325](https://github.com/maskarauder/MicDrop/pull/325) `c750eab4` · [#332](https://github.com/maskarauder/MicDrop/pull/332) `93d526d9` · [#340](https://github.com/maskarauder/MicDrop/pull/340) `502e99a6` · [#321](https://github.com/maskarauder/MicDrop/pull/321) `0a8138c7` · [#308](https://github.com/maskarauder/MicDrop/pull/308) `ee3f8270`
+
+Test a failed Start and Refresh using the keyboard. Reorder four phones and check which phone is selected when changing mute. Then test the two pairing changes together. Before accepting this group, apply the [small fix and regression test](README.md) and verify that Get phone app stops offering a disabled action while a decision is pending.
+
+## 5. Repeat first setup on both phones
+
+[#314](https://github.com/maskarauder/MicDrop/pull/314) `39afce8f` · [#315](https://github.com/maskarauder/MicDrop/pull/315) `08d8025f` · [#317](https://github.com/maskarauder/MicDrop/pull/317) `79539bc8` · [#311](https://github.com/maskarauder/MicDrop/pull/311) `d95eb5eb` · [#316](https://github.com/maskarauder/MicDrop/pull/316) `61db10b0` · [#339](https://github.com/maskarauder/MicDrop/pull/339) `307dff93`
+
+Pair A, start pairing B and cancel. Verify that Reconnect names A. Try the smallest phone layout with large text, a screen reader, a new approval ID and a long translated guide name. Install both Android builds and verify the free one is labeled MicDrop Dev.
+
+## 6. Verify the release materials last
+
+[#342](https://github.com/maskarauder/MicDrop/pull/342) `dfa78645` · [#310](https://github.com/maskarauder/MicDrop/pull/310) `39ad553b` · [#309](https://github.com/maskarauder/MicDrop/pull/309) `96529ecb` · [#313](https://github.com/maskarauder/MicDrop/pull/313) `ce483312`
+
+Check the translated guides inside the actual package before exporting store copy. Match the microphone explanation to the permission prompt. Follow both Windows download choices and read the four-phone purchase guidance in English and Argentine Spanish. Check the public release before advertising any proposed feature.
+
+## What the merge check covers
+
+Based on [upstream 6568709b](https://github.com/maskarauder/MicDrop/commit/6568709b83fbf9c5431e0cf5e26ba077d3067a53). Each of the 36 revisions was combined with that base locally. All 630 pairs merged in both directions and returned the same tree for each pair. Of these, 103 pairs touched at least one common file. The largest overlap was 13 files between #308 and #324. Eight proposals touch the Windows interface and eight touch Android’s main activity.
+
+The full queue produced the same tree in ascending, descending and suggested review order. The follow-up applied to the two relevant proposals alone, after group 4, and after all 36. Groups 5 and 6 gave the same final files whether the fix came before or after them. No preview merge was pushed. Repeat the checks if any revision or the base changes.
+
+A clean merge can still combine two correct changes into a misleading instruction. For example, when an approval is pending, the pairing button is disabled but the store tab could still tell the user to tap it. The follow-up covers that interaction.
