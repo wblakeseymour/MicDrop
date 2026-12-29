@@ -24,21 +24,21 @@ On Android, choose a headset before the first Nearby devices prompt. Remove and 
 
 ## 4. Check host controls before adding the store tab
 
-[#326](https://github.com/maskarauder/MicDrop/pull/326) `a6d14447` · [#312](https://github.com/maskarauder/MicDrop/pull/312) `8dad42c3` · [#329](https://github.com/maskarauder/MicDrop/pull/329) `d23a0e45` · [#324](https://github.com/maskarauder/MicDrop/pull/324) `1a92cbc1` · [#325](https://github.com/maskarauder/MicDrop/pull/325) `c750eab4` · [#332](https://github.com/maskarauder/MicDrop/pull/332) `93d526d9` · [#340](https://github.com/maskarauder/MicDrop/pull/340) `502e99a6` · [#321](https://github.com/maskarauder/MicDrop/pull/321) `0a8138c7` · [#308](https://github.com/maskarauder/MicDrop/pull/308) `ee3f8270`
+[#326](https://github.com/maskarauder/MicDrop/pull/326) `a6d14447` · [#312](https://github.com/maskarauder/MicDrop/pull/312) `8dad42c3` · [#329](https://github.com/maskarauder/MicDrop/pull/329) `d23a0e45` · [#324](https://github.com/maskarauder/MicDrop/pull/324) `e42ed5fb` · [#325](https://github.com/maskarauder/MicDrop/pull/325) `c750eab4` · [#332](https://github.com/maskarauder/MicDrop/pull/332) `93d526d9` · [#340](https://github.com/maskarauder/MicDrop/pull/340) `502e99a6` · [#321](https://github.com/maskarauder/MicDrop/pull/321) `0a8138c7` · [#308](https://github.com/maskarauder/MicDrop/pull/308) `ee3f8270`
 
-Test a failed Start and Refresh using the keyboard. Reorder four phones and check which phone is selected when changing mute. Then test the two pairing changes together. Before accepting this group, apply the [small fix and regression test](README.md) and verify that Get phone app stops offering a disabled action while a decision is pending.
+Test a failed Start and Refresh using the keyboard. Reorder four phones and check which phone is selected when changing mute. After a timed-out settings edit, reopen that phone while its values are missing. A new read-only report should show its fields. Re-enabling edits must still require Reload. Then test the two pairing changes together. Before accepting this group, apply the [small fix and regression test](README.md) and verify that Get phone app stops offering a disabled action while a decision is pending.
 
 ## 5. Repeat first setup on both phones
 
-[#314](https://github.com/maskarauder/MicDrop/pull/314) `39afce8f` · [#315](https://github.com/maskarauder/MicDrop/pull/315) `08d8025f` · [#317](https://github.com/maskarauder/MicDrop/pull/317) `79539bc8` · [#311](https://github.com/maskarauder/MicDrop/pull/311) `d95eb5eb` · [#316](https://github.com/maskarauder/MicDrop/pull/316) `61db10b0` · [#339](https://github.com/maskarauder/MicDrop/pull/339) `307dff93`
+[#314](https://github.com/maskarauder/MicDrop/pull/314) `39afce8f` · [#315](https://github.com/maskarauder/MicDrop/pull/315) `08d8025f` · [#317](https://github.com/maskarauder/MicDrop/pull/317) `79539bc8` · [#311](https://github.com/maskarauder/MicDrop/pull/311) `d95eb5eb` · [#316](https://github.com/maskarauder/MicDrop/pull/316) `f17f8a4f` · [#339](https://github.com/maskarauder/MicDrop/pull/339) `307dff93`
 
-Pair A, start pairing B and cancel. Verify that Reconnect names A. Try the smallest phone layout with large text, a screen reader, a new approval ID and a long translated guide name. Install both Android builds and verify the free one is labeled MicDrop Dev.
+Pair A, start pairing B and cancel. Verify that Reconnect names A. Try the smallest phone layout with large text, a screen reader, a new approval ID and a long translated guide name. On Android, try Arabic help on a Spanish phone. Listen for both parts of the first language option in TalkBack and check that the text wraps. Install both Android builds and verify the free one is labeled MicDrop Dev.
 
 ## 6. Verify the release materials last
 
-[#342](https://github.com/maskarauder/MicDrop/pull/342) `dfa78645` · [#310](https://github.com/maskarauder/MicDrop/pull/310) `39ad553b` · [#309](https://github.com/maskarauder/MicDrop/pull/309) `96529ecb` · [#313](https://github.com/maskarauder/MicDrop/pull/313) `ce483312`
+[#342](https://github.com/maskarauder/MicDrop/pull/342) `eef7620f` · [#310](https://github.com/maskarauder/MicDrop/pull/310) `39ad553b` · [#309](https://github.com/maskarauder/MicDrop/pull/309) `96529ecb` · [#313](https://github.com/maskarauder/MicDrop/pull/313) `dfe234eb`
 
-Check the translated guides inside the actual package before exporting store copy. Match the microphone explanation to the permission prompt. Follow both Windows download choices and read the four-phone purchase guidance in English and Argentine Spanish. Check the public release before advertising any proposed feature.
+Check the translated guides inside the actual package before exporting store copy. Try a package missing the English fallback and a package missing a single sharing label. Neither should export a description. Match the microphone explanation to the permission prompt. Follow both Windows download choices and read the four-phone purchase guidance in English and Argentine Spanish. Confirm the Android Connect shortcut asks for a tap and the iPhone shortcut requires authentication. Check the public release before advertising any proposed feature.
 
 ## What the merge check covers
 
