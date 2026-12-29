@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>MicDrop · Weekly comparison</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132e32;--muted:#456267;--paper:#fff;--line:#d4e1df;--accent:#06675c;--wash:#e6f7f1;--brand:#abf2d4;--mark:#5338a8}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:#f1f6f4}
+main{max-width:1040px;margin:auto;padding:28px 24px 40px}
+header{padding:30px 34px;background:#0d3437;color:#fff;border-radius:20px}
+.brand,.eyebrow{display:flex;align-items:center;gap:12px;color:var(--brand);font-size:.8rem;font-weight:750;text-transform:uppercase;letter-spacing:.13em}
+.brand span{font-size:.75rem;margin-left:auto;text-transform:none;font-weight:600;letter-spacing:.015em}
+svg{height:28px;width:37px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(1.8rem,4vw,2.75rem);letter-spacing:-.045em;line-height:1.12;margin:20px 0 10px}
+h2{letter-spacing:-.025em;font-size:1.35rem;margin-bottom:6px;line-height:1.28}
+header p{max-width:71ch;color:#d3e5e2}
+main>section{margin-top:18px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:24px 28px}
+p,.hint,footer{color:var(--muted)}
+.eyebrow{color:var(--accent);margin-bottom:8px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.split>*,.numbers>*{min-width:0}
+label{display:block;font-weight:650}
+select,input,button{font:inherit;font-variant-numeric:tabular-nums;color:var(--ink);background:white;border:1px solid #9fb7b5;padding:9px 11px;border-radius:8px;min-height:44px;max-width:100%}
+select,input{display:block;width:100%;margin:6px 0 0}
+button{cursor:pointer;font-weight:650}
+button:hover{background:var(--wash)}
+:focus-visible{outline:3px solid #10796d;outline-offset:3px}
+input[aria-invalid=true]{border-color:#af3d25;background:#fff3ef}
+.dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:end;gap:12px;margin-top:14px}
+.feedback{margin-top:10px;font-size:.93rem;color:var(--accent);font-weight:620;min-height:1.4em}
+.error{color:#9e381c}
+.panel{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+h3{font-size:1.08rem;line-height:1.3;margin:0 0 5px;letter-spacing:-.01em}
+.source{display:block;word-break:break-word;font: .85rem/1.4 ui-monospace,monospace;color:var(--muted);min-height:2.8em}
+.numbers{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px;align-items:center;margin-top:12px}
+.numbers input{margin:0;text-align:right}
+.cap{font-size:.8rem;text-align:right;letter-spacing:.03em;font-weight:650;color:var(--muted)}
+.metric{font-size:.9rem}
+.result{border-radius:11px;padding:14px 16px;margin-top:14px;background:var(--wash);color:var(--accent)}
+.sales .result{color:var(--mark);background:#f2effe}
+.result strong,.result output{display:block}
+.result strong{font-size:.84rem;font-weight:700}
+.result output{font-size:1.35rem;letter-spacing:-.025em;font-weight:750;line-height:1.35;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;margin:3px 0}
+.result .detail{display:block;font-size:.9rem}
+.hint{font-size:.88rem;margin-top:14px}
+footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:18px;gap:14px;font-size:.91rem}
+footer span{max-width:68ch}
+.actions{display:flex;gap:8px}
+#print{color:white;background:var(--accent);border-color:var(--accent)}
+noscript{display:block;padding:14px;background:#fff3ef}
+@media(max-width:720px){
+ main{padding:12px}
+ header,main>section{padding:20px 16px}
+ .split,.dates{grid-template-columns:1fr;gap:10px}
+ .brand{gap:6px;letter-spacing:.09em}
+ .source{min-height:0}
+ .numbers{grid-template-columns:1.28fr 1fr 1fr;gap:6px}
+ .numbers input{padding:8px 6px}
+ footer{padding:0 6px}
+}
+@media print{
+ @page{margin:11mm}
+ body{font-size:10pt;background:white}
+ main,header,main>section{padding:0;max-width:none}
+ header,header p,.brand{color:var(--ink);background:white}
+ main>section{margin:10px 0 0;padding:10px 12px;break-inside:avoid}
+ h1{font-size:19pt;margin:5px 0}
+ h2{font-size:14pt}
+ h3{font-size:11pt}
+ .brand svg,button,.actions,.dates button{display:none}
+ .split,.dates{grid-template-columns:1fr 1fr;gap:16px}
+ .panel,.result,.numbers,.hint{margin-top:6px}
+ .result,.panel{padding:6px 0}
+ .numbers{gap:4px}
+ .source{font-size:8pt;min-height:0}
+ .result output{font-size:12pt}
+ input{padding:1px 4px;min-height:22px}
+ footer{margin-top:8px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 38 28" fill="none" aria-hidden="true"><path d="M3 12v4m8-12v20M19 1v26M27 7v14m8-11v8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>MicDrop <span>Offline · Private by default</span></div>
+<h1>Did more listeners buy?</h1>
+<p>Compare two full weeks in the same market. Check the website and each store independently. A click may come from a returning listener, and buyers can go straight to a store.</p>
+</header>
+<noscript>Enable JavaScript in the local file to calculate the comparison.</noscript>
+<section aria-labelledby="range">
+<h2 id="range">Choose two weeks</h2>
+<p>Enter the first day of each week. Keep the same weekday, time zone and filters. Use dates with complete data.</p>
+<div class="dates">
+<label>Earlier week starts<input type="date" id="before" autocomplete="off"></label>
+<label>Later week starts<input type="date" id="after" autocomplete="off"></label>
+<button id="next" type="button">Use next week</button>
+</div>
+<div class="feedback" id="dates" role="status"></div>
+</section>
+<section aria-labelledby="website">
+<div class="eyebrow">01 &nbsp; Website</div>
+<h2 id="website">How often did readers click a store link?</h2>
+<p>Use total views and store-link event counts from the same page. Each person can click more than once. A value above 100 is possible.</p>
+<div id="links" class="split"></div>
+<p class="hint">If views rose while clicks per 100 views fell, check whether visitors can find the compatible app and the free Windows download. Confirm that the events exist before entering zero.</p>
+</section>
+<section aria-labelledby="paid" class="sales">
+<div class="eyebrow">02 &nbsp; Stores</div>
+<h2 id="paid">How many paid copies did each store report?</h2>
+<p>Use positive paid app units or distinct charged orders, then enter full refunds separately. Leave unavailable counts blank. Exclude free copies, updates and partial refunds.</p>
+<div id="units" class="split"></div>
+<p class="hint">The balance subtracts full refunds recorded in that period, which may include older orders. If refunds rose, check first-run pairing and playback reports. Keep sales, refunds and clicks separate when judging a promotion.</p>
+</section>
+<footer>
+<span>Nothing is sent or saved by this page. Only use aggregate counts. A printed copy will include your entries. Reset clears the form.</span>
+<div class="actions"><button id="reset" type="button">Reset</button><button id="print" type="button">Print</button></div>
+</footer>
+</main>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const day=86400000;
+const dateText=new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+const rateText=new Intl.NumberFormat("en-US",{maximumFractionDigits:2});
+const signed=n=>(n>0?"+":"")+rateText.format(n);
+const sources=[
+  ["webIos","App Store", "micdrop-appstore", "iphone"],
+  ["webPlay","Google Play", "micdrop-play", "android"],
+  ["ios","App Store", "Sales and Trends · Paid app units"],
+  ["play","Google Play", "Sales report · Charged paid-app orders"]
+];
+function field(id,store,period,kind) {
+  return '<input id="'+id+'" aria-label="'+store+' '+period+' '+kind+'" inputmode="numeric" type="text" autocomplete="off" maxlength="12" placeholder="—">';
+}
+function mount([id,store,source,guide]) {
+  const section=document.createElement("div");
+  section.className="panel";
+  const keys=guide?["Page views","Store clicks"]:["Paid copies","Full refunds"];
+  const selection=guide?'<label class="metric">Source page<select aria-label="'+store+' source page" id="'+id+'Page"><option value="micdrop">MicDrop product page</option><option value="stream-pc-audio-to-'+guide+'">'+(guide==="iphone"?"iPhone":"Android")+' setup guide</option></select></label>':'';
+  const cells=keys.map((label,i)=>'<span class="metric">'+label+'</span>'+field(id+i+"a",store,"earlier",label)+field(id+i+"b",store,"later",label)).join("");
+  section.innerHTML='<h3>'+store+'</h3>'+selection+'<span id="'+id+'Source" class="source"></span><div class="numbers"><span></span><span class="cap">Earlier</span><span class="cap">Later</span>'+cells+'</div><div class="result"><strong>'+(guide?'Store clicks per 100 views':'Paid copies less full refunds')+'</strong><output id="'+id+'Out" aria-label="'+store+(guide?' click rate':' copy balance')+'"></output><span class="detail" id="'+id+'Detail"></span></div>';
+  byId(guide?"links":"units").appendChild(section);
+  if(guide) byId(id+"Page").addEventListener("change",()=>{
+    section.querySelectorAll("input").forEach(el=>el.value="");
+    render();
+  });
+  section.querySelectorAll("input").forEach(el=>el.addEventListener("input",render));
+}
+function count(id){
+  const el=byId(id);
+  const s=el.value.trim();
+  const valid=/^\d{1,9}$/.test(s);
+  el.setAttribute("aria-invalid",s&&!valid?"true":"false");
+  return !s?null:valid?Number(s):NaN;
+}
+function periods(){
+  const a=byId("before").valueAsNumber,b=byId("after").valueAsNumber;
+  const label=byId("dates");
+  let problem="";
+  if(!Number.isFinite(a)||!Number.isFinite(b)) problem="Select both dates to compare.";
+  else if(b-a<7*day) problem="The later week must start at least seven days after the earlier one.";
+  else if((b-a)%(7*day)) problem="Both weeks must start on the same weekday.";
+  else if(b>253401695999999) problem="Choose an earlier week within the calendar range.";
+  const range=t=>dateText.format(t)+" – "+dateText.format(t+6*day);
+  label.textContent=problem||(range(a)+"  /  "+range(b));
+  label.classList.toggle("error",Boolean(problem)&&Number.isFinite(a)&&Number.isFinite(b));
+  return !problem;
+}
+function render(){
+  const ready=periods();
+  for(const [id,store,source,guide] of sources){
+    const slug=guide?byId(id+"Page").value:"";
+    byId(id+"Source").textContent=guide?(slug==="micdrop"?"/micdrop/":"/guides/"+slug+"/")+" · "+source+":"+slug:source;
+    const out=byId(id+"Out"),detail=byId(id+"Detail");
+    const values=["a","b"].map(s=>[count(id+"0"+s),count(id+"1"+s)]);
+    if(values.flat().some(Number.isNaN)){
+      out.textContent="Check counts";
+      detail.textContent="Use whole numbers from 0 to 999,999,999, without separators.";
+      continue;
+    }
+    if(!ready){out.textContent="—";detail.textContent="Check the dates above.";continue;}
+    const metric=([x,y])=>x===null||y===null||(guide&&x===0)?null:guide?100*y/x:x-y;
+    const [a,b]=values.map(metric);
+    const format=n=>n===null?"—":rateText.format(n);
+    out.textContent=format(a)+" → "+format(b);
+    if(guide&&values.some(([x])=>x===0)){
+      detail.textContent="Zero views give no rate. Check the page and event filters.";
+    }else if(a===null||b===null){
+      detail.textContent="Enter both counts for each week to see the change.";
+    }else{
+      const delta=b-a;
+      const unit=guide?(Math.abs(delta)===1?" click":" clicks")+" per 100 views":Math.abs(delta)===1?" copy":" copies";
+      detail.textContent=(delta!==0&&Math.abs(delta)<0.005?"Change below 0.01":signed(delta))+unit+" compared with the earlier week.";
+    }
+  }
+}
+sources.forEach(mount);
+for(const id of ["before","after"]) byId(id).addEventListener("input",render);
+byId("next").addEventListener("click",()=>{
+  const a=byId("before").valueAsNumber;
+  if(!Number.isFinite(a)){byId("before").focus();return;}
+  if(a<=253401695999999-7*day) byId("after").valueAsNumber=a+7*day;
+  else byId("after").value="";
+  render();
+});
+byId("reset").addEventListener("click",()=>{
+  document.querySelectorAll("input").forEach(el=>el.value="");
+  document.querySelectorAll("select").forEach(el=>el.selectedIndex=0);
+  render();
+  byId("before").focus();
+});
+byId("print").addEventListener("click",()=>window.print());
+render();
+</script>
+</body>
+</html>
