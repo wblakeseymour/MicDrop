@@ -41,6 +41,28 @@ modo exclusivo. Probá el modo compartido de Windows en la salida que elegiste o
 un fragmento y abrilo en un reproductor común. MicDrop capta la
 [mezcla compartida de Windows](https://github.com/maskarauder/MicDrop/blob/6568709b/docs/PLATFORM_AUDIO.md#windows-host).
 
+## Prueba de mic en Audacity
+
+¿El medidor sigue el ritmo de tu voz aunque ya tocaste **Stop** en MicDrop?
+Capaz que Audacity está tomando el micrófono de la compu. Cerrá las apps de
+llamadas y de streaming. Probá con un solo celu. Tu voz llega a la compu
+durante la prueba. Podés hacerla sin grabar.
+
+1. Avisales a quienes estén escuchando. **Stop host** desconecta a todos.
+   Seguí los [pasos para configurar el cable](https://github.com/wblakeseymour/MicDrop/blob/6d62f5a6d1516ce6765d3ee09b20b2d7d2782ed9/guides/es-AR.md).
+   Si usás VB-CABLE, MicDrop envía tu voz a **CABLE Input**. En
+   **Configuración de audio** de Audacity (**Conf. audio** en 3.7), elegí
+   **CABLE Output** para grabar y los auriculares para reproducir.
+2. En Audacity 4, hacé clic en el micrófono de la barra y activá el medidor
+   para verlo sin grabar. En 3.7, hacé clic derecho en el medidor de grabación
+   y elegí **Habilitar monitorización silenciosa**. En ambas versiones, dejá
+   desactivada la opción de escucharte para evitar el acople.
+3. En el celu, activá **Send microphone**, desactivá **Play desktop audio**
+   y tocá **Reconnect**. Dale permiso a la app si te lo pide. Contá en voz
+   alta y tocá **Mute**, **Unmute** y después **Stop**. Las barras deberían
+   bajar, volver a subir y bajar otra vez. Cuando termines, dejá las opciones
+   como estaban antes de la prueba.
+
 ## Si querés grabar una nota de voz en OBS
 
 Avisales a quienes estén escuchando antes de tocar **Stop host** porque se van a

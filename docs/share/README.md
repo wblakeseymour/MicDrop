@@ -9,7 +9,8 @@ through their own phones. Each controls their own volume. Playback timing can va
 and the computer speakers can still play.
 
 **Editing a podcast?** [Check the mix on two sets of earbuds](podcast.md)
-and see how to route a phone mic into OBS for a voice note.
+or [check which mic Audacity hears](podcast.md#check-which-microphone-audacity-hears)
+before recording. You can also send the phone mic to OBS for a voice note.
 
 Watch a **24-second video** or open the **PDF** for tappable links. The videos
 are silent, with on-screen text. The iPhone and Android controls come from test
@@ -53,7 +54,8 @@ Pueden escuchar hasta cuatro personas, cada una con su propio volumen. Puede hab
 algo de desfase entre los celus y los parlantes de la compu pueden seguir sonando.
 
 **¿Estás editando un pódcast?** [Probá la mezcla con dos pares de auriculares](mezcla-es-AR.md)
-y aprendé a grabar una nota de voz en OBS con el micrófono del celu.
+o [fijate qué micrófono toma Audacity](mezcla-es-AR.md#prueba-de-mic-en-audacity)
+antes de grabar. También podés usar el micrófono del celu para una nota de voz en OBS.
 
 Bajá [la app gratis para Windows 11 x64](https://github.com/maskarauder/MicDrop/releases/download/v0.1.8/MicDrop-0.1.8-windows-x64-setup.exe).
 Para el celu, elegí [Google Play](https://play.google.com/store/apps/details?id=com.maskarauder.micdrop)

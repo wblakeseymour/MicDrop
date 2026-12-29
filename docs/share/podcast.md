@@ -35,6 +35,25 @@ exclusive output or ASIO. Try shared Windows playback on the selected output, or
 a short export in a regular media player. MicDrop uses
 [shared Windows audio](https://github.com/maskarauder/MicDrop/blob/6568709b/docs/PLATFORM_AUDIO.md#windows-host).
 
+## Check which microphone Audacity hears
+
+Does the meter move even after you stop MicDrop? Audacity might be using
+your laptop mic. Try this with one phone and your call and streaming apps
+closed. Your voice goes to the PC during the check. You can leave Record off.
+
+1. Finish listening first. **Stop host** disconnects all phones. Follow the
+   [Windows cable setup](https://github.com/wblakeseymour/MicDrop/blob/1452e41c4c14c654a8a31ff0bbaa0f871e8637bb/docs/VIRTUAL_AUDIO_CABLE.md#windows-11).
+   With VB-CABLE, MicDrop sends to **CABLE Input**. Under **Audio setup** in
+   Audacity, choose **CABLE Output** for recording and headphones for playback.
+2. In Audacity 4, click the toolbar microphone. Enable **Show mic metering when
+   not recording** and leave input monitoring off. In 3.7, right-click the
+   recording meter and choose **Enable Silent Monitoring**. Keep audible
+   monitoring off. [See both menus and troubleshooting steps](https://github.com/wblakeseymour/MicDrop/blob/1452e41c4c14c654a8a31ff0bbaa0f871e8637bb/docs/VIRTUAL_AUDIO_CABLE.md#check-your-phone-mic-in-audacity-without-recording).
+3. On your phone, enable **Send microphone**, turn **Play desktop audio** off
+   and tap **Reconnect**. Allow access if prompted. Count aloud and tap **Mute**,
+   **Unmute**, then **Stop**. Watch the moving bars. They should drop, return
+   and drop again. Restore your previous settings when you're done.
+
 ## Optional voice notes in OBS
 
 Finish the listening session first. **Stop host** disconnects everyone. Follow the
