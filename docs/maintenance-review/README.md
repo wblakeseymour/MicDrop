@@ -2,7 +2,7 @@
 
 [Open changes](https://github.com/maskarauder/MicDrop/pulls) · [Shipping build](https://github.com/maskarauder/MicDrop/releases/tag/v0.1.8) · [Release process](../RELEASING.md) · [Roadmap](../ROADMAP.md) · [Device checks](https://github.com/wblakeseymour/MicDrop/blob/2324de3a771558fa95ced22bf6bff8d7d8fd7c05/docs/phone-store-follow-up/REVIEW_ORDER.md)
 
-**December 30, 2026, 04:33 UTC.** The maintainer merged [36 proposals](https://github.com/maskarauder/MicDrop/compare/6568709b...90016956) into [main](https://github.com/maskarauder/MicDrop/commit/900169566b09a5e6c6082905e018e341e94e16c7). The [main build](https://github.com/maskarauder/MicDrop/actions/runs/52634156935) passed. The public GitHub release remains v0.1.8. The changes below are under review. Treat the linked PR checks as the live record.
+**December 30, 2026, 05:01 UTC.** The maintainer merged [36 proposals](https://github.com/maskarauder/MicDrop/compare/6568709b...90016956) into [main](https://github.com/maskarauder/MicDrop/commit/900169566b09a5e6c6082905e018e341e94e16c7). The [main build](https://github.com/maskarauder/MicDrop/actions/runs/52634156935) passed. The public GitHub release remains v0.1.8. The changes below are under review. Treat the linked PR checks as the live record.
 
 ## Review the Windows test cleanup first
 
@@ -30,17 +30,20 @@ The [race-detector job on #355](https://github.com/maskarauder/MicDrop/actions/r
 
 | Review | What went wrong | What to verify |
 | --- | --- | --- |
+| [#356](https://github.com/maskarauder/MicDrop/pull/356) · `6a0f6b9a` | Saving one Android timeout could undo newer Windows edits. Numeric fields could reject a local decimal mark or discard punctuation before validation. | With the phone set to Spanish (Argentina), try Bluetooth recovery of `7,5` seconds. Open the connection dialog, change recovery on Windows, then edit only setup on the phone. Confirm both edits survive. A malformed port must leave the saved computer and paused session unchanged. |
 | [#354](https://github.com/maskarauder/MicDrop/pull/354) · `e14ce463` | An older file with all 39 language names can lack fields needed to open offline help. | Check the actual APK, AAB and IPA against the source used to build each. Keep historical listing exports separate. |
 | [#353](https://github.com/maskarauder/MicDrop/pull/353) · `2f18659e` | A queued Play, voice request or return of audio focus could resume to a different output after unplugging a selected headset. | Select a USB headset, pause and unplug it. Check the media card, choose an output and require a fresh Play. Repeat during a temporary interruption. Check the Android output-loss broadcast separately. |
 | [#352](https://github.com/maskarauder/MicDrop/pull/352) · `e528abd8` | Public bug reports asked for diagnostics and both devices even for a failed desktop install. | Preview a desktop-only report and a duplex report. Keep logs private. |
 | [#351](https://github.com/maskarauder/MicDrop/pull/351) · `cb350d00` | Opening the Unix host binary without arguments printed usage. The extracted files offered no guidance. | Extract the Linux or Mac tarball into a fresh folder. Follow the included README.txt to launch the desktop and check that the matching library is next to it. |
 | [#350](https://github.com/maskarauder/MicDrop/pull/350) · `41f8062f` | Delayed Siri actions could override a newer Pause, Mute or playback-off choice. | Press Pause while a Siri Resume returns to the foreground. In a separate duplex test turn off playback or mute via Windows while Undeafen waits. Verify the latest choice survives activation and the next connection. |
-| [#349](https://github.com/maskarauder/MicDrop/pull/349) · `d82b82bd` | After a phone reconnected, the settings editor hid the previous session's fields and suggested granting edit permission. | Leave phone editing off. Open Device settings, pause and resume. Wait for a fresh report. Choose Reload to see the read-only values. The phone should receive no command. |
+| [#349](https://github.com/maskarauder/MicDrop/pull/349) · `8d91303b` | The editor could revive an unsent draft if it missed the display of a reported opt-out. It also suggested granting edit permission to view settings after reconnect. | Start an edit, have the phone report editing off and then on without a settings change, and confirm that Apply stays disabled until Reload. Repeat during recovery. After a reconnect, Reload should show read-only values without sending a command. |
 | [#348](https://github.com/maskarauder/MicDrop/pull/348) · `af1ed2cc` | A larger mobile build number could let an older desktop version pass the release check. | Check a beta-to-stable upgrade, an older version with a higher build, and a mobile-only rebuild. Only the downgrade should fail. |
 
 The first iPhone change reproduced unwanted playback in six scenarios. The follow-up caught 22 failing assertions for delayed Undeafen. All 76 focused tests passed with substitute platform services, including a simulated Windows edit sent through the app’s actual phone controllers. The [latest iOS simulator run on #350](https://github.com/maskarauder/MicDrop/actions/runs/52677015910/job/163021688947) passed all 393 tests with no skips. A physical headset, Siri and audible output still need testing.
 
-The desktop regression reproduced the obsolete hint. All 48 focused tests passed three times and once under the Go race detector with simulated phone events. The release tests caught eight regressions in version ordering and one number outside the desktop updater’s range. All 40 draft tests, six iPhone version tests and 13 transitions in the repository history passed. Four Mac packaging tests passed on Windows, where one symlink test was skipped.
+The desktop tests reproduced the obsolete hint and two cases where an explicit Apply could queue a pre-existing draft after editing was re-enabled. All 50 focused tests passed three times and once under the race detector. Both failures also reproduced with a GTK checkbox on a virtual display. With the fix, it returned to the reported value and stayed locked until Reload. The host can only act on transitions the phone reports.
+
+The release tests caught eight regressions in version ordering and one number outside the desktop updater’s range. All 40 draft tests, six iPhone version tests and 13 transitions in the repository history passed. All five Mac packaging tests passed on Linux.
 
 ## Existing reviews
 
@@ -54,11 +57,11 @@ The following five PRs passed all 43 applicable GitHub checks. The 12 skipped jo
 
 ## Integration checks
 
-All 13 reviews produced identical files in forward and reverse order on `90016956` (tree `893cc4fe`). All 78 pairs applied both ways, including four that touched the same files. The only change since the previous snapshot (`1246942d`) is the Windows host test file in #355. That previous snapshot passed 142 tests covering packaging, store listings, workflow conditions, artifacts and release metadata. The public issue form passed 11 offline checks.
+All 14 reviews produced identical files in forward and reverse order on `90016956` (tree `573a7a01`). All 91 pairs applied both ways, including four that touched the same files. An earlier snapshot (`1246942d`) passed 142 tests covering packaging, store listings, workflow conditions, artifacts and release metadata. The public issue form passed 11 offline checks.
 
-The 13-change snapshot passed `go vet ./...` and all 16 Go packages with the race detector on Linux. The headless run passed 487 top-level tests and skipped nine. All 151 desktop tests passed on a private virtual display, including all eight skipped UI tests. The last skip checks behavior on unsupported platforms. Linux x64 is supported.
+The combined tree passed `go vet ./...` and all 16 Go packages with the race detector on Linux. The headless run passed 489 top-level tests and skipped nine. All 153 desktop tests passed on a private virtual display with the extra opt-out checks, including all eight skipped UI tests. The last skip checks behavior on unsupported platforms. Linux x64 is supported.
 
-The combined Android build passed 691 debug and 688 release unit tests with zero skips. Lint reported 19 warnings and no errors. The debug APK, unsigned release APK and release AAB reproduced byte for byte across two offline builds. The new check verified all three against the same 39-language file. The [Android job on #354](https://github.com/maskarauder/MicDrop/actions/runs/52677922634/job/163024689826) separately verified the debug APK and release AAB. Physical Android and signed iPhone package checks are still needed.
+The combined Android sources passed 695 debug and 692 release unit tests with zero skips. Lint reported 19 warnings and no errors. The debug APK, unsigned release APK and release AAB matched the same 39-language file. The [Android job on #354](https://github.com/maskarauder/MicDrop/actions/runs/52677922634/job/163024689826) separately verified the debug APK and release AAB. The [iPhone job on #354](https://github.com/maskarauder/MicDrop/actions/runs/52677922613/job/163024689178) verified the unsigned IPA and passed all 388 simulator tests. Physical device and signed iPhone package checks remain.
 
 ## Before calling a build maintenance-ready
 
