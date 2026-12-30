@@ -2,18 +2,37 @@
 
 [Open changes](https://github.com/maskarauder/MicDrop/pulls) · [Shipping build](https://github.com/maskarauder/MicDrop/releases/tag/v0.1.8) · [Release process](../RELEASING.md) · [Roadmap](../ROADMAP.md) · [Device checks](https://github.com/wblakeseymour/MicDrop/blob/2324de3a771558fa95ced22bf6bff8d7d8fd7c05/docs/phone-store-follow-up/REVIEW_ORDER.md)
 
-**December 30, 2026, 03:56 UTC.** The maintainer merged [36 proposals](https://github.com/maskarauder/MicDrop/compare/6568709b...90016956) into [main](https://github.com/maskarauder/MicDrop/commit/900169566b09a5e6c6082905e018e341e94e16c7). The [main build](https://github.com/maskarauder/MicDrop/actions/runs/52634156935) passed. The public GitHub release remains v0.1.8. The changes below are under review. Treat the linked PR checks as the live record.
+**December 30, 2026, 04:26 UTC.** The maintainer merged [36 proposals](https://github.com/maskarauder/MicDrop/compare/6568709b...90016956) into [main](https://github.com/maskarauder/MicDrop/commit/900169566b09a5e6c6082905e018e341e94e16c7). The [main build](https://github.com/maskarauder/MicDrop/actions/runs/52634156935) passed. The public GitHub release remains v0.1.8. The changes below are under review. Treat the linked PR checks as the live record.
+
+## Review the Windows test cleanup first
+
+The Windows checks for [#350](https://github.com/maskarauder/MicDrop/actions/runs/52677015926/job/163021689897), [#351](https://github.com/maskarauder/MicDrop/actions/runs/52674947099/job/163014893969), [#352](https://github.com/maskarauder/MicDrop/actions/runs/52675814215/job/163017721596) and [#353](https://github.com/maskarauder/MicDrop/actions/runs/52676610885/job/163020346677) all lost native control 132. All four use the unchanged `internal/desktop` tree from main. None includes [#346](https://github.com/maskarauder/MicDrop/pull/346). Review that test fix first and check the affected tests again on the selected integration revision.
+
+In isolated Windows processes a manually cleaned-up test window left a quit message on its thread. Controlling when the next window handled messages reproduced a missing control on all five tests below. Each passed with #346 alone and with the combined desktop sources, both with and without the timing hooks. That gives 20 passes after five reproductions. The logs establish a possible cause. They cannot confirm the exact order on GitHub’s Windows runners.
+
+| Windows test | Stage reached in the controlled reproduction |
+| --- | --- |
+| `TestWindowsDesktopControls` | Geometry checks passed, then the ready status was unavailable. |
+| `TestWindowsExitDoesNotWaitForSetup` | The status check failed before the simulated install started. |
+| `TestWindowsFailedInstallRecovery` | The window closed before the fake installer ran. |
+| `TestWindowsSessionEndingsFitTheMessageLine` | The window closed before the text measurements. |
+| `TestWindowsStartCanceledOnSessionEndRequest` | Initial status failed before the cancellation scenario. |
+
+The [Go race-detector run on #354](https://github.com/maskarauder/MicDrop/actions/runs/52677922634/job/163024690311) had a separate timeout in `TestDispatcherIsolatesSlowPhoneInStatus` waiting for the second status callback from phone B. Both the Windows host and session sources match main. Check whether the preceding callback was still active before inferring a cross-phone delay.
 
 ## New findings
 
 | Review | What went wrong | What to verify |
 | --- | --- | --- |
+| [#354](https://github.com/maskarauder/MicDrop/pull/354) · `e14ce463` | An older file with all 39 language names can lack fields needed to open offline help. | Check the actual APK, AAB and IPA against the source used to build each. Keep historical listing exports separate. |
+| [#353](https://github.com/maskarauder/MicDrop/pull/353) · `2f18659e` | A queued Play, voice request or return of audio focus could resume to a different output after unplugging a selected headset. | Select a USB headset, pause and unplug it. Check the media card, choose an output and require a fresh Play. Repeat during a temporary interruption. Check the Android output-loss broadcast separately. |
+| [#352](https://github.com/maskarauder/MicDrop/pull/352) · `e528abd8` | Public bug reports asked for diagnostics and both devices even for a failed desktop install. | Preview a desktop-only report and a duplex report. Keep logs private. |
 | [#351](https://github.com/maskarauder/MicDrop/pull/351) · `cb350d00` | Opening the Unix host binary without arguments printed usage. The extracted files offered no guidance. | Extract the Linux or Mac tarball into a fresh folder. Follow the included README.txt to launch the desktop and check that the matching library is next to it. |
-| [#350](https://github.com/maskarauder/MicDrop/pull/350) · `9dfd978c` | A delayed Siri Resume or Connect could restart audio after a listener pressed Pause. | On iPhone, interrupt listen-only playback. Request Resume and press Pause while MicDrop returns to the foreground. It should stay quiet. Ask again and expect one reconnect. |
+| [#350](https://github.com/maskarauder/MicDrop/pull/350) · `41f8062f` | Delayed Siri actions could override a newer Pause, Mute or playback-off choice. | Press Pause while a Siri Resume returns to the foreground. In a separate duplex test turn off playback or mute via Windows while Undeafen waits. Verify the latest choice survives activation and the next connection. |
 | [#349](https://github.com/maskarauder/MicDrop/pull/349) · `d82b82bd` | After a phone reconnected, the settings editor hid the previous session's fields and suggested granting edit permission. | Leave phone editing off. Open Device settings, pause and resume. Wait for a fresh report. Choose Reload to see the read-only values. The phone should receive no command. |
 | [#348](https://github.com/maskarauder/MicDrop/pull/348) · `af1ed2cc` | A larger mobile build number could let an older desktop version pass the release check. | Check a beta-to-stable upgrade, an older version with a higher build, and a mobile-only rebuild. Only the downgrade should fail. |
 
-The iPhone regression reproduced unwanted playback dispatch in six scenarios. All 35 playback and 33 voice controller tests passed using substitutes for Apple frameworks. A physical headset, Siri and audible output still need testing.
+The first iPhone change reproduced unwanted playback in six scenarios. The follow-up caught 22 failing assertions for delayed Undeafen. All 76 focused tests passed with substitute platform services, including a simulated Windows edit sent through the app’s actual phone controllers. A physical headset, Siri and audible output still need testing.
 
 The desktop regression reproduced the obsolete hint. All 48 focused tests passed three times and once under the Go race detector with simulated phone events. The release tests caught eight regressions in version ordering and one number outside the desktop updater’s range. All 40 draft tests, six iPhone version tests and 13 transitions in the repository history passed. Four Mac packaging tests passed on Windows, where one symlink test was skipped.
 
@@ -29,7 +48,9 @@ The following five PRs passed all 43 applicable GitHub checks. The 12 skipped jo
 
 ## Integration checks
 
-All nine reviews produced identical files in forward and reverse order on `90016956` (tree `b51bffcf`). All 36 pairs applied both ways, including the two overlapping guide edits. A Linux run on this combined snapshot passed 140 tests covering packaging, store listings, workflow conditions, artifacts and release metadata. Synthetic Mac and Linux archives both repacked byte for byte. Run the native apps with actual devices before drawing conclusions about audio.
+All 12 reviews produced identical files in forward and reverse order on `90016956` (tree `1246942d`). All 66 pairs applied both ways, including four that touched the same files. A Linux run on this combined snapshot passed 142 tests covering packaging, store listings, workflow conditions, artifacts and release metadata. The public issue form passed 11 offline checks. Run the native apps with actual devices before drawing conclusions about audio.
+
+The combined Android build passed 691 debug and 688 release unit tests with zero skips. Lint reported 19 warnings and no errors. The debug APK, unsigned release APK and release AAB reproduced byte for byte across two offline builds. The new check verified all three against the same 39-language file. The [Android job on #354](https://github.com/maskarauder/MicDrop/actions/runs/52677922634/job/163024689826) separately verified the debug APK and release AAB. Physical Android and signed iPhone package checks are still needed.
 
 ## Before calling a build maintenance-ready
 
