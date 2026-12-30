@@ -235,6 +235,8 @@ The combined Android sources passed 745 debug and 742 release unit tests with ze
 
 A second local preview added [macOS tap capture](https://github.com/maskarauder/MicDrop/pull/372) at `d2198837`, [session shutdown](https://github.com/maskarauder/MicDrop/pull/373) at `f6f7bcb0`, [update cancellation](https://github.com/maskarauder/MicDrop/pull/374) at `3150b27e` and [Linux bridge checks](https://github.com/maskarauder/MicDrop/pull/375) at `1f99b8a8`. Both full orders produced tree `3ae8a633017113e185e7931b50eb88b66c4eac3a`. All 595 pairs agreed, including 82 that touched the same files. Those four branches are tracked separately and can change independently.
 
+On this 35-review preview, Linux passed `go vet ./...` and all 16 packages under `go test -race -count=1 ./...`. Of the top-level tests, 514 passed and nine skipped. All eight skipped UI cases passed on a private virtual display with the rest of the desktop suite (173 passes). The remaining test requires an unsupported platform.
+
 Eleven native tests passed three times each on Linux, including the simulated drain checks. Ten session, update and controller tests passed ten times each under the Go race detector in shuffled order. No physical audio hardware, actual update or macOS capture was exercised.
 
 ### Reproduce the source comparison
