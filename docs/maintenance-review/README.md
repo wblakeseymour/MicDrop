@@ -2,9 +2,13 @@
 
 [Open changes](https://github.com/maskarauder/MicDrop/pulls) · [Shipping build](https://github.com/maskarauder/MicDrop/releases/tag/v0.1.8) · [Release process](../RELEASING.md) · [Roadmap](../ROADMAP.md) · [Device checks](https://github.com/wblakeseymour/MicDrop/blob/2324de3a771558fa95ced22bf6bff8d7d8fd7c05/docs/phone-store-follow-up/REVIEW_ORDER.md)
 
-**December 30, 2026, 15:09 UTC.** The maintainer merged [36 proposals](https://github.com/maskarauder/MicDrop/compare/6568709b...90016956) into [main](https://github.com/maskarauder/MicDrop/commit/900169566b09a5e6c6082905e018e341e94e16c7). The [main build](https://github.com/maskarauder/MicDrop/actions/runs/52634156935) passed. The public GitHub release remains v0.1.8. The changes below are under review. Treat the linked PR checks as the live record. The main comparison covers #343 through #371, #376 and #377. A separate section checks those changes alongside #372 through #375.
+**December 30, 2026, 15:15 UTC.** The maintainer merged [36 proposals](https://github.com/maskarauder/MicDrop/compare/6568709b...90016956) into [main](https://github.com/maskarauder/MicDrop/commit/900169566b09a5e6c6082905e018e341e94e16c7). The [main build](https://github.com/maskarauder/MicDrop/actions/runs/52634156935) passed. The public GitHub release remains v0.1.8. The changes below are under review. Treat the linked PR checks as the live record. The main comparison covers #343 through #371, #376 and #377. A separate section checks those changes alongside #372 through #375.
 
 ## Review the Windows test cleanup first
+
+The [Windows job on #357 at `0c982da6`](https://github.com/maskarauder/MicDrop/actions/runs/52776826529/job/163355348971) lost update control 160. The [Windows job on #364 at `fbdf452c`](https://github.com/maskarauder/MicDrop/actions/runs/52776978755/job/163355879870) lost control 132 in both the session ending and desktop controls tests. Their `internal/desktop` trees match main and the earlier local reproductions.
+
+On the combined preview including #346, four affected Windows tests passed on separate private desktops. They covered the update banner, desktop controls, session ending text and saved profile. All four also passed after deliberately running the preceding window cleanup on the same thread. These eight checks used simulated hosts and devices, with a silent substitute for validation dialogs. They do not establish the order of events on the hosted runners. Recheck the selected integration build there.
 
 The [Windows job on #377](https://github.com/maskarauder/MicDrop/actions/runs/52773013287/job/163342339931) lost control 132 in the session ending and saved profile tests. Its desktop source is identical to main. It does not include #346.
 
