@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Verify the review table against local Git objects. Leave the current branch and working files alone."""
+"""Check recorded review trees and pairwise merges. Offline unless --fetch is given."""
 
+import argparse
 import itertools
 import os
 from pathlib import Path
@@ -16,7 +17,7 @@ OID = r"[0-9a-f]{40}"
 def parse_review(text):
     (base,) = re.findall(r"\[main\]\(" + re.escape(REPO) + r"/commit/(" + OID + r")\)", text)
     (stats,) = re.findall(
-        r"All (\d+) reviews produced identical files .*?\(tree `([0-9a-f]{8,40})`\)\. "
+        r"All (\d+) reviews produced identical files .*?\(tree `(" + OID + r")`\)\. "
         r"All (\d+) pairs applied both ways, including (\d+)", text,
     )
     count, tree, pairs, overlap = stats
@@ -27,6 +28,20 @@ def parse_review(text):
     if not heads or len(heads) != len(entries) or len(heads) != int(count):
         raise ValueError("Missing, repeated or mismatched review number")
     return base, dict(sorted(heads.items())), tree, int(pairs), int(overlap)
+
+
+def related_review(text, heads):
+    section = text.partition("### Separate compatibility check\n")[2].partition("\n### ")[0]
+    entries = re.findall(re.escape(REPO) + r"/pull/(\d+)\) at `([0-9a-f]{8,40})`", section)
+    extra = {int(n): h for n, h in entries}
+    if len(entries) != 4 or set(extra) != {372, 373, 374, 375} or heads.keys() & extra.keys():
+        raise ValueError("Expected four separate reviews, #372 through #375")
+    (stats,) = re.findall(
+        r"Both full orders produced tree `(" + OID + r")`\. "
+        r"All (\d+) pairs agreed, including (\d+) that touched the same files\.", section,
+    )
+    tree, pairs, overlap = stats
+    return dict(sorted({**heads, **extra}.items())), tree, int(pairs), int(overlap)
 
 
 def git(*args, env=None, data=None):
@@ -66,38 +81,56 @@ def check_pairs(heads, paths, env):
     return len(pairs), sum(bool(paths[a] & paths[b]) for a, b in pairs)
 
 
-def check(text):
-    base, revisions, expected, pairs, overlap = parse_review(text)
+def check(text, *, fetch=False, include_related=False):
+    base, primary, tree, count, shared = parse_review(text)
+    plans = [(primary, tree, count, shared)]
+    if include_related:
+        plans.append(related_review(text, primary))
+    revisions = plans[-1][0]
     objects = git("rev-parse", "--path-format=absolute", "--git-path", "objects").decode().strip()
     with tempfile.TemporaryDirectory() as scratch:
         env = os.environ.copy()
         env.update(GIT_OBJECT_DIRECTORY=scratch, GIT_ALTERNATE_OBJECT_DIRECTORIES=objects,
                    GIT_AUTHOR_NAME="Preview", GIT_COMMITTER_NAME="Preview",
                    GIT_AUTHOR_EMAIL="preview@example.invalid", GIT_COMMITTER_EMAIL="preview@example.invalid")
+        if fetch:
+            if git("rev-parse", "--is-shallow-repository").strip() != b"false":
+                raise ValueError("Use a full clone to fetch review history")
+            # Source-only refspecs. Resolve the recorded revisions below even if a PR advanced.
+            git("fetch", "--quiet", "--no-tags", "--no-write-fetch-head", "--no-prune",
+                "--no-auto-maintenance", "--no-write-commit-graph", "--no-recurse-submodules",
+                "--refmap=", REPO + ".git", *(f"refs/pull/{n}/head" for n in revisions), env=env)
         heads, paths = {}, {}
         for n, revision in revisions.items():
             try:
-                head = git("rev-parse", "--verify", revision + "^{commit}", env=env).decode().strip()
+                head = git("rev-parse", "--quiet", "--verify", revision + "^{commit}", env=env).decode().strip()
                 git("merge-base", "--is-ancestor", base, head, env=env)
             except subprocess.CalledProcessError as error:
-                raise ValueError(f"Check the base and the local commit for #{n} at {revision}") from error
+                hint = "Check the published revisions" if fetch else "Use --fetch or supply the commits locally"
+                raise ValueError(f"Missing base or commit for #{n} at {revision}. {hint}.") from error
             if not head.startswith(revision) or head in heads.values() or head == base:
                 raise ValueError(f"Unexpected or repeated commit for #{n}")
             heads[n] = head
             paths[n] = set(git("diff", "--no-ext-diff", "--no-renames", "--name-only", "-z",
                                base, head, env=env).split(b"\0")) - {b""}
-        forward = preview(base, heads.items(), env)
-        reverse = preview(base, reversed(heads.items()), env)
-        if not forward.startswith(expected) or forward != reverse:
-            raise ValueError(f"Expected {expected}, got {forward} and {reverse}")
-        observed = check_pairs(heads, paths, env)
-        if observed != (pairs, overlap):
-            raise ValueError(f"Expected {pairs} pairs and {overlap} overlaps, got {observed}")
-        print(f"Reviews: {len(heads)}. Pairs: {pairs}. Pairs sharing files: {overlap}. Both orders match {forward}.")
+        for group, expected, pairs, overlap in plans:
+            selected = {n: heads[n] for n in group}
+            forward = preview(base, selected.items(), env)
+            reverse = preview(base, reversed(selected.items()), env)
+            if forward != expected or forward != reverse:
+                raise ValueError(f"Expected {expected}, got {forward} and {reverse}")
+            observed = check_pairs(selected, paths, env)
+            if observed != (pairs, overlap):
+                raise ValueError(f"Expected {pairs} pairs and {overlap} overlaps, got {observed}")
+            print(f"Reviews: {len(group)}. Pairs: {pairs}. Pairs sharing files: {overlap}. Both orders match {forward}.")
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fetch", action="store_true", help="Fetch PR history from GitHub into temporary storage")
+    parser.add_argument("--include-related", action="store_true", help="Also check the preview with #372 through #375")
+    args = parser.parse_args()
     try:
-        check(DOC.read_text(encoding="utf-8"))
+        check(DOC.read_text(encoding="utf-8"), fetch=args.fetch, include_related=args.include_related)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
-        raise SystemExit(f"Review check failed. Confirm the revisions are available locally. {error}") from error
+        raise SystemExit(f"Review check failed. {error}") from error
