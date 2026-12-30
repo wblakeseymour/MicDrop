@@ -81,7 +81,22 @@ def check_pairs(heads, paths, env):
     return len(pairs), sum(bool(paths[a] & paths[b]) for a, b in pairs)
 
 
-def check(text, *, fetch=False, include_related=False):
+def export_source(tree, target, env):
+    # Archive the verified tree itself. Temporary merge authors and times vary
+    # by run. Capture Git's output first so a failed export creates no file.
+    prefix = f"MicDrop-{tree[:12]}/"
+    # Without -C, Git archives only the current subdirectory.
+    root = git("rev-parse", "--show-toplevel", env=env).decode().rstrip("\n")
+    data = git("-C", root, "-c", "tar.umask=0022", "archive", "--format=tar", "--mtime=2000-01-01T00:00:00Z",
+               "--prefix=" + prefix, tree, env=env)
+    with target.open("xb") as archive:
+        archive.write(data)
+    print(f"Wrote {target} with {prefix} from tree {tree}.")
+
+
+def check(text, *, fetch=False, include_related=False, source_tar=None):
+    if source_tar is not None and os.path.lexists(source_tar):
+        raise FileExistsError(f"Choose a new archive name. {source_tar} already exists.")
     base, primary, tree, count, shared = parse_review(text)
     plans = [(primary, tree, count, shared)]
     if include_related:
@@ -123,14 +138,19 @@ def check(text, *, fetch=False, include_related=False):
             if observed != (pairs, overlap):
                 raise ValueError(f"Expected {pairs} pairs and {overlap} overlaps, got {observed}")
             print(f"Reviews: {len(group)}. Pairs: {pairs}. Pairs sharing files: {overlap}. Both orders match {forward}.")
+        if source_tar is not None:
+            export_source(plans[-1][1], source_tar, env)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fetch", action="store_true", help="Fetch PR history from GitHub into temporary storage")
     parser.add_argument("--include-related", action="store_true", help="Also check the preview with #372 through #375 and #379 through #380")
+    parser.add_argument("--source-tar", type=Path, metavar="FILE",
+                        help="Write verified sources to a new tar file. --include-related selects the larger preview.")
     args = parser.parse_args()
     try:
-        check(DOC.read_text(encoding="utf-8"), fetch=args.fetch, include_related=args.include_related)
+        check(DOC.read_text(encoding="utf-8"), fetch=args.fetch,
+              include_related=args.include_related, source_tar=args.source_tar)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         raise SystemExit(f"Review check failed. {error}") from error

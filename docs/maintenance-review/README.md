@@ -290,6 +290,21 @@ The first comparison covers 34 reviews and 561 pairs, including 94 that share fi
 
 With `--fetch`, Git reads the upstream PR histories into temporary storage. The check uses the recorded revisions even if a newer commit is available. If one is missing, use a clone with the original history or an updated review. The checker compares each recorded tree in ascending and descending PR order and tests each pair both ways. It discards the temporary objects without creating a branch or checking out the result.
 
+### Export the verified sources
+
+To inspect or test the combined files, use Git with `archive --mtime` support. From the review clone, choose a new file name and an empty directory outside any Git checkout.
+
+```sh
+python -B docs/maintenance-review/check_review.py --fetch --include-related --source-tar ../micdrop-review.tar
+tar -tf ../micdrop-review.tar
+mkdir ../micdrop-preview
+tar -xf ../micdrop-review.tar -C ../micdrop-preview
+```
+
+The checker exports the larger preview only after both comparisons pass. Omit `--include-related` for the primary set. It refuses to replace an existing file. Compare the printed tree ID with the review above. The folder `MicDrop-<first 12 characters of the tree ID>` contains the recorded sources with Git’s archive attributes and a fixed timestamp. Local edits and untracked files stay out of the archive.
+
+Review the files before running tests. The archive has no Git history. Use a checkout of the actual integration commit for steps that read a version from Git and for all packaging and release checks. To test the export itself offline, run `python -B docs/maintenance-review/test_check_review.py` in the review clone.
+
 ## Before calling a build maintenance-ready
 
 Run these checks in a separate checkout of the selected integration revision. This review branch contains only the tracker and checker on top of the recorded base. Open the guides below in the integration checkout so that instructions from the selected changes are included.
