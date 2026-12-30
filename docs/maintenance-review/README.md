@@ -2,7 +2,7 @@
 
 [Open changes](https://github.com/maskarauder/MicDrop/pulls) · [Shipping build](https://github.com/maskarauder/MicDrop/releases/tag/v0.1.8) · [Release process](../RELEASING.md) · [Roadmap](../ROADMAP.md) · [Device checks](https://github.com/wblakeseymour/MicDrop/blob/2324de3a771558fa95ced22bf6bff8d7d8fd7c05/docs/phone-store-follow-up/REVIEW_ORDER.md)
 
-**December 30, 2026, 04:26 UTC.** The maintainer merged [36 proposals](https://github.com/maskarauder/MicDrop/compare/6568709b...90016956) into [main](https://github.com/maskarauder/MicDrop/commit/900169566b09a5e6c6082905e018e341e94e16c7). The [main build](https://github.com/maskarauder/MicDrop/actions/runs/52634156935) passed. The public GitHub release remains v0.1.8. The changes below are under review. Treat the linked PR checks as the live record.
+**December 30, 2026, 04:33 UTC.** The maintainer merged [36 proposals](https://github.com/maskarauder/MicDrop/compare/6568709b...90016956) into [main](https://github.com/maskarauder/MicDrop/commit/900169566b09a5e6c6082905e018e341e94e16c7). The [main build](https://github.com/maskarauder/MicDrop/actions/runs/52634156935) passed. The public GitHub release remains v0.1.8. The changes below are under review. Treat the linked PR checks as the live record.
 
 ## Review the Windows test cleanup first
 
@@ -18,7 +18,13 @@ In isolated Windows processes a manually cleaned-up test window left a quit mess
 | `TestWindowsSessionEndingsFitTheMessageLine` | The window closed before the text measurements. |
 | `TestWindowsStartCanceledOnSessionEndRequest` | Initial status failed before the cancellation scenario. |
 
-The [Go race-detector run on #354](https://github.com/maskarauder/MicDrop/actions/runs/52677922634/job/163024690311) had a separate timeout in `TestDispatcherIsolatesSlowPhoneInStatus` waiting for the second status callback from phone B. Both the Windows host and session sources match main. Check whether the preceding callback was still active before inferring a cross-phone delay.
+## Then review the two-phone test
+
+The [Go race-detector run on #354](https://github.com/maskarauder/MicDrop/actions/runs/52677922634/job/163024690311) timed out in `TestDispatcherIsolatesSlowPhoneInStatus` waiting for the second status callback from phone B. Both host and session sources match main. Holding the prior delivery slot for 150 ms in a temporary test copy reproduced this timeout and two related failures. B completed its check, but the host correctly skipped an overlapping callback.
+
+[#355](https://github.com/maskarauder/MicDrop/pull/355) · `074f8ca0` requires a fresh callback within the original two seconds while A remains blocked. All three controlled cases passed. Both tests passed 50 times each under the race detector. Intentionally blocking B’s second check still failed after two seconds. Production code is unchanged.
+
+The [race-detector job on #355](https://github.com/maskarauder/MicDrop/actions/runs/52679632337/job/163030321761) passed. The original job on #354 tested a different revision and is still red.
 
 ## New findings
 
@@ -32,7 +38,7 @@ The [Go race-detector run on #354](https://github.com/maskarauder/MicDrop/action
 | [#349](https://github.com/maskarauder/MicDrop/pull/349) · `d82b82bd` | After a phone reconnected, the settings editor hid the previous session's fields and suggested granting edit permission. | Leave phone editing off. Open Device settings, pause and resume. Wait for a fresh report. Choose Reload to see the read-only values. The phone should receive no command. |
 | [#348](https://github.com/maskarauder/MicDrop/pull/348) · `af1ed2cc` | A larger mobile build number could let an older desktop version pass the release check. | Check a beta-to-stable upgrade, an older version with a higher build, and a mobile-only rebuild. Only the downgrade should fail. |
 
-The first iPhone change reproduced unwanted playback in six scenarios. The follow-up caught 22 failing assertions for delayed Undeafen. All 76 focused tests passed with substitute platform services, including a simulated Windows edit sent through the app’s actual phone controllers. A physical headset, Siri and audible output still need testing.
+The first iPhone change reproduced unwanted playback in six scenarios. The follow-up caught 22 failing assertions for delayed Undeafen. All 76 focused tests passed with substitute platform services, including a simulated Windows edit sent through the app’s actual phone controllers. The [latest iOS simulator run on #350](https://github.com/maskarauder/MicDrop/actions/runs/52677015910/job/163021688947) passed all 393 tests with no skips. A physical headset, Siri and audible output still need testing.
 
 The desktop regression reproduced the obsolete hint. All 48 focused tests passed three times and once under the Go race detector with simulated phone events. The release tests caught eight regressions in version ordering and one number outside the desktop updater’s range. All 40 draft tests, six iPhone version tests and 13 transitions in the repository history passed. Four Mac packaging tests passed on Windows, where one symlink test was skipped.
 
@@ -48,7 +54,9 @@ The following five PRs passed all 43 applicable GitHub checks. The 12 skipped jo
 
 ## Integration checks
 
-All 12 reviews produced identical files in forward and reverse order on `90016956` (tree `1246942d`). All 66 pairs applied both ways, including four that touched the same files. A Linux run on this combined snapshot passed 142 tests covering packaging, store listings, workflow conditions, artifacts and release metadata. The public issue form passed 11 offline checks. Run the native apps with actual devices before drawing conclusions about audio.
+All 13 reviews produced identical files in forward and reverse order on `90016956` (tree `893cc4fe`). All 78 pairs applied both ways, including four that touched the same files. The only change since the previous snapshot (`1246942d`) is the Windows host test file in #355. That previous snapshot passed 142 tests covering packaging, store listings, workflow conditions, artifacts and release metadata. The public issue form passed 11 offline checks.
+
+The 13-change snapshot passed `go vet ./...` and all 16 Go packages with the race detector on Linux. The headless run passed 487 top-level tests and skipped nine. All 151 desktop tests passed on a private virtual display, including all eight skipped UI tests. The last skip checks behavior on unsupported platforms. Linux x64 is supported.
 
 The combined Android build passed 691 debug and 688 release unit tests with zero skips. Lint reported 19 warnings and no errors. The debug APK, unsigned release APK and release AAB reproduced byte for byte across two offline builds. The new check verified all three against the same 39-language file. The [Android job on #354](https://github.com/maskarauder/MicDrop/actions/runs/52677922634/job/163024689826) separately verified the debug APK and release AAB. Physical Android and signed iPhone package checks are still needed.
 
