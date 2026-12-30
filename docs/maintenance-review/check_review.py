@@ -34,8 +34,8 @@ def related_review(text, heads):
     section = text.partition("### Separate compatibility check\n")[2].partition("\n### ")[0]
     entries = re.findall(re.escape(REPO) + r"/pull/(\d+)\) at `([0-9a-f]{8,40})`", section)
     extra = {int(n): h for n, h in entries}
-    if len(entries) != 4 or set(extra) != {372, 373, 374, 375} or heads.keys() & extra.keys():
-        raise ValueError("Expected four separate reviews, #372 through #375")
+    if len(entries) != 6 or set(extra) != {372, 373, 374, 375, 379, 380} or heads.keys() & extra.keys():
+        raise ValueError("Expected six separate reviews, #372 through #375 and #379 through #380")
     (stats,) = re.findall(
         r"Both full orders produced tree `(" + OID + r")`\. "
         r"All (\d+) pairs agreed, including (\d+) that touched the same files\.", section,
@@ -128,7 +128,7 @@ def check(text, *, fetch=False, include_related=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fetch", action="store_true", help="Fetch PR history from GitHub into temporary storage")
-    parser.add_argument("--include-related", action="store_true", help="Also check the preview with #372 through #375")
+    parser.add_argument("--include-related", action="store_true", help="Also check the preview with #372 through #375 and #379 through #380")
     args = parser.parse_args()
     try:
         check(DOC.read_text(encoding="utf-8"), fetch=args.fetch, include_related=args.include_related)
