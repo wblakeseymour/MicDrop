@@ -174,7 +174,7 @@ func (m *updateManager) SetAutoCheck(enabled bool) {
 	var check func()
 	if retry && !m.checking && !m.installing && m.ctx.Err() == nil {
 		m.abandonedAuto = false
-		check = m.prepareCheckLocked(true)
+		check = m.prepareAutoRetryLocked()
 	}
 	m.mu.Unlock()
 	if check != nil {
@@ -241,6 +241,17 @@ func (m *updateManager) beginCheck(manual bool) func() {
 
 // Reserve the check under mu. Run the returned worker after releasing it.
 func (m *updateManager) prepareCheckLocked(manual bool) func() {
+	return m.prepareCheckKindLocked(manual, manual)
+}
+
+// The discarded automatic answer may already have recorded the 24-hour
+// throttle. Ask again as a bypass, but keep automatic cancellation and quiet
+// error handling so another opt-out still wins.
+func (m *updateManager) prepareAutoRetryLocked() func() {
+	return m.prepareCheckKindLocked(false, true)
+}
+
+func (m *updateManager) prepareCheckKindLocked(manual, bypassThrottle bool) func() {
 	m.checking = true
 	m.checkStart = m.installs
 	ctx := m.ctx
@@ -249,15 +260,15 @@ func (m *updateManager) prepareCheckLocked(manual bool) func() {
 		m.autoCancel = cancel
 		return func() {
 			defer cancel()
-			m.check(ctx, false)
+			m.check(ctx, false, bypassThrottle)
 		}
 	}
-	return func() { m.check(ctx, true) }
+	return func() { m.check(ctx, true, true) }
 }
 
-func (m *updateManager) check(ctx context.Context, manual bool) {
+func (m *updateManager) check(ctx context.Context, manual, bypassThrottle bool) {
 	m.notifyWake()
-	rel, err := m.backend.CheckUpdate(ctx, manual)
+	rel, err := m.backend.CheckUpdate(ctx, bypassThrottle)
 
 	m.mu.Lock()
 	m.checking = false
@@ -301,7 +312,7 @@ func (m *updateManager) check(ctx context.Context, manual bool) {
 			m.abandonedAuto = true
 			if m.autoCheck && m.autoRunning && !m.installing && m.ctx.Err() == nil {
 				m.abandonedAuto = false
-				check := m.prepareCheckLocked(true)
+				check := m.prepareAutoRetryLocked()
 				m.mu.Unlock()
 				check()
 				return

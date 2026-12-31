@@ -1050,6 +1050,98 @@ func TestReenabledAutoCheckAfterDiscardedSuccessFindsUpdate(t *testing.T) {
 	}
 }
 
+// A retry after re-enable is still an automatic check: a second opt-out must
+// cancel it. Check Now remains the non-cancellable manual control.
+func TestAbandonedAutoRetryHonorsSecondOptOut(t *testing.T) {
+	rel := testUpdateRelease()
+	firstStarted := make(chan struct{})
+	firstRelease := make(chan struct{})
+	retryStarted := make(chan struct{})
+	retryRelease := make(chan struct{})
+	var calls atomic.Int32
+	var retryCanceled atomic.Bool
+	m := newUpdateManager(Backend{
+		CheckUpdate: func(ctx context.Context, manual bool) (*updater.Release, error) {
+			n := calls.Add(1)
+			switch n {
+			case 1:
+				close(firstStarted)
+				<-firstRelease
+				return &rel, nil
+			case 2:
+				close(retryStarted)
+				select {
+				case <-retryRelease:
+					if ctx.Err() != nil {
+						retryCanceled.Store(true)
+						return nil, ctx.Err()
+					}
+					return &rel, nil
+				case <-ctx.Done():
+					retryCanceled.Store(true)
+					return nil, ctx.Err()
+				}
+			default:
+				if manual {
+					return &rel, nil
+				}
+				return nil, updater.ErrCheckSkipped
+			}
+		},
+	})
+	defer m.Close()
+	m.StartAutoCheck(true, time.Hour)
+	go m.runCheck(false)
+	select {
+	case <-firstStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("automatic check did not start")
+	}
+	m.SetAutoCheck(false)
+	close(firstRelease)
+	deadline := time.Now().Add(2 * time.Second)
+	for m.Snapshot().Checking {
+		if time.Now().After(deadline) {
+			t.Fatal("cancelled automatic check did not drain")
+		}
+		time.Sleep(time.Millisecond)
+	}
+
+	m.SetAutoCheck(true)
+	select {
+	case <-retryStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("re-enabled automatic retry did not start")
+	}
+	m.SetAutoCheck(false)
+	close(retryRelease)
+	deadline = time.Now().Add(2 * time.Second)
+	for m.Snapshot().Checking {
+		if time.Now().After(deadline) {
+			t.Fatal("retry did not drain after the second opt-out")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	if !retryCanceled.Load() {
+		t.Fatal("second opt-out did not cancel the automatic retry")
+	}
+	if snap := m.Snapshot(); snap.BannerVisible || snap.Available != nil {
+		t.Fatalf("second opt-out still announced the retry: %+v", snap)
+	}
+	if note := m.TakeNotice(); note != nil {
+		t.Fatalf("second opt-out still emitted a notice: %+v", note)
+	}
+
+	m.CheckNow()
+	deadline = time.Now().Add(2 * time.Second)
+	for !m.Snapshot().BannerVisible {
+		if time.Now().After(deadline) {
+			t.Fatalf("Check Now did not announce after automatic checks were off: %+v", m.Snapshot())
+		}
+		time.Sleep(time.Millisecond)
+	}
+}
+
 // What an automatic check may change besides taking an offer back: nothing.
 func TestUpdateManagerAutomaticCheckOtherwiseStaysQuiet(t *testing.T) {
 	rel := testUpdateRelease()
