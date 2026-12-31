@@ -978,6 +978,78 @@ func TestUpdateManagerAutomaticCheckTakesBackWithdrawnOffer(t *testing.T) {
 	}
 }
 
+type staticManifest struct{ body string }
+
+func (s staticManifest) RoundTrip(*http.Request) (*http.Response, error) {
+	return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(s.body)), Header: make(http.Header), Request: nil}, nil
+}
+
+// GitHub can answer just before automatic checks are turned off. The desktop
+// discards that reply, so turning checks back on must still be able to use it.
+func TestReenabledAutoCheckAfterDiscardedSuccessFindsUpdate(t *testing.T) {
+	manifest, err := json.Marshal(updater.Manifest{
+		Schema:  1,
+		Version: "0.2.0",
+		Assets: []updater.Asset{{
+			Name:   "MicDrop-0.2.0-windows-x64-setup.exe",
+			Bytes:  1024,
+			SHA256: strings.Repeat("a", 64),
+		}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Unix(1_800_000_000, 0)
+	client := updater.NewClient(t.TempDir())
+	client.CurrentVersion, client.GOOS, client.GOARCH = "0.1.8", "windows", "amd64"
+	client.Now = func() time.Time { return now }
+	client.HTTPClient = &http.Client{Transport: staticManifest{body: string(manifest)}}
+
+	started := make(chan struct{})
+	release := make(chan struct{})
+	var first atomic.Bool
+	m := newUpdateManager(Backend{
+		CheckUpdate: func(ctx context.Context, manual bool) (*updater.Release, error) {
+			rel, err := client.Check(ctx, manual)
+			if first.CompareAndSwap(false, true) {
+				close(started)
+				<-release
+			}
+			return rel, err
+		},
+	})
+	defer m.Close()
+	m.StartAutoCheck(true, time.Hour)
+	go m.runCheck(false)
+	select {
+	case <-started:
+	case <-time.After(2 * time.Second):
+		t.Fatal("automatic check did not finish fetching")
+	}
+	m.SetAutoCheck(false)
+	close(release)
+
+	deadline := time.Now().Add(2 * time.Second)
+	for m.Snapshot().Checking {
+		if time.Now().After(deadline) {
+			t.Fatal("cancelled automatic check did not drain")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	if snap := m.Snapshot(); snap.BannerVisible || snap.Available != nil {
+		t.Fatalf("opt-out still announced the discarded check: %+v", snap)
+	}
+
+	m.SetAutoCheck(true)
+	deadline = time.Now().Add(2 * time.Second)
+	for !m.Snapshot().BannerVisible {
+		if time.Now().After(deadline) {
+			t.Fatalf("re-enabled automatic check did not announce 0.2.0: %+v", m.Snapshot())
+		}
+		time.Sleep(time.Millisecond)
+	}
+}
+
 // What an automatic check may change besides taking an offer back: nothing.
 func TestUpdateManagerAutomaticCheckOtherwiseStaysQuiet(t *testing.T) {
 	rel := testUpdateRelease()
