@@ -1333,6 +1333,15 @@ func TestStartupCommandMatchesQuotedAndUnquoted(t *testing.T) {
 	if startupCommandMatches(`"C:\Other\MicDrop.exe" desktop --background`, noSpaces) {
 		t.Fatal("unrelated executable path falsely matched startupCommandMatches")
 	}
+	if got, ok := startupCommandPath(`"` + withSpaces + `" desktop --background`); !ok || got != withSpaces {
+		t.Fatalf("quoted startup path = (%q, %v)", got, ok)
+	}
+	if got, ok := startupCommandPath(noSpaces + ` desktop --background`); !ok || got != noSpaces {
+		t.Fatalf("unquoted startup path = (%q, %v)", got, ok)
+	}
+	if _, ok := startupCommandPath(`"C:\MicDrop.exe"`); ok {
+		t.Fatal("accepted a Run value without the desktop background suffix")
+	}
 }
 
 // Keep native focus and window messages on this test's own UI thread.

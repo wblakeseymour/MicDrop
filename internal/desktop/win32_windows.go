@@ -354,6 +354,20 @@ func startupCommandMatches(value, path string) bool {
 	escaped := syscall.EscapeArg(path) + " desktop --background"
 	return strings.EqualFold(value, quoted) || strings.EqualFold(value, escaped)
 }
+func startupCommandPath(value string) (string, bool) {
+	const suffix = " desktop --background"
+	if !strings.HasSuffix(strings.ToLower(value), suffix) {
+		return "", false
+	}
+	path := value[:len(value)-len(suffix)]
+	if len(path) >= 2 && path[0] == '"' && path[len(path)-1] == '"' {
+		path = path[1 : len(path)-1]
+	}
+	if path == "" {
+		return "", false
+	}
+	return path, true
+}
 func startupCommand() (string, error) {
 	path, err := startupExecutablePath()
 	if err != nil {
@@ -384,7 +398,22 @@ func startupEnabled() (bool, error) {
 	if _, err := startupCommandFor(path); err != nil {
 		return false, err
 	}
-	return startupCommandMatches(value, path), nil
+	if startupCommandMatches(value, path) {
+		return true, nil
+	}
+	recorded, ok := startupCommandPath(value)
+	if !ok || strings.EqualFold(recorded, path) {
+		return false, nil
+	}
+	if _, err := os.Stat(recorded); err == nil {
+		return false, nil
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return false, err
+	}
+	if err := setStartup(true); err != nil {
+		return false, err
+	}
+	return true, nil
 }
 func setStartup(yes bool) error {
 	command, err := startupCommand()
