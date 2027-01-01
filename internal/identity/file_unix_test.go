@@ -334,6 +334,19 @@ func TestUnixIdentityDirectoryRejectsGroupOrWorldAccessAndSymlink(t *testing.T) 
 	if _, _, err := s.Ensure(); err != nil {
 		t.Fatal(err)
 	}
+	grants, err := s.OpenPairing()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer grants.Close()
+	wantGrants := []byte(`{"devices":[]}`)
+	if err := grants.Save(wantGrants); err != nil {
+		t.Fatal(err)
+	}
+	wantRemote := []byte(`{"version":1}`)
+	if err := s.SaveRemote(wantRemote); err != nil {
+		t.Fatal(err)
+	}
 	for _, badMode := range []os.FileMode{0o750, 0o755, 0o705, 0o775, 0o777} {
 		if err := os.Chmod(s.directory, badMode); err != nil {
 			t.Fatal(err)
@@ -344,12 +357,29 @@ func TestUnixIdentityDirectoryRejectsGroupOrWorldAccessAndSymlink(t *testing.T) 
 		if _, created, err := s.Ensure(); created || !errors.Is(err, ErrInvalid) {
 			t.Fatalf("group/world identity dir (%#o) replaced: created=%t err=%v", badMode, created, err)
 		}
+		if err := grants.Save([]byte(`{"devices":["mutated"]}`)); !errors.Is(err, ErrInvalid) {
+			t.Fatalf("group/world identity dir (%#o) grant save: %v", badMode, err)
+		}
+		if err := s.SaveRemote([]byte(`{"version":1,"mutated":true}`)); !errors.Is(err, ErrInvalid) {
+			t.Fatalf("group/world identity dir (%#o) remote save: %v", badMode, err)
+		}
+		if err := s.ForgetRemote(); !errors.Is(err, ErrInvalid) {
+			t.Fatalf("group/world identity dir (%#o) remote forget: %v", badMode, err)
+		}
 	}
 	if err := os.Chmod(s.directory, 0o700); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := s.Load(); err != nil {
 		t.Fatalf("restored identity dir failed: %v", err)
+	}
+	gotGrants, err := grants.Load()
+	if err != nil || string(gotGrants) != string(wantGrants) {
+		t.Fatalf("rejected directory writes mutated grants: %q %v", gotGrants, err)
+	}
+	gotRemote, err := s.LoadRemote()
+	if err != nil || string(gotRemote) != string(wantRemote) {
+		t.Fatalf("rejected directory writes mutated remote settings: %q %v", gotRemote, err)
 	}
 
 	linkDir := filepath.Join(t.TempDir(), "identity-link")

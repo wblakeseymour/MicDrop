@@ -62,6 +62,9 @@ func (s *PairingStore) Save(plain []byte) error {
 	if err != nil || len(encrypted) == 0 || len(encrypted)+len(pairingHeader) > maxFileBytes {
 		return ErrUnavailable
 	}
+	if err := identityDirReady(s.directory); err != nil {
+		return err
+	}
 	path := filepath.Join(s.directory, PairingFilename)
 	if info, err := os.Lstat(path); err == nil && !info.Mode().IsRegular() {
 		return ErrInvalid

@@ -43,6 +43,14 @@ func NewStore(directory string) (*Store, error) {
 	return &Store{directory: filepath.Clean(directory), protection: protection}, nil
 }
 
+func identityDirReady(dir string) error {
+	err := verifyIdentityDir(dir)
+	if errors.Is(err, os.ErrNotExist) {
+		return ErrUnavailable
+	}
+	return err
+}
+
 func DefaultDirectory() (string, error) {
 	if _, err := platformProtector(); err != nil {
 		return "", err
