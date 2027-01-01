@@ -205,3 +205,70 @@ func TestLostRendezvousRecoverOfferRetryOnLANRebuildsLocalICE(t *testing.T) {
 		t.Fatal("lost rendezvous recover-offer retry kept remote ICE on LAN fallback", sdp, p.restarts, p.routes)
 	}
 }
+
+type continuousRoutePeer struct {
+	continuousPeer
+	routes []bool
+}
+
+func (p *continuousRoutePeer) SetLocalSignaling(local bool) { p.routes = append(p.routes, local) }
+func (p *continuousRoutePeer) RestartOffer() (string, error) {
+	p.restarts++
+	user := "remote-new"
+	if len(p.routes) > 0 && p.routes[len(p.routes)-1] {
+		user = "lan-new"
+	}
+	p.local = strings.ReplaceAll(trickleDescription, "host", user)
+	return p.local, nil
+}
+
+func TestContinuousRecoverOfferRebuildsWhenRetryChangesListener(t *testing.T) {
+	p := &continuousRoutePeer{continuousPeer: continuousPeer{enabled: true}}
+	p.local = trickleDescription
+	p.status.State = "connected"
+	h, err := NewPairedHost(microphoneAuthority{}, func(time.Time, OfferOptions) (Resources, error) {
+		return Resources{Peer: p}, nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { h.Close("test") })
+	lan := LocalSignaling(h)
+	offerReq := func(handler http.Handler) *httptest.ResponseRecorder {
+		r := httptest.NewRequest("POST", "https://paired.test/offer", strings.NewReader(`{"version":3}`))
+		r.Header.Set("X-Test-Verified-Identity", "phone")
+		r.Header.Set("X-MicDrop-Trickle-ICE", "1")
+		r.Header.Set(rtc.ContinuousHeader, "1")
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, r)
+		return w
+	}
+	offer := offerReq(lan)
+	var reply struct {
+		Session    string
+		Continuous int `json:"continuous_ice_version"`
+	}
+	if offer.Code != 200 || json.Unmarshal(offer.Body.Bytes(), &reply) != nil || reply.Continuous != 1 {
+		t.Fatal("continuous offer", offer.Code, offer.Body.String())
+	}
+	answer, _ := json.Marshal(map[string]any{"version": 3, "sdp": phoneDescription})
+	if routeCall(lan, "phone", "/answer", reply.Session, "", string(answer)).Code != 200 {
+		t.Fatal("answer")
+	}
+	first := recoverOfferSDP(t, lan, "phone", reply.Session, firstRestart)
+	if !strings.Contains(first, "lan-new") || p.restarts != 1 {
+		t.Fatal("LAN continuous restart", first, p.restarts)
+	}
+	rebuilt := recoverOfferSDP(t, h, "phone", reply.Session, firstRestart)
+	if !strings.Contains(rebuilt, "remote-new") || p.restarts != 2 {
+		t.Fatal("continuous recover-offer retry kept LAN ICE on rendezvous", rebuilt, p.restarts, p.routes)
+	}
+	current := activeAttempt(h)
+	if current == nil || current.server == nil || current.server.continuous == nil || current.server.continuous.Generation != 1 {
+		t.Fatal("continuous exchange was not reset for the rebuilt offer")
+	}
+	recoverAnswer, _ := json.Marshal(map[string]any{"version": 3, "generation": 1, "sdp": strings.ReplaceAll(phoneDescription, "phone", "phone-new")})
+	if routeCall(h, "phone", "/recover-answer", reply.Session, "", string(recoverAnswer)).Code != 200 {
+		t.Fatal("rebuilt recovery answer")
+	}
+}
