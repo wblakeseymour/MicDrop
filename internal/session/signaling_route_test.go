@@ -68,9 +68,13 @@ func TestListenersShareSessionOwnershipAndChooseICEOnlyForNewOffers(t *testing.T
 		t.Fatal("unauthenticated request changed ICE policy")
 	}
 	if routeCall(lan, "phone", "/recover-offer", reply.Session, "", firstRestart).Code != 200 ||
-		routeCall(h, "phone", "/recover-offer", reply.Session, "", firstRestart).Code != 200 ||
+		routeCall(lan, "phone", "/recover-offer", reply.Session, "", firstRestart).Code != 200 ||
 		!reflect.DeepEqual(p.routes, []bool{false, true}) || p.restarts != 1 {
-		t.Fatal("generation replay changed routes or recreated offer")
+		t.Fatal("same-listener generation replay changed routes or recreated offer")
+	}
+	if routeCall(h, "phone", "/recover-offer", reply.Session, "", firstRestart).Code != 200 ||
+		!reflect.DeepEqual(p.routes, []bool{false, true, false}) || p.restarts != 2 {
+		t.Fatal("cross-listener recovery retry kept the previous ICE route")
 	}
 	current := activeAttempt(h)
 	if routeCall(h, "phone", "/recover-answer", reply.Session, "", restartAnswer).Code != 200 ||
@@ -118,5 +122,86 @@ func TestLostLANOfferMustBeCancelledBeforeFreshRendezvousOffer(t *testing.T) {
 	current := activeAttempt(h)
 	if routeCall(lan, "phone", "/cancel-offer", "", old, `{"version":3}`).Code != 200 || activeAttempt(h) != current {
 		t.Fatal("stale cancellation stopped successor")
+	}
+}
+
+type routeRestartPeer struct {
+	signalingPeer
+}
+
+func (p *routeRestartPeer) RestartOffer() (string, error) {
+	p.restarts++
+	if len(p.routes) > 0 && p.routes[len(p.routes)-1] {
+		return "lan-restart-offer", nil
+	}
+	return "remote-restart-offer", nil
+}
+
+func recoverOfferSDP(t *testing.T, handler http.Handler, client, token, body string) string {
+	t.Helper()
+	w := routeCall(handler, client, "/recover-offer", token, "", body)
+	var reply struct {
+		SDP string `json:"sdp"`
+	}
+	if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &reply) != nil || reply.SDP == "" {
+		t.Fatalf("recover-offer: %d %s", w.Code, w.Body.String())
+	}
+	return reply.SDP
+}
+
+func pairedRecoveryHost(t *testing.T, peer *routeRestartPeer) (*Host, http.Handler, string) {
+	t.Helper()
+	h, err := NewPairedHost(microphoneAuthority{}, func(time.Time, OfferOptions) (Resources, error) {
+		return Resources{Peer: peer}, nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { h.Close("test") })
+	lan := LocalSignaling(h)
+	offer := routeCall(lan, "phone", "/offer", "", "", `{"version":3}`)
+	var reply struct{ Session string }
+	if offer.Code != 200 || json.Unmarshal(offer.Body.Bytes(), &reply) != nil {
+		t.Fatal("offer", offer.Code, offer.Body.String())
+	}
+	if routeCall(lan, "phone", "/answer", reply.Session, "", `{"version":3,"sdp":"answer"}`).Code != 200 {
+		t.Fatal("answer")
+	}
+	return h, lan, reply.Session
+}
+
+func TestLostLANRecoverOfferRetryOnRendezvousRebuildsRemoteICE(t *testing.T) {
+	p := &routeRestartPeer{}
+	p.status = rtc.Status{State: "connected"}
+	h, lan, token := pairedRecoveryHost(t, p)
+	if sdp := recoverOfferSDP(t, lan, "phone", token, firstRestart); sdp != "lan-restart-offer" {
+		t.Fatal("LAN recovery omitted the local ICE route", sdp)
+	}
+	if sdp := recoverOfferSDP(t, lan, "phone", token, firstRestart); sdp != "lan-restart-offer" || p.restarts != 1 {
+		t.Fatal("same-listener retry rebuilt the recovery offer", sdp, p.restarts)
+	}
+	if sdp := recoverOfferSDP(t, h, "phone", token, firstRestart); sdp != "remote-restart-offer" || p.restarts != 2 {
+		t.Fatal("lost LAN recover-offer retry reused LAN-only ICE on rendezvous", sdp, p.restarts, p.routes)
+	}
+	if sdp := recoverOfferSDP(t, h, "phone", token, firstRestart); sdp != "remote-restart-offer" || p.restarts != 2 {
+		t.Fatal("rendezvous retry recreated an already rebuilt offer", sdp, p.restarts)
+	}
+	if routeCall(h, "phone", "/recover-answer", token, "", restartAnswer).Code != 200 {
+		t.Fatal("recovery answer")
+	}
+	if sdp := recoverOfferSDP(t, lan, "phone", token, firstRestart); sdp != "remote-restart-offer" || p.restarts != 2 {
+		t.Fatal("completed recovery rebuilt ICE after a late cross-listener retry", sdp, p.restarts)
+	}
+}
+
+func TestLostRendezvousRecoverOfferRetryOnLANRebuildsLocalICE(t *testing.T) {
+	p := &routeRestartPeer{}
+	p.status = rtc.Status{State: "connected"}
+	h, lan, token := pairedRecoveryHost(t, p)
+	if sdp := recoverOfferSDP(t, h, "phone", token, firstRestart); sdp != "remote-restart-offer" {
+		t.Fatal("rendezvous recovery omitted remote ICE", sdp)
+	}
+	if sdp := recoverOfferSDP(t, lan, "phone", token, firstRestart); sdp != "lan-restart-offer" || p.restarts != 2 {
+		t.Fatal("lost rendezvous recover-offer retry kept remote ICE on LAN fallback", sdp, p.restarts, p.routes)
 	}
 }
