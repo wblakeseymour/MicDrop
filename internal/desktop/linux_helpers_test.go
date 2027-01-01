@@ -101,3 +101,75 @@ func TestLinuxAutostartAndLauncherPersistence(t *testing.T) {
 		t.Fatalf("launcher file still exists: %v", err)
 	}
 }
+
+func TestLinuxAutostartRewritesMissingExecutableAfterMove(t *testing.T) {
+	configDir := filepath.Join(t.TempDir(), "config")
+	original := filepath.Join(t.TempDir(), "opt", "micdrop-host")
+	moved := filepath.Join(t.TempDir(), "home", "micdrop-host")
+	for _, exe := range []string{original, moved} {
+		if err := os.MkdirAll(filepath.Dir(exe), 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(exe, []byte(exe), 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := setAutostartAt(configDir, original, true); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(original); err != nil {
+		t.Fatal(err)
+	}
+	if err := refreshMovedAutostartAt(configDir, moved); err != nil {
+		t.Fatal(err)
+	}
+	enabled, err := autostartEnabledAt(configDir, moved)
+	if err != nil || !enabled {
+		t.Fatalf("moved autostart was not rewritten: enabled=%v err=%v", enabled, err)
+	}
+}
+
+func TestLinuxAutostartLeavesExistingCopyAlone(t *testing.T) {
+	configDir := filepath.Join(t.TempDir(), "config")
+	original := filepath.Join(t.TempDir(), "opt", "micdrop-host")
+	copyPath := filepath.Join(t.TempDir(), "home", "micdrop-host")
+	for _, exe := range []string{original, copyPath} {
+		if err := os.MkdirAll(filepath.Dir(exe), 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(exe, []byte(exe), 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := setAutostartAt(configDir, original, true); err != nil {
+		t.Fatal(err)
+	}
+	if err := refreshMovedAutostartAt(configDir, copyPath); err != nil {
+		t.Fatal(err)
+	}
+	enabled, err := autostartEnabledAt(configDir, original)
+	if err != nil || !enabled {
+		t.Fatalf("existing copy lost autostart: enabled=%v err=%v", enabled, err)
+	}
+}
+
+func TestLinuxAutostartParsesPercentWrappedExec(t *testing.T) {
+	exe := `/tmp/MicDrop 100%/micdrop-host`
+	data, err := desktopEntryAutostart(exe)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := linuxAutostartExecutable(data)
+	if err != nil || got != exe {
+		t.Fatalf("parsed %q, want %q (%v)", got, exe, err)
+	}
+	special := `/home/alice/My Apps=1 $1 "test" \ 100% ` + "`bin`" + `/micdrop=host`
+	specialData, err := desktopEntryAutostart(special)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err = linuxAutostartExecutable(specialData)
+	if err != nil || got != special {
+		t.Fatalf("parsed special path %q, want %q (%v)", got, special, err)
+	}
+}
