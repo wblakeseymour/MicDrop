@@ -137,7 +137,7 @@ extension SessionController {
                     do {
                         report = try uploading.json(
                             includeOutput: self.includeOutput, includeConnection: self.includeConnection,
-                            platformEnvironment: false)
+                            platformEnvironment: self.includePlatformEnvironment)
                     } catch { self.delivery?.unavailable() }
                 }
                 var ice: DiagnosticJSON?

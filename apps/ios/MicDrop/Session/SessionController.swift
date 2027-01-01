@@ -133,6 +133,8 @@ final class SessionController: StreamReceiving, @unchecked Sendable {
     /// `tls_certificate_diagnostics_version == 1` (`StreamReceiver.kt:408`).
     var includeTlsVerification = false
     var includeMicrophoneProcessing = false
+    /// `environment_platform_version == 1`: periodic reports may include the iOS environment object.
+    var includePlatformEnvironment = false
     var gatheringDiagnosticsVersion = 0
     /// `remote && v3 && trickle_ice_version == 1` (`StreamReceiver.kt:392`).
     var useTrickle = false

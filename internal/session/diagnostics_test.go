@@ -237,6 +237,58 @@ func TestOutputCapabilityIsAdvertisedOnlyWithActiveLogging(t *testing.T) {
 	}
 }
 
+const iosEnvironmentReport = `{"version":1,"android":{"sequence":1,"captured_at":"2026-09-28T21:00:00Z","uptime_ms":10000,"environment":{"platform":"ios","app_version":"0.1.0-dev","revision":"local","manufacturer":"Apple","model":"iPhone16,1","os_release":"17.5.1","expected_routes":["phone speaker"],"audio_mode":"normal","screen_on":null,"battery_saver":false},"state":"Connected","media_output":"running","codec":"Opus","path":"direct / udp","metrics":{"window_seconds":2,"buffer_ms":40,"rtt_ms":8,"lost_packets":-1,"discarded_packets":null}}}`
+
+func TestIOSEnvironmentRequiresAdvertisedPlatformCapability(t *testing.T) {
+	for _, enabled := range []bool{false, true} {
+		now := time.Now()
+		var log *diagnostics.Log
+		if enabled {
+			var err error
+			log, _, err = diagnostics.Create(filepath.Join(t.TempDir(), "session.jsonl"), diagnostics.DesktopCapture, now)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer log.Close("test")
+		}
+		s := New(&fakePeer{}, strings.Repeat("a", 43), now, WithDiagnostics(log))
+		w := call(s, "/offer", strings.Repeat("a", 43), `{"version":1}`)
+		var offer struct {
+			Session     string `json:"session"`
+			Diagnostics int    `json:"diagnostics_version"`
+			Platform    int    `json:"environment_platform_version"`
+		}
+		if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &offer) != nil ||
+			(offer.Diagnostics == 1) != enabled || (offer.Platform == 1) != enabled {
+			t.Fatalf("environment_platform_version missing or not tied to diagnostics: enabled=%v body=%s", enabled, w.Body.String())
+		}
+	}
+
+	s, l, path, token := diagnosticsSession(t)
+	if w := postReport(s, token, iosEnvironmentReport); w.Code != 200 {
+		t.Fatalf("iOS environment rejected: %d %s", w.Code, w.Body.String())
+	}
+	bad := strings.Replace(iosEnvironmentReport, `"sequence":1`, `"sequence":2`, 1)
+	bad = strings.Replace(bad, `"os_release":"17.5.1"`, `"os_release":"17.5.1","api":36`, 1)
+	if w := postReport(s, token, bad); w.Code != 400 {
+		t.Fatal("mixed iOS/Android environment accepted")
+	}
+	if w := postReport(s, token, strings.Replace(androidReport, `"sequence":1`, `"sequence":2`, 1)); w.Code != 200 {
+		t.Fatalf("Android environment rejected after iOS support: %d %s", w.Code, w.Body.String())
+	}
+	if err := l.Close("test"); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(data), `"platform":"ios"`) || !strings.Contains(string(data), `"os_release":"17.5.1"`) ||
+		!strings.Contains(string(data), `"android_release":"16"`) {
+		t.Fatalf("combined log missing phone environment: %s", data)
+	}
+}
+
 func TestRouteSelectionRequiresNegotiationBoundsAndNoPrivateFields(t *testing.T) {
 	s, l, path, token := diagnosticsSession(t)
 	s.peer.(*fakePeer).status.RouteSelection = &rtc.RouteSelection{Version: 1, LocalRenomination: true, RemoteRenomination: true, Negotiated: true, ObservedSwitches: 1}

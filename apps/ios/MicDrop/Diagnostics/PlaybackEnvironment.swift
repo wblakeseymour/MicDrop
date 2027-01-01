@@ -4,7 +4,7 @@ import MicDropCore
 
 /// iOS source of the report `environment` facts (port of `PlaybackEnvironment.kt`).
 ///
-/// The host rejects every non-null environment that is not Android-shaped (`api` 31…1000), so the report encoder
+/// Older hosts reject every non-null environment that is not Android-shaped (`api` 31…1000), so the report encoder
 /// (`PlaybackReport.json`) sends `"environment": null` unless the offer advertised `environment_platform_version == 1`.
 /// This type still builds the snapshot every report because the copy text (`EnvironmentSnapshot.text`) always shows it.
 ///

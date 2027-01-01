@@ -371,10 +371,15 @@ duplicate or older sequence is rejected. Invalid reports do not renew the watchd
 The Android object contains `sequence`, `captured_at` (RFC3339), `uptime_ms`,
 nullable `environment`, fixed `state`/`media_output`/`codec`/`path` labels, and
 `metrics` (known finite numeric counters, with null for unavailable). Environment
-contains bounded app/build/manufacturer/model/Android strings, API level, expected
-route categories, audio mode, screen and battery-saver flags. It has no field for
-raw text, filenames, addresses, tokens, SDP, device names or recordings. See
-`internal/diagnostics/report.go` and the session contract tests for the schema.
+contains bounded app/build/manufacturer/model strings, expected route categories,
+audio mode, and a battery-saver flag. Legacy Android reports also include Android
+release, API level, and a screen flag. When combined logging is active or phone
+settings exchange was negotiated, the offer advertises
+`environment_platform_version:1`; iPhone reports may then send `platform:"ios"`
+with `os_release` and a null `screen_on`. Absent/0 keeps the Android-only schema.
+It has no field for raw text, filenames, addresses, tokens, SDP, device names or
+recordings. See `internal/diagnostics/report.go` and the session contract tests
+for the schema.
 
 `route_selection_diagnostics_version:1` is advertised when combined logging is
 active or phone settings exchange (`X-MicDrop-Phone-Control: 1`) was negotiated.
