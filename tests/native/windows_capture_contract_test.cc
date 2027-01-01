@@ -175,6 +175,40 @@ static bool test_pulse_status_contracts() {
     ok = ok && out == DrainOutcome::kFailed;
   }
 
+  // A completed drain still fails if the same wakeup lost the stream or context.
+  {
+    StreamOpStatus st{};
+    int polls = 0;
+    const auto out = WaitStreamDrain(
+        []() { return false; },
+        [&]() { return polls == 0 ? int64_t{50000} : int64_t{0}; },
+        [&]() { return polls == 0; },
+        []() { return true; },
+        [&]() { return polls; },
+        st,
+        [&](int) {
+          st.OnDone(1);
+          return ++polls == 1;
+        });
+    ok = ok && out == DrainOutcome::kUnavailable && polls == 1;
+  }
+  {
+    StreamOpStatus st{};
+    int polls = 0;
+    const auto out = WaitStreamDrain(
+        []() { return false; },
+        [&]() { return polls == 0 ? int64_t{50000} : int64_t{0}; },
+        []() { return true; },
+        [&]() { return polls == 0; },
+        [&]() { return polls; },
+        st,
+        [&](int) {
+          st.OnDone(1);
+          return ++polls == 1;
+        });
+    ok = ok && out == DrainOutcome::kFailed && polls == 1;
+  }
+
   // Cancellation during drain stops immediately.
   {
     bool cancelled = false;

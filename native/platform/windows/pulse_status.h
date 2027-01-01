@@ -61,12 +61,15 @@ DrainOutcome WaitStreamDrain(
   while (true) {
     if (is_cancelled()) return DrainOutcome::kCancelled;
     const int state = op_state();
-    if (state == 1 /* PA_OPERATION_DONE */) {
-      return status.Succeeded() ? DrainOutcome::kSucceeded : DrainOutcome::kFailed;
+    const bool done = state == 1 /* PA_OPERATION_DONE */;
+    if (state == 2 /* PA_OPERATION_CANCELLED */ || (done && !status.Succeeded())) {
+      return DrainOutcome::kFailed;
     }
-    if (state == 2 /* PA_OPERATION_CANCELLED */) return DrainOutcome::kFailed;
+    // One dispatch can both finish the drain and lose the endpoint. Recheck
+    // context and stream health before accepting success.
     if (!context_ready()) return DrainOutcome::kFailed;
     if (!stream_healthy()) return DrainOutcome::kUnavailable;
+    if (done) return DrainOutcome::kSucceeded;
     const int64_t rem = remaining_usec();
     if (rem <= 0) return DrainOutcome::kTimeout;
     if (!poll_once(BoundedPollTimeoutUsec(rem))) return DrainOutcome::kFailed;
