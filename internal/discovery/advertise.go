@@ -6,6 +6,7 @@ import (
 	"net"
 	"regexp"
 	"strings"
+	"sync"
 
 	zeroconf "github.com/libp2p/zeroconf/v2"
 	"golang.org/x/net/ipv4"
@@ -75,8 +76,11 @@ func MatchInterface(ip net.IP, selected string, interfaces []net.Interface, addr
 }
 
 type Advertisement struct {
-	server *zeroconf.Server
-	Name   string
+	mu       sync.Mutex
+	shutdown func()
+	Name     string
+	ip       net.IP
+	selected string
 }
 
 func Start(ip net.IP, port int, key, selected string) (*Advertisement, error) {
@@ -103,12 +107,51 @@ func Start(ip net.IP, port int, key, selected string) (*Advertisement, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Advertisement{server: server, Name: record.Instance}, nil
+	return &Advertisement{
+		shutdown: server.Shutdown,
+		Name:     record.Instance,
+		ip:       append(net.IP(nil), ip.To4()...),
+		selected: selected,
+	}, nil
 }
 
 func (a *Advertisement) Close() {
-	if a != nil && a.server != nil {
-		a.server.Shutdown() // Sends goodbye records and waits for the responder to stop.
+	if a == nil {
+		return
+	}
+	a.mu.Lock()
+	shutdown := a.shutdown
+	a.shutdown = nil
+	a.mu.Unlock()
+	if shutdown != nil {
+		shutdown() // Sends goodbye records and waits for the responder to stop.
+	}
+}
+
+// Refresh withdraws the advertisement when the listening address is gone,
+// shared, or no longer on the selected adapter. The HTTPS listener still needs
+// a restart with the new address; this only stops phones from seeing a stale hint.
+func (a *Advertisement) Refresh() {
+	if a == nil {
+		return
+	}
+	interfaces, err := net.Interfaces()
+	if err != nil {
+		return
+	}
+	a.refresh(interfaces, func(i net.Interface) ([]net.Addr, error) { return i.Addrs() })
+}
+
+func (a *Advertisement) refresh(interfaces []net.Interface, addresses func(net.Interface) ([]net.Addr, error)) {
+	a.mu.Lock()
+	live := a.shutdown != nil
+	ip, selected := a.ip, a.selected
+	a.mu.Unlock()
+	if !live {
+		return
+	}
+	if _, err := MatchInterface(ip, selected, interfaces, addresses); err != nil {
+		a.Close()
 	}
 }
 

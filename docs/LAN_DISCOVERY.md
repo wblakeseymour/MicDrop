@@ -42,8 +42,10 @@ the matching request. A discovered host cannot pair itself or start audio.
 
 The CLI requires `--host`. Neither host mode follows an address change while
 the listener is running. After the PC's address changes, restart
-with the new address and the same protected identity/state directory. On Android,
-Find can locate it without manually editing the saved address. The existing
+with the new address and the same protected identity/state directory. Discovery
+withdraws the previous advertisement once the listening address is gone, so
+phones do not keep a stale hint. On Android, Find can locate the restarted host
+without manually editing the saved address. The existing
 manual **Change computer address** action and QR/paste flow remain available.
 
 ## Scope and network requirements
