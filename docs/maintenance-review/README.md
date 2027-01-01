@@ -2,12 +2,14 @@
 
 [Public release v0.1.10](https://github.com/maskarauder/MicDrop/releases/tag/v0.1.10) · [Current reviews](https://github.com/maskarauder/MicDrop/pulls) · [Device tests](../BETA_TESTING.md) · [Release process](../RELEASING.md)
 
-**January 1, 2027, 04:41 UTC. Keep v0.1.10 as the public download.** The latest host and app translations landed after build 18. The fifteen changes below are proposals against [main at 7f17b6124](https://github.com/maskarauder/MicDrop/commit/7f17b6124bb494d5abd9fe7ffad32ac4dfd6bce0). The old list of Windows failures applies to an [earlier review](https://github.com/wblakeseymour/MicDrop/blob/47a5d1c84fc5e8761823faa804eef7e6a6793f8a/docs/maintenance-review/README.md).
+**January 1, 2027, 05:02 UTC. Keep v0.1.10 as the public download.** The latest host and app translations landed after build 18. The 18 changes below were combined locally on [main at 7f17b6124](https://github.com/maskarauder/MicDrop/commit/7f17b6124bb494d5abd9fe7ffad32ac4dfd6bce0). The first two branches started one commit earlier. The old list of Windows failures applies to an [earlier review](https://github.com/wblakeseymour/MicDrop/blob/47a5d1c84fc5e8761823faa804eef7e6a6793f8a/docs/maintenance-review/README.md).
 
 ## Review first
 
 | Change | What to try | Evidence so far |
 | --- | --- | --- |
+| [#417 Android Mute and Deafen](https://github.com/maskarauder/MicDrop/pull/417) | Try Mute while Unmute is finishing. Try Deafen in Listen & Talk via a shortcut and by voice. Verify that a later deliberate Undeafen still works. | The first replay saw a late Unmute during a simulated settings update. After the change both requested directions were silenced before saving. Nine cases passed on the combined code. |
+| [#418 iPhone Mute and Deafen](https://github.com/maskarauder/MicDrop/pull/418) | Try the same cases, including Siri Deafen during an interruption. Resume and confirm both directions stay off. | Six controller checks and six worker checks failed on Mute. After fixing Mute, Siri Deafen still failed 14 assertions. The final branch passed 56 checks and the combined run passed 59 using simulated audio and platform services. |
 | [#408 Android speaker](https://github.com/maskarauder/MicDrop/pull/408) | Choose the temporary speaker. Let Bluetooth return briefly during reconnect, steady playback and a track restart. Repeat in Listen & Talk. | Fixed ten simulated startups and 24 active cases where the old choice still verified. Six races with a blocked route check also passed. The OS must report the headset. |
 | [#409 iPhone speaker](https://github.com/maskarauder/MicDrop/pull/409) | Repeat during an interruption, input change, Play, active listening and while the output choice saves. Compare with a later explicit choice and a permanent speaker. | The old order missed the headset during a settings write in both modes. All 51 controller checks, 18 route and monitor checks, and two startup checks passed using simulated platform events. A fresh choice still works. |
 | [#401 Windows shortcuts](https://github.com/maskarauder/MicDrop/pull/401) | With a Spanish test profile, Alt+S should save and leave the host running. Check Alt+P and Alt+C in German too. | The old catalogs assigned Alt+S to Exit. Six key mismatches went to zero. Native keyboard and high-DPI checks remain. |
@@ -34,9 +36,15 @@ A failed save can leave Reconnect pointing to an older address. Rejecting Play w
 | [#404 Android instructions and voice](https://github.com/maskarauder/MicDrop/pull/404) | Direct Japanese users to 「電話」 and recognize Spanish “silenciar micrófono” with a separate accent character. | Failed on the old label and parser. Passed 28 cross-platform checks, 774 debug and 771 release tests on the proposed revision. |
 | [#413 Japanese desktop](https://github.com/maskarauder/MicDrop/pull/413) | A phone joining and a phone already connected both said 接続中. A connected row now says 接続済み. | Reproduced twice using the same phone row. All four locales then passed twice with a second phone connected. |
 
+## Stop during desktop startup
+
+[#416](https://github.com/maskarauder/MicDrop/pull/416) checks cancellation after each device list returns. Stop during adapter enumeration used to start a second, potentially slow audio query. The host must finish any native call already in progress. The change leaves the separate window preflight alone.
+
+Four simulated cancellation cases failed before the change. The focused tests then passed five times under the race detector. On the branch, Go vet and all 17 test packages passed on Linux, with 528 top-level passes and 10 skipped cases including platform and display checks.
+
 ## Combined verification
 
-Apply the following heads in numerical order to `7f17b6124` in an isolated checkout. Compare `git write-tree` to `fb5175410d356e944ff0e85192f2b07bf7ae2a68` before comparing test results. These revisions retain build 18 metadata for testing only.
+Apply the following heads in numerical order to `7f17b6124` in an isolated checkout. Compare `git write-tree` to `5e926544675dd7f767231f74f3dc1de8712dbfa5` before comparing test results. These revisions retain build 18 metadata for testing only.
 
 | PR | Head | PR | Head |
 | --- | --- | --- | --- |
@@ -47,19 +55,22 @@ Apply the following heads in numerical order to `7f17b6124` in an isolated check
 | #409 | `c911d1246` | #410 | `35cb39403` |
 | #411 | `6ad28739e` | #412 | `46d87864a` |
 | #413 | `b7ea477d2` | #414 | `9e942f324` |
-| #415 | `c4e6574b4` | | |
+| #415 | `c4e6574b4` | #416 | `2325aac3b` |
+| #417 | `cad81c608` | #418 | `4224e0385` |
 
-- A clean merge of all 15 published heads reproduced the tree above. The combined code passed 764 portable Swift tests, strict lint, parsing, the 51 controller checks, 18 route checks, two startup checks and six Play checks. All 173 offline package, listing and release fixture tests passed with no skips.
-- The earlier package run through #412 predates #415. All 781 debug and 778 release tests passed without skips. Lint reported 19 warnings and no errors. The debug APK, unsigned release APK and release bundle passed checks for 39 setup guides, archive integrity, arm64 library alignment and exclusion of the development activity from release. No installation or store upload.
-- Through #413, all 181 Linux desktop tests passed under GTK with race detection and no skips. The last two PRs only change phone code. Through #411, all eight native Linux tests passed three times.
-- GitHub reported all applicable checks green on #401–408 and #410–413. The iPhone app and screenshot jobs on the updated #409 and checks on #414 and #415 were still running. Signing and publishing jobs that skip on proposals provide no release evidence.
+- All 18 published heads merged together locally without conflicts and produced the exact test tree above. The microphone replays used a simulated settings delay and test receivers. No test establishes real device latency, confirms audible silence or exercises live Siri.
+- The combined iPhone sources passed strict lint, parsing and all 764 portable tests. The combined controller, worker and voice replay passed 59 tests.
+- All 786 Android debug and 783 release tests passed without skips. Lint reported no errors. The same 19 warnings appeared in the earlier package run through #412 after normalizing paths and line numbers. Debug APK, unsigned release APK and release bundle all passed the 39-guide checks, archive integrity and 16 KiB arm64 library alignment. The development activity was present only in debug. Nothing was installed.
+- In the [integration through #415](https://github.com/wblakeseymour/MicDrop/blob/7270f45b3af0a8da3772eef5a037a8831e04dcc1/docs/maintenance-review/README.md), the 51 iPhone controller checks, 18 route checks, two startup checks, six Play checks and all 173 offline package, listing and release fixture tests passed. Through #413, all 181 GTK tests passed with the race detector. Through #411, all eight native Linux tests passed three times.
+- GitHub showed all applicable checks passing on #401–417. [#418 checks](https://github.com/maskarauder/MicDrop/pull/418/checks) were still running. [Apple simulator checks on the updated #409 passed](https://github.com/maskarauder/MicDrop/actions/runs/53088729698/job/164395070818). Signing and publishing jobs that skip on proposals provide no release evidence.
 
 [Earlier integrated run](https://github.com/wblakeseymour/MicDrop/blob/e28dd2a37b81427a1d6c3e253a22c0a6ec92f007/docs/maintenance-review/README.md) used #401–410 with the earlier Android and iPhone startup revisions. Its 180 GTK tests passed with the race detector. Windows amd64 CGO vet passed and all 18 test binaries compiled. The first seven revisions alone produced tree `25906d87f59e6b7002399d461f2c2a35d92b73b0`. That earlier pass covered Go vet and race tests across 17 packages, 179 GTK tests, 28 guide and listing tests, 764 portable Swift tests and 776 debug and 773 release Android tests.
 
 ## Before a new build
 
-1. Check brief Bluetooth return and loss during temporary speaker use on both platforms. Try reconnect, steady listening, switching inputs and Pause followed by lock-screen Play. Verify that a temporary speaker stays silent after the return and that an explicit new choice still works. Keep a permanent pin as a control.
-2. On a test pairing, try a restored pause with a matching, missing and changed saved address. Check that only a match starts playback on Play. Check the separate Reconnect control and any Find advice.
-3. Retest on physical phones and a clean Windows installation. Try the upgrade, portable launch, saved pairing, Pause, lock-screen Play, explicit Stop and microphone off by default. Verify actual silence at the speaker after loss. Record the OS, route, build and observed result without personal data.
-4. On dedicated Linux and Mac test machines, check healthy cable output, loss during the final drain and a new healthy session afterward. Check a stalled Linux sink separately. No audio server timing or device behavior was established by the local replays.
-5. Use a new version and build number for a new candidate. Check package identity, signatures, notices and matching source against the [release checklist](../RELEASING.md). No store submission or signed distribution has been made from this review.
+1. Use a test host and a non-private sound source to check Mute, an earlier Unmute still finishing, Deafen, interruption, and Stop. Check that an older response cannot re-enable the microphone. Verify that a Windows Unmute applies only to the current session.
+2. Check brief Bluetooth return and loss during temporary speaker use on both platforms. Try reconnect, steady listening, switching inputs and Pause followed by lock-screen Play. Verify that a temporary speaker stays silent after the return and that an explicit new choice still works. Keep a permanent pin as a control.
+3. On a test pairing, try a restored pause with a matching, missing and changed saved address. Check that only a match starts playback on Play. Check the separate Reconnect control and any Find advice.
+4. Retest on physical phones and a clean Windows installation. Try the upgrade, portable launch, saved pairing, Pause, lock-screen Play, explicit Stop and microphone off by default. Verify actual silence at the speaker after loss. Record the OS, route, build and observed result without personal data.
+5. On dedicated Linux and Mac test machines, check healthy cable output, loss during the final drain and a new healthy session afterward. Check a stalled Linux sink separately. No audio server timing or device behavior was established by the local replays.
+6. Use a new version and build number for a new candidate. Check the exact Windows candidate against the [Windows acceptance requirements](../WINDOWS_SECURITY.md). Check package identity, signatures, notices and matching source against the [release checklist](../RELEASING.md). No store submission or signed distribution has been made from this review.
