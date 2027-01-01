@@ -21,6 +21,7 @@ elseif(APPLE)
     "-framework Foundation"
   )
   target_compile_options(micdrop_windows_audio PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  target_compile_definitions(micdrop_windows_audio PRIVATE MICDROP_TAP_IN_RTC=1)
 elseif(UNIX)
   find_package(Threads REQUIRED)
   add_library(micdrop_windows_audio STATIC capture_linux.cc)

@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <objc/runtime.h>
 #include <thread>
 
 extern "C" int micdrop_macos_tap_auto_start_enabled(void);
@@ -21,6 +22,15 @@ static int packet_sink(void* context, const float*, uint32_t, uint32_t) {
 int main() {
   if (micdrop_macos_tap_auto_start_enabled() != 0) {
     std::fprintf(stderr, "macOS process-tap aggregate must not wait for an idle writer\n");
+    return 1;
+  }
+  // The RTC archive must not reuse the host cgo runtime names, or loading
+  // libmicdrop_rtc.dylib into micdrop-host registers the classes twice.
+  if (objc_getClass("MicDropRtcAliveFlag") == nullptr ||
+      objc_getClass("MicDropRtcAliveListener") == nullptr ||
+      objc_getClass("MicDropAliveFlag") != nullptr ||
+      objc_getClass("MicDropAliveListener") != nullptr) {
+    std::fprintf(stderr, "RTC tap classes must use distinct Objective-C runtime names\n");
     return 1;
   }
 
