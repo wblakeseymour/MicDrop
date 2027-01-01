@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, cursor/upstream-main-7f17b61-71d0]
   workflow_dispatch:
     inputs:
       upload_artifacts:
