@@ -169,7 +169,9 @@ void micdrop_macos_destroy_tap_aggregate(AudioObjectID tap_id, AudioObjectID agg
       kAudioObjectPropertyScopeGlobal,
       kAudioObjectPropertyElementMain,
   };
-  if (device != kAudioObjectUnknown && AudioObjectHasProperty(device, &addr)) {
+  if (device == kAudioObjectUnknown || !AudioObjectHasProperty(device, &addr)) {
+    [_flag markInvalidated];
+  } else {
     _queue = dispatch_queue_create("io.micdrop.alive", DISPATCH_QUEUE_SERIAL);
     if (_queue != NULL) {
       // Capture only the standalone ref-counted flag (never self) so a late HAL
