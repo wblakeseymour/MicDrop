@@ -2,12 +2,13 @@
 
 [Public release v0.1.10](https://github.com/maskarauder/MicDrop/releases/tag/v0.1.10) · [Current reviews](https://github.com/maskarauder/MicDrop/pulls) · [Device tests](../BETA_TESTING.md) · [Release process](../RELEASING.md)
 
-**January 1, 2027, 07:00 UTC. Keep v0.1.10 as the public download.** The latest host and app translations landed after build 18. The 26 changes below were combined locally on [main at 7f17b6124](https://github.com/maskarauder/MicDrop/commit/7f17b6124bb494d5abd9fe7ffad32ac4dfd6bce0). The first two branches started one commit earlier. The old list of Windows failures applies to an [earlier review](https://github.com/wblakeseymour/MicDrop/blob/47a5d1c84fc5e8761823faa804eef7e6a6793f8a/docs/maintenance-review/README.md).
+**January 1, 2027, 07:55 UTC. Keep v0.1.10 as the public download.** The latest host and app translations landed after build 18. The 27 changes below were combined locally on [main at 7f17b6124](https://github.com/maskarauder/MicDrop/commit/7f17b6124bb494d5abd9fe7ffad32ac4dfd6bce0). The first two branches started one commit earlier. The old list of Windows failures applies to an [earlier review](https://github.com/wblakeseymour/MicDrop/blob/47a5d1c84fc5e8761823faa804eef7e6a6793f8a/docs/maintenance-review/README.md).
 
 ## Review first
 
 | Change | What to try | Evidence so far |
 | --- | --- | --- |
+| [#427 iPhone interruption](https://github.com/maskarauder/MicDrop/pull/427) | Overlap two calls while listening and while using Listen & Talk. Repeat with a headset Pause during playback. Check for a single restart only with fresh permission from iOS. | A stale resume hint started an extra receiver. Filtering it on the main queue alone still failed if the previous worker was closing. Eight tests passed with both fixes, including 15 combinations of event order, mode and response in one test. The local replay uses simulated audio. |
 | [#419 iPhone wired and USB unplug](https://github.com/maskarauder/MicDrop/pull/419) | Remove a pinned output during playback and Listen & Talk. Repeat during an interruption, while enabling output and while the network recovers. Keep the original device attached as a control. | The worker could request unmuted audio on a different output. The first fix caught four unplug cases. Sixteen more assertions failed when the route changed during an interruption. All 25 checks passed with both fixes and #409 in the combined run. Actual sound remains unverified. |
 | [#421 Android idle audio selection](https://github.com/maskarauder/MicDrop/pull/421) | Pick USB or a headset with a masked address. Background the idle app and detach the device. Reopen with a replacement and check for a fresh choice. Repeat with the original left attached. | Three simulated unplug events were lost when the last screen and service detached. All six replays passed after the fix and through #421. The branch passed 775 debug and 772 release tests. Android must deliver the event. |
 | [#420 Desktop status](https://github.com/maskarauder/MicDrop/pull/420) | Keep a second phone connected. Stop the first, then try losing and recovering its network while editing settings. | The old callback could announce a phone after Stop or show new settings beside an old connection. Three cases failed on disconnect, recovery and restart. Four watchdog tests, including five transition cases, passed 20 times each under the race detector on the branch and in combination. Already delivered updates cannot be recalled. |
@@ -29,16 +30,17 @@
 A failed save can leave Reconnect pointing to an older address. Rejecting Play was correct. Recommending Reconnect immediately afterward could send the listener to the wrong computer. [#414 on iPhone](https://github.com/maskarauder/MicDrop/pull/414) and [#415 on Android](https://github.com/maskarauder/MicDrop/pull/415) explain a confirmed mismatch separately from a missing connection. They preserve explicit Reconnect and show Find when a known move is still current and the action is available. Both paused cards now ask the listener to select a computer after tapping Find. This works with Listen off and avoids promising playback. See [LAN discovery](../LAN_DISCOVERY.md).
 
 - iPhone had 40 failing status assertions across four languages. All six focused tests passed after the change, including four failure conditions in every language. The additional Listen-off test failed in all four languages before the wording change and passed afterward.
-- Android suggested Reconnect in three of five service simulations. Those five then passed. Two paused-card assertions also reproduced the misleading Find instruction. With the new wording all 775 debug and 772 release tests passed on #415 without skips.
+- Android suggested Reconnect in three of five service simulations. Those five then passed. Two paused-card assertions reproduced the misleading Find instruction.
+- Try Play from a headset or notification while the Android app is loading the saved connection. The app could still say Paused as it prepared to reconnect. All eight simulations now offer Keep paused and cancel that Play without discarding the card. This covers binding before or after Play and a lookup that has completed with its callback still waiting. The updated #415 passed 777 debug and 774 release tests with no skips. Once a real connection begins, an early Pause can still stop that attempt.
 
 ## Other fixes
 
 | Change | Why | Evidence so far |
 | --- | --- | --- |
 | [#425 Windows microphone cable](https://github.com/maskarauder/MicDrop/pull/425) | Try Stop during setup. On a dedicated cable with two phones, leave the second muted while the first times out on a desktop Unmute. Then let the second unmute. | A stopped renderer could restart with the rejected phone’s samples even after it detached. Three failures persisted after the first cancellation fix. All 52 simulated cases now passed, including six cancellations or changes during Stop and Reset. The guard covers changes to the shared mixer revision before Start. It cannot recall audio already playing. |
-| [#411 Linux microphone cable](https://github.com/maskarauder/MicDrop/pull/411) | Check stalled queues and output loss during a cable check, startup, Mute and Unmute. If PulseAudio reports both completion and loss together, the control should not say the change succeeded. | Twelve same-dispatch losses produced stale acknowledgments even after the initial drain and timeout changes. All 24 startup, Mute and Unmute cases and all seven timing tests then passed with simulated events. |
+| [#411 Linux microphone cable](https://github.com/maskarauder/MicDrop/pull/411) | Lose the selected sink during drain or a control change. Stall startup or Mute on a shared cable, then disconnect the first phone. Try a fresh connection after recovery. | Twelve false confirmations and six stalls reproduced. All 52 simulated cases passed, including cancellation and late replies. Live control changes share a five-second budget across cork, flush, refill and restart. Setup and individual library calls remain separate. |
 | [#412 macOS microphone cable](https://github.com/maskarauder/MicDrop/pull/412) | Remove the cable during the diagnostic drain or a live restart. Try a device switching to input-only and a healthy device with no liveness property. | The diagnostic reported six false successes. During live startup, Mute and Unmute, 15 simulated losses let the caller report success before the worker reported failure. The fix passed all 27 mixer cases, 18 direct callback checks, 15 diagnostic cases and a separate cancellation during setup. |
-| [#410 Two phones](https://github.com/maskarauder/MicDrop/pull/410) | Keep an audio failure visible while another phone waits for approval. The pending decision must remain available. | Both failed Unmute and failed Undeafen were overwritten on five runs. The new test passed five times with race detection, including expiry and a later session diagnosis. |
+| [#410 Two phones](https://github.com/maskarauder/MicDrop/pull/410) | Leave approval open on one phone and fail an audio command on the other. On a connected phone rapidly reverse Mute or Deafen, then change the other button. | Approval guidance could replace an error. Four cases also showed an unconfirmed state in the phone list. The row now shows Updating until confirmation. Both regressions passed five runs under race detection. |
 | [#402 iPhone connection help](https://github.com/maskarauder/MicDrop/pull/402) | Keep the advice to check the desktop or copy the report even if the Reconnect button is gone. | Reproduced in four languages. All 764 portable tests passed, and [iPhone CI passed](https://github.com/maskarauder/MicDrop/actions/runs/53081587364/job/164372345640). |
 | [#403 Desktop warning](https://github.com/maskarauder/MicDrop/pull/403) | Explain when the desktop stops accepting connections and when to choose Start host. | Tested both a new and a restored session. The final host error remains available. |
 | [#404 Android instructions and voice](https://github.com/maskarauder/MicDrop/pull/404) | Direct Japanese users to 「電話」 and recognize Spanish “silenciar micrófono” with a separate accent character. | Failed on the old label and parser. Passed 28 cross-platform checks, 774 debug and 771 release tests on the proposed revision. |
@@ -52,7 +54,7 @@ Four backend cancellation cases failed before the change. Even after that first 
 
 ## Combined verification
 
-Apply the following heads in numerical order to `7f17b6124` in an isolated checkout. Compare `git write-tree` to `5c54b157a3c190ad3fbdaae1b8bb5c5ef1c947f5` before comparing test results. These revisions retain build 18 metadata for testing only.
+Apply the following heads in numerical order to `7f17b6124` in an isolated checkout. Compare `git write-tree` to `0413583f13e74df9c709e05f3cb83395162bcb6d` before comparing test results. These revisions retain build 18 metadata for testing only.
 
 | PR | Head | PR | Head |
 | --- | --- | --- | --- |
@@ -60,24 +62,27 @@ Apply the following heads in numerical order to `7f17b6124` in an isolated check
 | #403 | `6f2882c57` | #404 | `714239ec3` |
 | #405 | `fca9d33f5` | #406 | `e3a5576e0` |
 | #407 | `68288d927` | #408 | `2942fc964` |
-| #409 | `c911d1246` | #410 | `35cb39403` |
-| #411 | `cd4b3f4ad` | #412 | `835d8e2aa` |
+| #409 | `c911d1246` | #410 | `1cf85e6d8` |
+| #411 | `7fec6e053` | #412 | `835d8e2aa` |
 | #413 | `b7ea477d2` | #414 | `198fc9281` |
-| #415 | `11a46b20c` | #416 | `5c843c341` |
+| #415 | `fcae90348` | #416 | `5c843c341` |
 | #417 | `e0ac60acf` | #418 | `ca0977649` |
 | #419 | `5399f6943` | #420 | `18409dc4e` |
 | #421 | `1abe84854` | #422 | `4c006e5b4` |
 | #423 | `09b08f828` | #424 | `8a28665a7` |
 | #425 | `fbdbcc8e7` | #426 | `b7f799e43` |
+| #427 | `298967ec4` |  | |
 
-- Reconstructing the 26 published heads produced the same tree as the local candidate. Go vet and the Linux race suite passed across 17 packages with 537 top-level tests, 1,026 including subtests, and ten skips. A separate run of all 184 GTK tests on a private display passed under the race detector with no skips.
-- The Windows amd64 CGO build passed vet and compiled 18 test binaries. They did not run locally. All eight portable native contracts passed three times each with and without sanitizers on Linux. The 52 simulated Windows cable checks include 12 cases using the five-second control deadline or a healthy control. They exercise the worker with simulated driver calls. Actual endpoint behavior and audibility still need a physical test.
-- All 187 offline packaging tests passed. The draft command accepted four matching cases and refused 12 wrong file sets without writing. Three Play upload tests and a 72-case simulation passed with no live requests. They used simulated signing and store replies.
-- Android passed 790 debug and 787 release tests with no skips. All 188 tasks completed, including release packaging. Lint reported zero errors and the same 19 warnings as the 23-branch build after normalizing paths and line numbers. The debug APK, unsigned release APK and release bundle passed checks for all 39 guides, integrity and 16 KiB alignment of arm64 libraries. The development activity appeared only in debug. Nothing was installed.
-- Swift formatting and parsing passed along with 765 portable tests. Two overlapping controller suites passed 16 and 60 checks, including voice commands with simulated services. The [iPhone job for #418](https://github.com/maskarauder/MicDrop/actions/runs/53100819574/job/164433225366) also passed. Simulated cable checks passed 31 cases on the Linux implementation and 61 on the macOS implementation.
-- GitHub reported all 26 pull requests open and mergeable at 07:00 UTC. Of the reported jobs, 249 passed and 59 were skipped. These checks ran on individual pull requests. The combined tree was tested locally. Skipped signing and publication jobs provide no release evidence.
+- Reconstructing the 27 published heads produced the same tree as the local candidate. Go vet and the Linux race suite passed across 17 packages with 538 top-level passes, 1,029 passes including subtests, and ten skips. All 185 GTK tests on an isolated display passed under the race detector without skips.
+- Windows amd64 CGO vet and compilation of 18 test binaries passed. Those binaries were not run locally. All eight native contracts passed three times each with and without sanitizers. The Linux replay passed 52 cases. Six stalls had allowed a third client to reuse a stuck renderer after 6.1 seconds. In the replay the updated renderer timed out at 5.00–5.01 seconds.
+- Swift formatting, app source parsing and 765 portable tests passed. Five overlapping iPhone suites passed. They covered saved connections (6 tests), interruption and commands (8), playback (16), output routes (25) and microphone and voice controls (60). The local audio, media and call layers were simulated. The [iPhone job for #427](https://github.com/maskarauder/MicDrop/actions/runs/53107012179/job/164452360669) passed the unsigned build, bundle checks and iOS simulator tests.
+- Android passed 792 debug and 789 release tests without skips. All 188 tasks completed. Lint reported zero errors and the same 19 warnings as the previous combined build after normalizing paths and line numbers. The debug APK, unsigned release APK and release bundle passed guide, integrity and arm64 page alignment checks. The development activity appeared only in debug. Nothing was installed.
+- All 187 offline packaging tests passed. The simulated draft command accepted four matching file sets and refused 12 mismatches. Three dry runs and 72 simulated Play upload cases passed without contacting the store.
+- GitHub reported all 27 pull requests open and mergeable at 07:55 UTC. Of the reported jobs, 259 passed and 62 were skipped. These jobs check individual pull requests. The combined sources were tested locally. Skipped signing and publication jobs provide no release evidence.
 
 ### Earlier combined checks
+
+[The 26-branch review](https://github.com/wblakeseymour/MicDrop/blob/549e4b87dac347dbdcdc61dcb7c32f3365f6485f/docs/maintenance-review/README.md) includes the previous packaging and simulated Windows and macOS cable checks. The latest changes cover the desktop phone list, shared Linux cable operations, iPhone interruptions and the Android paused card.
 
 [The 25-branch review](https://github.com/wblakeseymour/MicDrop/blob/c23a9a12d9634da76ee540e6f17096a4a9f47be6/docs/maintenance-review/README.md) predates the latest changes to #417, #420 and #425 and the draft release guard in #426.
 
@@ -87,9 +92,9 @@ Apply the following heads in numerical order to `7f17b6124` in an isolated check
 
 ## Before a new build
 
-1. Use a test host and a non-private sound source to check Mute, an earlier Unmute still finishing, Deafen, interruption, and Stop. Check that an older response cannot re-enable the microphone. Verify that a Windows Unmute applies only to the current session.
+1. Use a test host and a non-private sound source to check Mute, an earlier Unmute still finishing, Deafen, interruption, and Stop. On iPhone try overlapping two short interruptions while muted and repeat after a deliberate headset Pause. Check that an older response cannot re-enable the microphone. Verify that a Windows Unmute applies only to the current session.
 2. Check brief Bluetooth return and loss during temporary speaker use on both platforms. Try reconnect, steady listening, switching inputs and Pause followed by lock-screen Play. Verify that a temporary speaker stays silent after the return and that an explicit new choice still works. Keep a permanent pin as a control.
 3. On a test pairing, try a restored pause with a matching, missing and changed saved address. Check that only a match starts playback on Play. Check the separate Reconnect control and any Find advice.
 4. Retest on physical phones and a clean Windows installation. Try the upgrade, portable launch, saved pairing, Pause, lock-screen Play, explicit Stop and microphone off by default. Verify actual silence at the speaker after loss. Record the OS, route, build and observed result without personal data.
-5. On dedicated Windows, Linux and Mac test machines, check healthy cable output, loss during the final drain and a new healthy session afterward. Check a stalled Linux sink separately. Also try removing each output while Mute or Unmute is finishing. Stop during initial setup and check that a later restart accepts a healthy cable. No audio server timing or device behavior was established by the local replays.
+5. On dedicated Windows, Linux and Mac test machines, check healthy cable output, loss during the final drain and a new healthy session afterward. Check a stalled Linux sink with two phones attached. Confirm a timed-out cable can be reopened by a fresh session. Also try removing each output while Mute or Unmute is finishing. Stop during initial setup and check that a later restart accepts a healthy cable. No audio server timing or device behavior was established by the local replays.
 6. Use a new version and build number for a new candidate. Check the exact Windows candidate against the [Windows acceptance requirements](../WINDOWS_SECURITY.md). Check package identity, signatures, notices and matching source against the [release checklist](../RELEASING.md). No store submission or signed distribution has been made from this review.
