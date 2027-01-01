@@ -5,6 +5,7 @@ package desktop
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -58,6 +59,9 @@ func TestLaunchAgentLifecycleAndSafety(t *testing.T) {
 }
 
 func TestLaunchAgentRewritesMissingExecutableAfterMove(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("macOS login startup records Unix absolute paths")
+	}
 	agentsDir := filepath.Join(t.TempDir(), "Library", "LaunchAgents")
 	original := filepath.Join(t.TempDir(), "MicDrop & Co.app", "Contents", "MacOS", "MicDrop")
 	moved := filepath.Join(t.TempDir(), "Desktop", "MicDrop & Co.app", "Contents", "MacOS", "MicDrop")
@@ -96,6 +100,9 @@ func TestLaunchAgentRewritesMissingExecutableAfterMove(t *testing.T) {
 }
 
 func TestLaunchAgentLeavesExistingCopyAlone(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("macOS login startup records Unix absolute paths")
+	}
 	agentsDir := filepath.Join(t.TempDir(), "Library", "LaunchAgents")
 	original := filepath.Join(t.TempDir(), "Applications", "MicDrop.app", "Contents", "MacOS", "MicDrop")
 	copyPath := filepath.Join(t.TempDir(), "Desktop", "MicDrop.app", "Contents", "MacOS", "MicDrop")
