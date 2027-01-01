@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	zeroconf "github.com/libp2p/zeroconf/v2"
+	"golang.org/x/net/ipv4"
 )
 
 const ServiceType = "_micdrop._tcp"
@@ -91,6 +92,12 @@ func Start(ip net.IP, port int, key, selected string) (*Advertisement, error) {
 	if err != nil {
 		return nil, err
 	}
+	// zeroconf.RegisterProxy can bind UDP 5353 even when later multicast writes
+	// fail. Those writes ignore send errors, so Start would otherwise report a
+	// live advertisement that phones never see.
+	if err := probeMulticastSend(iface); err != nil {
+		return nil, err
+	}
 	server, err := zeroconf.RegisterProxy(record.Instance, ServiceType, "local", record.Port,
 		record.Hostname, []string{record.Address}, record.TXT, []net.Interface{iface}, zeroconf.TTL(120))
 	if err != nil {
@@ -100,7 +107,31 @@ func Start(ip net.IP, port int, key, selected string) (*Advertisement, error) {
 }
 
 func (a *Advertisement) Close() {
-	if a != nil {
+	if a != nil && a.server != nil {
 		a.server.Shutdown() // Sends goodbye records and waits for the responder to stop.
 	}
+}
+
+// ErrMulticastUnavailable means the selected adapter cannot emit mDNS packets.
+var ErrMulticastUnavailable = errors.New("listening adapter cannot send multicast discovery packets")
+
+func probeMulticastSend(iface net.Interface) error {
+	conn, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4zero, Port: 0})
+	if err != nil {
+		return ErrMulticastUnavailable
+	}
+	defer conn.Close()
+	packet := ipv4.NewPacketConn(conn)
+	if err := packet.SetMulticastInterface(&iface); err != nil {
+		return ErrMulticastUnavailable
+	}
+	if err := packet.SetMulticastTTL(255); err != nil {
+		return ErrMulticastUnavailable
+	}
+	// One empty datagram is enough to surface "no route to host" and similar
+	// Local Network or firewall denials before the host claims discovery is on.
+	if _, err := packet.WriteTo([]byte{0}, nil, &net.UDPAddr{IP: net.IPv4(224, 0, 0, 251), Port: 5353}); err != nil {
+		return ErrMulticastUnavailable
+	}
+	return nil
 }

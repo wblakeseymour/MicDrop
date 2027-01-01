@@ -57,6 +57,8 @@ manual **Change computer address** action and QR/paste flow remain available.
   use the IP address alone, so scanning again cannot resolve an overlap.
 - The selected adapter must support multicast. The responder advertises only
   the private IPv4 and listening HTTPS port, never on every adapter as a fallback.
+  If that adapter cannot send multicast packets, discovery stays off and the
+  host warns; QR and manual setup remain available.
 - The HTTPS listener and WebRTC media still need their existing firewall access.
   mDNS additionally uses UDP 5353 multicast. Allow the executable on the Windows
   **Private** network profile for a trusted LAN. No automatic firewall rules,
