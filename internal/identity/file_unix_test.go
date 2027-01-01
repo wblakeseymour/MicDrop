@@ -325,7 +325,7 @@ func TestUnixIdentityStateRejectsFIFOWithoutBlocking(t *testing.T) {
 	restoreFile(keyPath, keyBackup)
 }
 
-func TestUnixIdentityDirectoryRejectsWritablePermissionsAndSymlink(t *testing.T) {
+func TestUnixIdentityDirectoryRejectsGroupOrWorldAccessAndSymlink(t *testing.T) {
 	useTempKeystore(t)
 	s, err := NewStore(filepath.Join(t.TempDir(), "identity"))
 	if err != nil {
@@ -334,15 +334,15 @@ func TestUnixIdentityDirectoryRejectsWritablePermissionsAndSymlink(t *testing.T)
 	if _, _, err := s.Ensure(); err != nil {
 		t.Fatal(err)
 	}
-	for _, badMode := range []os.FileMode{0o775, 0o777} {
+	for _, badMode := range []os.FileMode{0o750, 0o755, 0o705, 0o775, 0o777} {
 		if err := os.Chmod(s.directory, badMode); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := s.Load(); !errors.Is(err, ErrInvalid) {
-			t.Fatalf("writable identity dir (%#o): %v", badMode, err)
+			t.Fatalf("group/world identity dir (%#o): %v", badMode, err)
 		}
 		if _, created, err := s.Ensure(); created || !errors.Is(err, ErrInvalid) {
-			t.Fatalf("writable identity dir (%#o) replaced: created=%t err=%v", badMode, created, err)
+			t.Fatalf("group/world identity dir (%#o) replaced: created=%t err=%v", badMode, created, err)
 		}
 	}
 	if err := os.Chmod(s.directory, 0o700); err != nil {

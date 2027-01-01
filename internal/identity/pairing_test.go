@@ -9,7 +9,11 @@ import (
 )
 
 func TestProtectedGrantReplacementAndTampering(t *testing.T) {
-	s := &PairingStore{directory: t.TempDir(), protection: protectionForTest(t)}
+	directory := t.TempDir()
+	if err := os.Chmod(directory, 0700); err != nil {
+		t.Fatal(err)
+	}
+	s := &PairingStore{directory: directory, protection: protectionForTest(t)}
 	if _, err := s.Load(); !errors.Is(err, os.ErrNotExist) {
 		t.Fatal(err)
 	}
