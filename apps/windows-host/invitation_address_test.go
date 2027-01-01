@@ -105,6 +105,9 @@ func TestLANHostStopsAndRetiresInvitationWhenAddressDisappears(t *testing.T) {
 
 	port := freeTCPPort(t, alias)
 	directory := t.TempDir()
+	if err := os.Chmod(directory, 0700); err != nil {
+		t.Fatal(err)
+	}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	var stdout, stderr lockedBuffer
