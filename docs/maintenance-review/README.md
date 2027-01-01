@@ -2,12 +2,16 @@
 
 [Public release v0.1.10](https://github.com/maskarauder/MicDrop/releases/tag/v0.1.10) · [Current reviews](https://github.com/maskarauder/MicDrop/pulls) · [Device tests](../BETA_TESTING.md) · [Release process](../RELEASING.md)
 
-**January 1, 2027, 05:04 UTC. Keep v0.1.10 as the public download.** The latest host and app translations landed after build 18. The 18 changes below were combined locally on [main at 7f17b6124](https://github.com/maskarauder/MicDrop/commit/7f17b6124bb494d5abd9fe7ffad32ac4dfd6bce0). The first two branches started one commit earlier. The old list of Windows failures applies to an [earlier review](https://github.com/wblakeseymour/MicDrop/blob/47a5d1c84fc5e8761823faa804eef7e6a6793f8a/docs/maintenance-review/README.md).
+**January 1, 2027, 05:34 UTC. Keep v0.1.10 as the public download.** The latest host and app translations landed after build 18. The 22 changes below were combined locally on [main at 7f17b6124](https://github.com/maskarauder/MicDrop/commit/7f17b6124bb494d5abd9fe7ffad32ac4dfd6bce0). The first two branches started one commit earlier. The old list of Windows failures applies to an [earlier review](https://github.com/wblakeseymour/MicDrop/blob/47a5d1c84fc5e8761823faa804eef7e6a6793f8a/docs/maintenance-review/README.md).
 
 ## Review first
 
 | Change | What to try | Evidence so far |
 | --- | --- | --- |
+| [#419 iPhone wired and USB unplug](https://github.com/maskarauder/MicDrop/pull/419) | Remove a pinned output during playback and Listen & Talk. Check speaker silence through session close. With headphones still connected, disconnect an unrelated accessory as a control. | The worker requested unmuted playout after the observer muted on loss. Reproduced for both modes and both routes. All 15 route tests passed on the branch and all 19 passed through #421. Real sound remains unverified. |
+| [#421 Android idle audio selection](https://github.com/maskarauder/MicDrop/pull/421) | Pick USB or a headset with a masked address. Background the idle app and detach the device. Reopen with a replacement and check for a fresh choice. Repeat with the original left attached. | Three simulated unplug events were lost when the last screen and service detached. All six replays passed after the fix and through #421. The branch passed 775 debug and 772 release tests. Android must deliver the event. |
+| [#420 Desktop Stop](https://github.com/maskarauder/MicDrop/pull/420) | Stop one phone after media becomes ready while another stays connected. Check that the closing phone gets no new connection notice and can reconnect later. | The stopped session still received a connected callback when Stop preceded the desktop snapshot. Three watchdog cases passed 20 times each under the race detector. An already delivered message cannot be recalled. |
+| [#422 Desktop settings](https://github.com/maskarauder/MicDrop/pull/422) | Start a draft. Turn computer edits off and on while the host receives both updates. Check that the old draft is discarded and Reload permits a new edit. | Two failures when both phone reports fell between desktop checks, including an edit waiting for dispatch. Ten focused tests passed ten times each. A toggle the phone never reports stays invisible to the host. |
 | [#417 Android Mute and Deafen](https://github.com/maskarauder/MicDrop/pull/417) | Try Mute while Unmute is finishing. Try Deafen in Listen & Talk via a shortcut and by voice. Verify that a later deliberate Undeafen still works. | The first replay saw a late Unmute during a simulated settings update. After the change both requested directions were silenced before saving. Nine cases passed on the combined code. |
 | [#418 iPhone Mute and Deafen](https://github.com/maskarauder/MicDrop/pull/418) | Try the same cases, including Siri Deafen during an interruption. Resume and confirm both directions stay off. | Six controller checks and six worker checks failed on Mute. After fixing Mute, Siri Deafen still failed 14 assertions. The final branch passed 56 checks and the combined run passed 59 using simulated audio and platform services. |
 | [#408 Android speaker](https://github.com/maskarauder/MicDrop/pull/408) | Choose the temporary speaker. Let Bluetooth return briefly during reconnect, steady playback and a track restart. Repeat in Listen & Talk. | Fixed ten simulated startups and 24 active cases where the old choice still verified. Six races with a blocked route check also passed. The OS must report the headset. |
@@ -44,7 +48,7 @@ Four simulated cancellation cases failed before the change. The focused tests th
 
 ## Combined verification
 
-Apply the following heads in numerical order to `7f17b6124` in an isolated checkout. Compare `git write-tree` to `5e926544675dd7f767231f74f3dc1de8712dbfa5` before comparing test results. These revisions retain build 18 metadata for testing only.
+Apply the following heads in numerical order to `7f17b6124` in an isolated checkout. Compare `git write-tree` to `d549832390a01718454308aecbed476df50ada8e` before comparing test results. These revisions retain build 18 metadata for testing only.
 
 | PR | Head | PR | Head |
 | --- | --- | --- | --- |
@@ -57,13 +61,22 @@ Apply the following heads in numerical order to `7f17b6124` in an isolated check
 | #413 | `b7ea477d2` | #414 | `9e942f324` |
 | #415 | `c4e6574b4` | #416 | `2325aac3b` |
 | #417 | `cad81c608` | #418 | `4224e0385` |
+| #419 | `bc4e0b63f` | #420 | `4d0cfaee4` |
+| #421 | `1abe84854` | #422 | `ae352a01c` |
 
-- All 18 published heads merged together locally without conflicts and produced the exact test tree above. The microphone replays used a simulated settings delay and test receivers. No test establishes real device latency, confirms audible silence or exercises live Siri.
+- All 22 published heads merged cleanly in an isolated checkout. Go vet and Linux race tests passed in 17 packages. There were 534 top-level passes and ten skips, including platform and display checks. All 182 GTK tests then passed under the race detector on a private display without skips. Windows amd64 CGO vet passed and all 18 test binaries compiled. The cross-build did not run them.
+- The combined tree through #421 passed all 19 iPhone output recovery tests, all six Android port lifecycle checks and 20 race-enabled repetitions of three desktop watchdog cases. The last change, #422, affects desktop settings only.
+- GitHub showed all applicable checks passing for #401–418, #420 and #421, including the [iPhone job on #418](https://github.com/maskarauder/MicDrop/actions/runs/53091356278/job/164403406611). The [#419 iPhone job](https://github.com/maskarauder/MicDrop/actions/runs/53093892407/job/164411424176) was running simulator tests. [Checks on #422](https://github.com/maskarauder/MicDrop/pull/422) were in progress.
+- No local replay establishes real device latency, confirms audible silence or exercises live Siri. Skipped signing and publishing jobs provide no release evidence.
+
+### Earlier package and test results through #418
+
+[The 18-branch run](https://github.com/wblakeseymour/MicDrop/blob/9aae2d8a1ad5324e2f226e69172675c801bd0dac/docs/maintenance-review/README.md) produced tree `5e926544675dd7f767231f74f3dc1de8712dbfa5`. Its Go vet and race tests passed in 17 packages with 531 top-level passes and ten skips, including platform and display cases. The microphone replays used a simulated settings delay and test receivers.
+
 - The combined iPhone sources passed strict lint, parsing and all 764 portable tests. The combined controller, worker and voice replay passed 59 tests.
 - All 786 Android debug and 783 release tests passed without skips. Lint reported no errors. The same 19 warnings appeared in the earlier package run through #412 after normalizing paths and line numbers. Debug APK, unsigned release APK and release bundle all passed the 39-guide checks, archive integrity and 16 KiB arm64 library alignment. The development activity was present only in debug. Nothing was installed.
-- All 181 GTK tests passed with the race detector on a private display. All 173 offline packaging, listing and release fixture tests passed without skips. Windows amd64 CGO vet passed and all 18 Windows test binaries compiled. The cross-build did not run them.
+- In that run all 181 GTK tests passed with the race detector on a private display. All 173 offline packaging, listing and release fixture tests passed without skips. Windows amd64 CGO vet passed and all 18 Windows test binaries compiled. The cross-build did not run them.
 - In the [integration through #415](https://github.com/wblakeseymour/MicDrop/blob/7270f45b3af0a8da3772eef5a037a8831e04dcc1/docs/maintenance-review/README.md), the 51 iPhone controller checks, 18 route checks, two startup checks and six Play checks passed. Through #411, all eight native Linux tests passed three times.
-- GitHub showed all applicable checks passing on #401–417. The [#418 iPhone job](https://github.com/maskarauder/MicDrop/actions/runs/53091356278/job/164403406611) was still running Apple simulator tests. Other applicable checks had passed. [Apple simulator checks on the updated #409 passed](https://github.com/maskarauder/MicDrop/actions/runs/53088729698/job/164395070818). Signing and publishing jobs that skip on proposals provide no release evidence.
 
 [Earlier integrated run](https://github.com/wblakeseymour/MicDrop/blob/e28dd2a37b81427a1d6c3e253a22c0a6ec92f007/docs/maintenance-review/README.md) used #401–410 with the earlier Android and iPhone startup revisions. Its 180 GTK tests passed with the race detector. Windows amd64 CGO vet passed and all 18 test binaries compiled. The first seven revisions alone produced tree `25906d87f59e6b7002399d461f2c2a35d92b73b0`. That earlier pass covered Go vet and race tests across 17 packages, 179 GTK tests, 28 guide and listing tests, 764 portable Swift tests and 776 debug and 773 release Android tests.
 
