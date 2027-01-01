@@ -41,10 +41,11 @@ console, scan its QR or paste the private invitation, tap Connect, then approve
 the matching request. A discovered host cannot pair itself or start audio.
 
 The CLI requires `--host`. Neither host mode follows an address change while
-the listener is running. After the PC's address changes, restart
-with the new address and the same protected identity/state directory. On Android,
-Find can locate it without manually editing the saved address. The existing
-manual **Change computer address** action and QR/paste flow remain available.
+the listener is running. If the bound LAN address disappears, the host stops
+and retires the pairing QR. Restart with the new address and the same protected
+identity/state directory, then open a new invitation. On Android, Find can
+locate it without manually editing the saved address. The existing manual
+**Change computer address** action and QR/paste flow remain available.
 
 ## Scope and network requirements
 
