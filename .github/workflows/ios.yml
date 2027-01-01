@@ -23,7 +23,7 @@ on:
       - 'NOTICE'
       - '.github/workflows/ios.yml'
   pull_request:
-    branches: [main]
+    branches: [main, cursor/upstream-main-7f17b61-71d0]
     paths:
       - 'apps/shared/setup/**'
       - 'apps/ios/**'
