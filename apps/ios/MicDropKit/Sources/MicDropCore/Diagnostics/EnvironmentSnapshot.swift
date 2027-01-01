@@ -2,9 +2,9 @@ import Foundation
 
 /// Phone/build facts for the report `environment` object and the copy-report header (`K:PlaybackReport.kt:3-21`).
 ///
-/// Wire use is gated: current hosts reject any non-null environment without an Android API level
-/// (`G:internal/diagnostics/report.go:147`), so `PlaybackReport` sends `"environment": null` unless the host advertised
-/// `environment_platform_version == 1`. The copy text always uses these facts. Produced by the app's
+/// Wire use is gated: older hosts reject any non-null environment without an Android API level, so `PlaybackReport`
+/// sends `"environment": null` unless the host advertised `environment_platform_version == 1`. The copy text always
+/// uses these facts. Produced by the app's
 /// `PlaybackEnvironment` from `utsname`, `UIDevice`, `AVAudioSession` and `ProcessInfo`; the initializer re-applies the
 /// host string rules.
 public struct EnvironmentSnapshot: Sendable, Equatable {

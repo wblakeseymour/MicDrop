@@ -49,7 +49,7 @@ public struct OfferCapabilities: Sendable, Equatable {
     public let duplexVersion: Int
     /// `microphone_processing_version`.
     public let microphoneProcessingVersion: Int
-    /// `environment_platform_version` (0 on current hosts).
+    /// `environment_platform_version` (1 when the host accepts iOS `platform`/`os_release` environment).
     public let environmentPlatformVersion: Int
     /// The whole reply, for consumers that need another lenient field.
     public let json: ControlJSON

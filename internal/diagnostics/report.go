@@ -14,16 +14,49 @@ import (
 const MaxReportBody = 16 * 1024
 
 type Environment struct {
+	Platform       string   `json:"platform,omitempty"`
 	AppVersion     string   `json:"app_version"`
 	Revision       string   `json:"revision"`
 	Manufacturer   string   `json:"manufacturer"`
 	Model          string   `json:"model"`
-	AndroidRelease string   `json:"android_release"`
-	API            int      `json:"api"`
+	AndroidRelease string   `json:"android_release,omitempty"`
+	API            int      `json:"api,omitempty"`
+	OSRelease      string   `json:"os_release,omitempty"`
 	ExpectedRoutes []string `json:"expected_routes"`
 	AudioMode      string   `json:"audio_mode"`
-	ScreenOn       bool     `json:"screen_on"`
+	ScreenOn       *bool    `json:"screen_on"`
 	BatterySaver   bool     `json:"battery_saver"`
+}
+
+func boundedEnvironmentText(value string) bool {
+	return utf8.ValidString(value) && utf8.RuneCountInString(value) <= 80 && !strings.ContainsFunc(value, unicode.IsControl)
+}
+
+func (e *Environment) valid() bool {
+	if e == nil {
+		return true
+	}
+	for _, value := range []string{e.AppVersion, e.Revision, e.Manufacturer, e.Model} {
+		if !boundedEnvironmentText(value) {
+			return false
+		}
+	}
+	if len(e.ExpectedRoutes) > 16 || !member(e.AudioMode, "normal|communication|call|ringtone|other") {
+		return false
+	}
+	for _, route := range e.ExpectedRoutes {
+		if !member(route, routes) {
+			return false
+		}
+	}
+	switch e.Platform {
+	case "", "android":
+		return boundedEnvironmentText(e.AndroidRelease) && e.OSRelease == "" && e.API >= 31 && e.API <= 1000
+	case "ios":
+		return e.AndroidRelease == "" && e.API == 0 && e.OSRelease != "" && boundedEnvironmentText(e.OSRelease)
+	default:
+		return false
+	}
 }
 
 type AndroidReport struct {
@@ -139,20 +172,8 @@ func (r *AndroidReport) Valid() bool {
 	if len(parts) > 2 || !member(parts[0], "direct|relay|unavailable") || (len(parts) == 2 && !member(parts[1], "udp|tcp")) {
 		return false
 	}
-	if e := r.Environment; e != nil {
-		for _, value := range []string{e.AppVersion, e.Revision, e.Manufacturer, e.Model, e.AndroidRelease} {
-			if !utf8.ValidString(value) || utf8.RuneCountInString(value) > 80 || strings.ContainsFunc(value, unicode.IsControl) {
-				return false
-			}
-		}
-		if e.API < 31 || e.API > 1000 || len(e.ExpectedRoutes) > 16 || !member(e.AudioMode, "normal|communication|call|ringtone|other") {
-			return false
-		}
-		for _, route := range e.ExpectedRoutes {
-			if !member(route, routes) {
-				return false
-			}
-		}
+	if !r.Environment.valid() {
+		return false
 	}
 	if !r.Connection.Valid() || !r.Output.valid("webrtc_audiotrack", r.UptimeMS) || !r.LocalOutput.valid("local_audiotrack", r.UptimeMS) {
 		return false

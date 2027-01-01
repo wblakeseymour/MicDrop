@@ -65,6 +65,37 @@ func TestMicrophoneProcessingReportsRequireTheirSupportedDirectionAndRoute(t *te
 	}
 }
 
+func TestPlatformEnvironmentAcceptsIOSAndLegacyAndroid(t *testing.T) {
+	android := reportFixture()
+	android.Environment = &Environment{AppVersion: "0.1.0-dev", Revision: "local", Manufacturer: "Test", Model: "Phone",
+		AndroidRelease: "16", API: 36, ExpectedRoutes: []string{"Bluetooth A2DP media"}, AudioMode: "normal", BatterySaver: false}
+	if !android.Valid() {
+		t.Fatal("legacy Android environment rejected")
+	}
+	ios := reportFixture()
+	ios.Environment = &Environment{Platform: "ios", AppVersion: "0.1.0-dev", Revision: "local", Manufacturer: "Apple",
+		Model: "iPhone16,1", OSRelease: "17.5.1", ExpectedRoutes: []string{"phone speaker"}, AudioMode: "normal"}
+	if !ios.Valid() {
+		t.Fatal("iOS platform environment rejected")
+	}
+	for _, change := range []func(*Environment){
+		func(e *Environment) { e.Platform = "android" },
+		func(e *Environment) { e.OSRelease = "" },
+		func(e *Environment) { e.OSRelease = strings.Repeat("1", 81) },
+		func(e *Environment) { e.API = 36 },
+		func(e *Environment) { e.AndroidRelease = "16" },
+		func(e *Environment) { e.AudioMode = "secret" },
+	} {
+		r := reportFixture()
+		r.Environment = &Environment{Platform: "ios", AppVersion: "0.1.0-dev", Revision: "local", Manufacturer: "Apple",
+			Model: "iPhone16,1", OSRelease: "17.5.1", ExpectedRoutes: []string{"phone speaker"}, AudioMode: "normal"}
+		change(r.Environment)
+		if r.Valid() {
+			t.Fatalf("invalid iOS environment accepted: %+v", r.Environment)
+		}
+	}
+}
+
 func TestOutputExtensionAcceptsUnknownsAndLegacyReports(t *testing.T) {
 	r := reportFixture()
 	if !r.Valid() {

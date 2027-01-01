@@ -90,6 +90,7 @@ extension SessionController {
         includeRouteSelection = capabilities.includeRouteSelection
         includeTlsVerification = capabilities.includeTlsVerification
         includeMicrophoneProcessing = capabilities.includeMicrophoneProcessing
+        includePlatformEnvironment = capabilities.platformEnvironment
         gatheringDiagnosticsVersion = capabilities.iceGatheringDiagnosticsVersion
         // Negotiated only with the controller's binding (`StreamReceiver.kt:397`).
         phoneControlEnabled = capabilities.phoneControlNegotiated && phoneControl != nil

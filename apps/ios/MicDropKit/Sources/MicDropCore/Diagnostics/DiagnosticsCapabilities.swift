@@ -22,7 +22,7 @@ public struct DiagnosticsCapabilities: Sendable, Equatable {
     public let routeSelection: Bool
     /// `microphone_processing_version == 1`: add `microphone.processing` (`K:StreamReceiver.kt:717`).
     public let microphoneProcessing: Bool
-    /// `environment_platform_version == 1`. Absent today, so `environment` stays `null`.
+    /// `environment_platform_version == 1`. Absent/0 keeps `environment` `null` for older hosts.
     public let platformEnvironment: Bool
     /// `tls_certificate_diagnostics_version == 1`: add `tls_certificate_verification` (`K:StreamReceiver.kt:408`).
     public let tlsVerification: Bool

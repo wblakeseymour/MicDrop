@@ -262,6 +262,7 @@ func (s *Server) serveLocked(w http.ResponseWriter, r *http.Request) {
 			"media_transport_diagnostics_version": diagnosticsVersion,
 			"route_selection_diagnostics_version": diagnosticsVersion,
 			"tls_certificate_diagnostics_version": diagnosticsVersion,
+			"environment_platform_version":        diagnosticsVersion,
 			"audio_direction":                     direction, "microphone_return_version": microphoneVersion, "duplex_version": duplexVersion,
 			"ice_restart_version": s.recoveryVersion(), "microphone_processing_version": 1,
 			"connection_timeouts_version": timeoutsVersion, "recovery_window_ms": s.recoveryLimit().Milliseconds(),
