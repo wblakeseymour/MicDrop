@@ -29,9 +29,14 @@ func verifyIdentityDir(dir string) error {
 		return ErrUnavailable
 	}
 	st, ok := info.Sys().(*syscall.Stat_t)
-	// Reject any group/other bits, matching identity-file and keystore-directory checks.
-	if !info.IsDir() || info.Mode()&os.ModeSymlink != 0 || info.Mode().Perm()&0o077 != 0 || !ok || int(st.Uid) != os.Geteuid() {
+	// Keep owner, symlink, and type failures distinct from permission bits:
+	// chmod 700 does not repair those.
+	if !info.IsDir() || info.Mode()&os.ModeSymlink != 0 || !ok || int(st.Uid) != os.Geteuid() {
 		return ErrInvalid
+	}
+	// Reject any group/other bits, matching identity-file and keystore-directory checks.
+	if info.Mode().Perm()&0o077 != 0 {
+		return ErrIdentityDirPerms
 	}
 	return nil
 }

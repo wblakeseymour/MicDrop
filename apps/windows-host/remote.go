@@ -65,7 +65,7 @@ func runRemote(args []string, stdout, stderr io.Writer) int {
 	if args[0] == "status" {
 		c, err := loadRemote(*directory)
 		if err != nil {
-			fmt.Fprintln(stderr, "Remote configuration unavailable; import a configuration first.")
+			fmt.Fprintln(stderr, protectedStateMessage(err, "Remote configuration unavailable; import a configuration first."))
 			return 1
 		}
 		fmt.Fprintf(stdout, "Remote endpoint: %s\nForce TURN relay: %t\n", c.URL, c.ForceRelay)
@@ -86,12 +86,12 @@ func runRemote(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	if _, _, err = s.Ensure(); err != nil {
-		fmt.Fprintln(stderr, "Cannot open protected host identity.")
+		fmt.Fprintln(stderr, protectedStateMessage(err, "Cannot open protected host identity."))
 		return 1
 	}
 	lock, err := s.OpenPairing()
 	if err != nil {
-		fmt.Fprintln(stderr, "Stop the host before changing remote settings.")
+		fmt.Fprintln(stderr, protectedStateMessage(err, "Stop the host before changing remote settings."))
 		return 1
 	}
 	defer lock.Close()
@@ -103,7 +103,7 @@ func runRemote(args []string, stdout, stderr io.Writer) int {
 		err = s.SaveRemote(b)
 	}
 	if err != nil {
-		fmt.Fprintln(stderr, "Cannot save protected remote settings.")
+		fmt.Fprintln(stderr, protectedStateMessage(err, "Cannot save protected remote settings."))
 		return 1
 	}
 	fmt.Fprintln(stdout, "Remote settings updated. Paired devices are unchanged.")

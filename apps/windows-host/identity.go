@@ -11,6 +11,13 @@ import (
 	"github.com/maskarauder/MicDrop/internal/identity"
 )
 
+func protectedStateMessage(err error, fallback string) string {
+	if errors.Is(err, identity.ErrIdentityDirPerms) {
+		return identity.ErrIdentityDirPerms.Error()
+	}
+	return fallback
+}
+
 // Only an omitted flag selects the default profile. An empty shell variable
 // must not redirect a command such as remote forget to that profile.
 func stateDirectoryFlag(flags *flag.FlagSet, usage string) *string {

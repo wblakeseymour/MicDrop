@@ -7,6 +7,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"testing"
 	"time"
@@ -366,6 +367,9 @@ func TestUnixIdentityDirectoryRejectsGroupOrWorldAccessAndSymlink(t *testing.T) 
 		if err := s.ForgetRemote(); !errors.Is(err, ErrInvalid) {
 			t.Fatalf("group/world identity dir (%#o) remote forget: %v", badMode, err)
 		}
+		if _, err := s.Load(); !errors.Is(err, ErrIdentityDirPerms) || !strings.Contains(err.Error(), "chmod 700") {
+			t.Fatalf("group/world identity dir (%#o) permission message: %v", badMode, err)
+		}
 	}
 	if err := os.Chmod(s.directory, 0o700); err != nil {
 		t.Fatal(err)
@@ -395,5 +399,15 @@ func TestUnixIdentityDirectoryRejectsGroupOrWorldAccessAndSymlink(t *testing.T) 
 	}
 	if _, created, err := linked.Ensure(); created || !errors.Is(err, ErrInvalid) {
 		t.Fatalf("symlink identity dir ensure: created=%t err=%v", created, err)
+	}
+	if _, err := linked.Load(); errors.Is(err, ErrIdentityDirPerms) || strings.Contains(err.Error(), "chmod 700") {
+		t.Fatalf("symlink identity dir used permission advice: %v", err)
+	}
+
+	if err := os.Chmod(filepath.Join(s.directory, Filename), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Load(); !errors.Is(err, ErrInvalid) || errors.Is(err, ErrIdentityDirPerms) || strings.Contains(err.Error(), "chmod 700") {
+		t.Fatalf("world-readable identity file used directory chmod advice: %v", err)
 	}
 }
