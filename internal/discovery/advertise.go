@@ -6,8 +6,10 @@ import (
 	"net"
 	"regexp"
 	"strings"
+	"sync"
 
 	zeroconf "github.com/libp2p/zeroconf/v2"
+	"golang.org/x/net/ipv4"
 )
 
 const ServiceType = "_micdrop._tcp"
@@ -74,8 +76,11 @@ func MatchInterface(ip net.IP, selected string, interfaces []net.Interface, addr
 }
 
 type Advertisement struct {
-	server *zeroconf.Server
-	Name   string
+	mu       sync.Mutex
+	shutdown func()
+	Name     string
+	ip       net.IP
+	selected string
 }
 
 func Start(ip net.IP, port int, key, selected string) (*Advertisement, error) {
@@ -91,16 +96,85 @@ func Start(ip net.IP, port int, key, selected string) (*Advertisement, error) {
 	if err != nil {
 		return nil, err
 	}
+	// zeroconf.RegisterProxy can bind UDP 5353 even when later multicast writes
+	// fail. Those writes ignore send errors, so Start would otherwise report a
+	// live advertisement that phones never see.
+	if err := probeMulticastSend(iface); err != nil {
+		return nil, err
+	}
 	server, err := zeroconf.RegisterProxy(record.Instance, ServiceType, "local", record.Port,
 		record.Hostname, []string{record.Address}, record.TXT, []net.Interface{iface}, zeroconf.TTL(120))
 	if err != nil {
 		return nil, err
 	}
-	return &Advertisement{server: server, Name: record.Instance}, nil
+	return &Advertisement{
+		shutdown: server.Shutdown,
+		Name:     record.Instance,
+		ip:       append(net.IP(nil), ip.To4()...),
+		selected: selected,
+	}, nil
 }
 
 func (a *Advertisement) Close() {
-	if a != nil {
-		a.server.Shutdown() // Sends goodbye records and waits for the responder to stop.
+	if a == nil {
+		return
 	}
+	a.mu.Lock()
+	shutdown := a.shutdown
+	a.shutdown = nil
+	a.mu.Unlock()
+	if shutdown != nil {
+		shutdown() // Sends goodbye records and waits for the responder to stop.
+	}
+}
+
+// Refresh withdraws the advertisement when the listening address is gone,
+// shared, or no longer on the selected adapter. The HTTPS listener still needs
+// a restart with the new address; this only stops phones from seeing a stale hint.
+func (a *Advertisement) Refresh() {
+	if a == nil {
+		return
+	}
+	interfaces, err := net.Interfaces()
+	if err != nil {
+		return
+	}
+	a.refresh(interfaces, func(i net.Interface) ([]net.Addr, error) { return i.Addrs() })
+}
+
+func (a *Advertisement) refresh(interfaces []net.Interface, addresses func(net.Interface) ([]net.Addr, error)) {
+	a.mu.Lock()
+	live := a.shutdown != nil
+	ip, selected := a.ip, a.selected
+	a.mu.Unlock()
+	if !live {
+		return
+	}
+	if _, err := MatchInterface(ip, selected, interfaces, addresses); err != nil {
+		a.Close()
+	}
+}
+
+// ErrMulticastUnavailable means the selected adapter cannot emit mDNS packets.
+var ErrMulticastUnavailable = errors.New("listening adapter cannot send multicast discovery packets")
+
+func probeMulticastSend(iface net.Interface) error {
+	conn, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4zero, Port: 0})
+	if err != nil {
+		return ErrMulticastUnavailable
+	}
+	defer conn.Close()
+	packet := ipv4.NewPacketConn(conn)
+	if err := packet.SetMulticastInterface(&iface); err != nil {
+		return ErrMulticastUnavailable
+	}
+	if err := packet.SetMulticastTTL(255); err != nil {
+		return ErrMulticastUnavailable
+	}
+	// One empty datagram is enough to surface "no route to host" and similar
+	// Local Network or firewall denials before the host claims discovery is on.
+	if _, err := packet.WriteTo([]byte{0}, nil, &net.UDPAddr{IP: net.IPv4(224, 0, 0, 251), Port: 5353}); err != nil {
+		return ErrMulticastUnavailable
+	}
+	return nil
 }

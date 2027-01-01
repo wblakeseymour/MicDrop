@@ -6,6 +6,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestRecordPublishesOnlyPublicAddressHints(t *testing.T) {
@@ -82,6 +83,101 @@ func TestInterfaceMustOwnTheExactListeningAddress(t *testing.T) {
 func TestCloseAbsentAdvertisement(t *testing.T) {
 	var advertisement *Advertisement
 	advertisement.Close() // Startup failure must not break host teardown.
+	advertisement.Refresh()
+	(&Advertisement{Name: "unstarted"}).Close()
+}
+
+func TestRefreshWithdrawsAdvertisementAfterAddressChange(t *testing.T) {
+	closed := 0
+	ad := &Advertisement{
+		Name:     "MicDrop-abababababab",
+		ip:       net.ParseIP("192.168.1.20").To4(),
+		selected: "Wi-Fi",
+		shutdown: func() { closed++ },
+	}
+	moved := []net.Interface{{Index: 1, Name: "Wi-Fi", Flags: net.FlagUp | net.FlagMulticast}}
+	ad.refresh(moved, func(net.Interface) ([]net.Addr, error) {
+		return []net.Addr{&net.IPNet{IP: net.ParseIP("192.168.1.21"), Mask: net.CIDRMask(24, 32)}}, nil
+	})
+	if closed != 1 || ad.shutdown != nil {
+		t.Fatalf("stale advertisement after address change: closed=%d shutdown=%v", closed, ad.shutdown != nil)
+	}
+	ad.Close()
+	ad.Refresh()
+	if closed != 1 {
+		t.Fatal("Close after withdraw ran shutdown twice")
+	}
+
+	kept := 0
+	live := &Advertisement{
+		Name:     "MicDrop-abababababab",
+		ip:       net.ParseIP("192.168.1.20").To4(),
+		selected: "Wi-Fi",
+		shutdown: func() { kept++ },
+	}
+	live.refresh(moved, func(net.Interface) ([]net.Addr, error) {
+		return []net.Addr{&net.IPNet{IP: net.ParseIP("192.168.1.20"), Mask: net.CIDRMask(24, 32)}}, nil
+	})
+	if kept != 0 || live.shutdown == nil {
+		t.Fatal("withdrew an advertisement whose address was still on the selected adapter")
+	}
+}
+
+func TestStartDoesNotClaimDiscoveryWhenMulticastSendFails(t *testing.T) {
+	ip, iface, ok := firstPrivateLAN()
+	if !ok {
+		t.Skip("no unique private IPv4 adapter")
+	}
+	sendErr := probeMulticastSend(iface)
+	ad, err := Start(ip, 9844, strings.Repeat("ab", 32), iface.Name)
+	if sendErr != nil {
+		if err == nil {
+			ad.Close()
+			t.Fatal("Start reported a live advertisement after multicast send failed")
+		}
+		if !errors.Is(err, ErrMulticastUnavailable) {
+			t.Fatalf("Start error %v, want multicast unavailable", err)
+		}
+		return
+	}
+	if err != nil {
+		t.Fatalf("multicast send succeeded but Start failed: %v", err)
+	}
+	done := make(chan struct{})
+	go func() {
+		ad.Close()
+		ad.Close()
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(8 * time.Second):
+		t.Fatal("advertisement Close hung")
+	}
+}
+
+func firstPrivateLAN() (net.IP, net.Interface, bool) {
+	interfaces, err := net.Interfaces()
+	if err != nil {
+		return nil, net.Interface{}, false
+	}
+	for _, iface := range interfaces {
+		addrs, err := iface.Addrs()
+		if err != nil {
+			continue
+		}
+		for _, addr := range addrs {
+			ip, _, err := net.ParseCIDR(addr.String())
+			if err != nil || ip.To4() == nil || !ip.IsPrivate() {
+				continue
+			}
+			matched, err := MatchInterface(ip, iface.Name, interfaces, func(i net.Interface) ([]net.Addr, error) { return i.Addrs() })
+			if err == nil {
+				return ip, matched, true
+			}
+		}
+	}
+	return nil, net.Interface{}, false
 }
 
 func TestDiscoveryRefusesSharedLANAddress(t *testing.T) {

@@ -574,6 +574,7 @@ func runStreamControlled(ctx context.Context, args []string, stdout, stderr io.W
 			fmt.Fprintln(stderr, "Control listener stopped")
 			return 1
 		case <-ticker.C:
+			advertisement.Refresh()
 			if !*paired && !time.Now().Before(expires) {
 				closeWatchdog()
 			}
