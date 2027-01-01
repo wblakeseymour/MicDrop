@@ -31,6 +31,35 @@ func runStream(ctx context.Context, args []string, stdout, stderr io.Writer) int
 	return runStreamControlled(ctx, args, stdout, stderr, nil)
 }
 
+// lanAddressPresent reports whether ip is still assigned to an up interface.
+// A TCP listener bound to a vanished address stays open, so the pairing QR
+// would otherwise keep advertising an unreachable host.
+func lanAddressPresent(ip net.IP) bool {
+	if ip == nil || ip.To4() == nil {
+		return false
+	}
+	interfaces, err := net.Interfaces()
+	if err != nil {
+		return true
+	}
+	for _, adapter := range interfaces {
+		if adapter.Flags&net.FlagUp == 0 {
+			continue
+		}
+		addresses, err := adapter.Addrs()
+		if err != nil {
+			continue
+		}
+		for _, address := range addresses {
+			candidate, _, err := net.ParseCIDR(address.String())
+			if err == nil && candidate.Equal(ip) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // flag.Int treats a leading zero as octal. A padded decimal count such as
 // 010 would silently prune two more logs than the desktop setting does.
 func streamNumberFlag(flags *flag.FlagSet, name string, value int, usage string) *int {
@@ -574,6 +603,11 @@ func runStreamControlled(ctx context.Context, args []string, stdout, stderr io.W
 			fmt.Fprintln(stderr, "Control listener stopped")
 			return 1
 		case <-ticker.C:
+			if !*remote && !lanAddressPresent(ip) {
+				reason = "address_changed"
+				fmt.Fprintln(stderr, "LAN address is no longer available; stop and start the host with the new address")
+				return 1
+			}
 			if !*paired && !time.Now().Before(expires) {
 				closeWatchdog()
 			}

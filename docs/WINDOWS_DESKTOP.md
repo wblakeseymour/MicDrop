@@ -169,9 +169,9 @@ left intact instead of being overwritten with defaults.
 The selected adapter is resolved again at each host start. A changed DHCP
 address on that same adapter is accepted when unambiguous; another adapter is
 never substituted. If the adapter has several new addresses, refresh and select
-one explicitly. Address changes during a running listener still require Stop,
-Refresh network and Start; refresh a phone invitation if its saved address needs
-updating. The listener does not migrate automatically while running.
+one explicitly. The listener does not migrate automatically while running. If
+the bound LAN address disappears, the host stops and retires the pairing QR.
+Refresh network, Start, and open a new invitation.
 
 Saved explicit audio endpoints are retained when absent and reported unavailable.
 There is no fallback to another output or cable. The desktop app checks both
