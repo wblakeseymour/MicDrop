@@ -19,6 +19,18 @@
 
 int micdrop_macos_tap_auto_start_enabled(void);
 
+// The same tap implementation is linked into micdrop-host (cgo) and
+// libmicdrop_rtc.dylib. Distinct Objective-C runtime names keep those two
+// images from registering MicDropAliveFlag / MicDropAliveListener twice,
+// which the runtime reports as a duplicate-class collision.
+#if defined(MICDROP_TAP_IN_RTC)
+#define MICDROP_ALIVE_FLAG_RUNTIME_NAME "MicDropRtcAliveFlag"
+#define MICDROP_ALIVE_LISTENER_RUNTIME_NAME "MicDropRtcAliveListener"
+#else
+#define MICDROP_ALIVE_FLAG_RUNTIME_NAME "MicDropAliveFlag"
+#define MICDROP_ALIVE_LISTENER_RUNTIME_NAME "MicDropAliveListener"
+#endif
+
 OSStatus micdrop_macos_create_tap_aggregate(
     const char* device_uid_utf8,
     AudioObjectID* out_tap,
@@ -110,6 +122,7 @@ void micdrop_macos_destroy_tap_aggregate(AudioObjectID tap_id, AudioObjectID agg
   }
 }
 
+__attribute__((objc_runtime_name(MICDROP_ALIVE_FLAG_RUNTIME_NAME)))
 @interface MicDropAliveFlag : NSObject {
  @private
   atomic_int _invalidated;
@@ -138,6 +151,7 @@ void micdrop_macos_destroy_tap_aggregate(AudioObjectID tap_id, AudioObjectID agg
 
 @end
 
+__attribute__((objc_runtime_name(MICDROP_ALIVE_LISTENER_RUNTIME_NAME)))
 @interface MicDropAliveListener : NSObject {
  @private
   AudioObjectID _device;
