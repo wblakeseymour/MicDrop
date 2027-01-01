@@ -116,12 +116,14 @@ public struct RemoteRoute: Hashable, Sendable, CustomStringConvertible,
         }
         guard host.utf8.count <= 253 else { return false }
         let labels = host.split(separator: ".", omittingEmptySubsequences: false)
-        guard labels.allSatisfy({ label in
-            (1...63).contains(label.utf8.count) && !label.hasPrefix("-") && !label.hasSuffix("-")
-                && label.utf8.allSatisfy {
-                    ($0 >= 65 && $0 <= 90) || ($0 >= 97 && $0 <= 122) || ($0 >= 48 && $0 <= 57) || $0 == 45
-                }
-        }) else { return false }
+        guard
+            labels.allSatisfy({ label in
+                (1...63).contains(label.utf8.count) && !label.hasPrefix("-") && !label.hasSuffix("-")
+                    && label.utf8.allSatisfy {
+                        ($0 >= 65 && $0 <= 90) || ($0 >= 97 && $0 <= 122) || ($0 >= 48 && $0 <= 57) || $0 == 45
+                    }
+            })
+        else { return false }
         if isJavaIPv4(host) { return true }
         if labels.count > 1, let first = labels[labels.count - 1].utf8.first,
             !((65...90).contains(first) || (97...122).contains(first))
