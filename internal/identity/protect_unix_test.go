@@ -93,7 +93,11 @@ func TestUnixProtectorBounds(t *testing.T) {
 
 func TestUnixRemoteSettingsProtectionPurposeAndForget(t *testing.T) {
 	useTempKeystore(t)
-	s, err := NewStore(t.TempDir())
+	directory := t.TempDir()
+	if err := os.Chmod(directory, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	s, err := NewStore(directory)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -148,7 +152,11 @@ func TestUnixRemoteSettingsProtectionPurposeAndForget(t *testing.T) {
 
 func TestUnixProtectedGrantsLockReplacementAndPurpose(t *testing.T) {
 	useTempKeystore(t)
-	s, err := NewStore(t.TempDir())
+	directory := t.TempDir()
+	if err := os.Chmod(directory, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	s, err := NewStore(directory)
 	if err != nil {
 		t.Fatal(err)
 	}

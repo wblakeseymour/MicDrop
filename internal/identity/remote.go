@@ -25,6 +25,9 @@ func (s *Store) SaveRemote(plain []byte) error {
 	if err != nil || len(encrypted) == 0 || len(encrypted)+len(remoteHeader) > maxFileBytes {
 		return ErrUnavailable
 	}
+	if err := identityDirReady(s.directory); err != nil {
+		return err
+	}
 	path := filepath.Join(s.directory, RemoteFilename)
 	if info, err := os.Lstat(path); err == nil && !info.Mode().IsRegular() {
 		return ErrInvalid
@@ -69,6 +72,12 @@ func (s *Store) LoadRemote() ([]byte, error) {
 	return plain, nil
 }
 func (s *Store) ForgetRemote() error {
+	if err := verifyIdentityDir(s.directory); err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return nil
+		}
+		return err
+	}
 	err := os.Remove(filepath.Join(s.directory, RemoteFilename))
 	if errors.Is(err, os.ErrNotExist) {
 		return nil

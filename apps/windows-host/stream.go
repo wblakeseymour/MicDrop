@@ -232,7 +232,7 @@ func runStreamControlled(ctx context.Context, args []string, stdout, stderr io.W
 		}
 		manager, config, closer, err = openPairedStream(ip, *stateDirectory, stdout, pending)
 		if err != nil {
-			fmt.Fprintln(stderr, "Cannot open protected pairing state. Check identity status and stop any other paired listener using this state directory.")
+			fmt.Fprintln(stderr, protectedStateMessage(err, "Cannot open protected pairing state. Check identity status and stop any other paired listener using this state directory."))
 			return 1
 		}
 		defer closer.Close()

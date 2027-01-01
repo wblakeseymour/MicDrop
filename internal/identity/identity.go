@@ -22,7 +22,18 @@ var (
 	ErrUnsupported = errors.New("protected host identity storage requires Windows, Linux, or macOS")
 	ErrUnavailable = errors.New("host identity storage is unavailable; no identity was replaced")
 	ErrInvalid     = errors.New("host identity cannot be read or validated; preserve the file and use the original user account")
+	// ErrIdentityDirPerms is returned when the Unix identity directory is
+	// accessible to group or other users. It unwraps to ErrInvalid.
+	ErrIdentityDirPerms = identityDirPermsError{}
 )
+
+type identityDirPermsError struct{}
+
+func (identityDirPermsError) Error() string {
+	return "the identity folder is accessible to other users; chmod 700 on it fixes this"
+}
+
+func (identityDirPermsError) Unwrap() error { return ErrInvalid }
 
 // Identity deliberately exposes neither key export nor JSON private material.
 type Identity struct {

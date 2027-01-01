@@ -247,6 +247,9 @@ func TestWindowsBulkRevocationPreservesProtectedHostIdentity(t *testing.T) {
 		t.Skip("requires protected host identity and exclusive pairing lock")
 	}
 	directory := t.TempDir()
+	if err := os.Chmod(directory, 0700); err != nil {
+		t.Fatal(err)
+	}
 	store, err := identity.NewStore(directory)
 	if err != nil {
 		t.Fatal(err)

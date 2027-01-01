@@ -62,6 +62,9 @@ func TestInvalidProfileFlagsDoNotTouchDefaultRemoteSettings(t *testing.T) {
 	}
 
 	custom := t.TempDir()
+	if err := os.Chmod(custom, 0700); err != nil {
+		t.Fatal(err)
+	}
 	if run([]string{"remote", "forget", "--state-dir", custom}, io.Discard, io.Discard) != 0 {
 		t.Fatal("valid absolute profile rejected")
 	}
@@ -93,6 +96,9 @@ func TestWindowsIdentityCommandsExposeOnlyPublicStatus(t *testing.T) {
 		t.Skip("requires protected host identity storage")
 	}
 	directory := t.TempDir()
+	if err := os.Chmod(directory, 0700); err != nil {
+		t.Fatal(err)
+	}
 	var output, stderr bytes.Buffer
 	args := func(action string) []string { return []string{"identity", action, "--state-dir", directory} }
 	if run(args("status"), &output, &stderr) != 1 || output.Len() != 0 {
