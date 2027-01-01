@@ -31,6 +31,37 @@ int main() {
     }
   }
 
+  // A listed device must still count as alive even if a future driver omits
+  // DeviceIsAlive. Vanished IDs above are absent from this list.
+  AudioObjectPropertyAddress live_list_addr{
+      kAudioHardwarePropertyDevices,
+      kAudioObjectPropertyScopeGlobal,
+      kAudioObjectPropertyElementMain};
+  UInt32 live_size = 0;
+  if (AudioObjectGetPropertyDataSize(
+          kAudioObjectSystemObject, &live_list_addr, 0, nullptr, &live_size) == noErr &&
+      live_size >= sizeof(AudioDeviceID)) {
+    AudioDeviceID live_ids[64];
+    if (live_size > sizeof(live_ids)) live_size = sizeof(live_ids);
+    if (AudioObjectGetPropertyData(
+            kAudioObjectSystemObject, &live_list_addr, 0, nullptr, &live_size, live_ids) == noErr) {
+      for (UInt32 i = 0; i < live_size / sizeof(AudioDeviceID); ++i) {
+        AudioObjectPropertyAddress alive_addr{
+            kAudioDevicePropertyDeviceIsAlive,
+            kAudioObjectPropertyScopeGlobal,
+            kAudioObjectPropertyElementMain};
+        if (!AudioObjectHasProperty(live_ids[i], &alive_addr) &&
+            micdrop_macos_output_id_is_alive(live_ids[i]) == 0) {
+          std::fprintf(
+              stderr,
+              "listed CoreAudio id %u without DeviceIsAlive reported dead\n",
+              static_cast<unsigned>(live_ids[i]));
+          return 1;
+        }
+      }
+    }
+  }
+
   mdw_devices* outputs = nullptr;
   mdw_error error{};
   if (mdw_devices_list(&outputs, &error) != 0) {

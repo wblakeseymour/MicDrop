@@ -185,6 +185,19 @@ uint32_t count_device_channels(AudioObjectID device, AudioObjectPropertyScope sc
   return channels;
 }
 
+std::vector<AudioDeviceID> all_hal_devices();
+
+bool device_in_hal_list(AudioObjectID device) {
+  try {
+    for (AudioDeviceID id : all_hal_devices()) {
+      if (id == device) return true;
+    }
+  } catch (...) {
+    return false;
+  }
+  return false;
+}
+
 bool device_is_alive(AudioObjectID device) {
   if (device == kAudioObjectUnknown) return false;
   UInt32 alive = 0;
@@ -193,9 +206,9 @@ bool device_is_alive(AudioObjectID device) {
       kAudioDevicePropertyDeviceIsAlive,
       kAudioObjectPropertyScopeGlobal,
       kAudioObjectPropertyElementMain};
-  // A removed CoreAudio object has no DeviceIsAlive property. Treat that as
-  // dead so Refresh and live capture cannot keep a vanished AudioDeviceID.
-  if (!AudioObjectHasProperty(device, &addr)) return false;
+  // A removed CoreAudio object has no DeviceIsAlive property. Keep a listed
+  // device that simply lacks the property, but never treat a vanished ID as live.
+  if (!AudioObjectHasProperty(device, &addr)) return device_in_hal_list(device);
   if (AudioObjectGetPropertyData(device, &addr, 0, nullptr, &size, &alive) != noErr) return false;
   return alive != 0;
 }
