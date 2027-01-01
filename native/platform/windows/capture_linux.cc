@@ -464,18 +464,33 @@ struct PulseSession {
       teardown();
       fail_throw(err ? -err : kErrFail, "Connect to PipeWire/PulseAudio audio server");
     }
-    while (true) {
-      if (cancel && cancel->is_cancelled()) return;
-      const auto state = api.context_get_state(context);
-      if (state == PA_CONTEXT_READY) break;
-      if (state == PA_CONTEXT_FAILED || state == PA_CONTEXT_TERMINATED) {
+    const auto deadline =
+        std::chrono::steady_clock::now() + std::chrono::milliseconds(micdrop::pulse::kPulseSetupTimeoutMs);
+    const auto handshake = micdrop::pulse::WaitPulse(
+        [cancel]() { return cancel && cancel->is_cancelled(); },
+        [deadline]() {
+          return std::chrono::duration_cast<std::chrono::microseconds>(
+                     deadline - std::chrono::steady_clock::now())
+              .count();
+        },
+        [this]() { return api.context_get_state(context) == PA_CONTEXT_READY; },
+        [this]() {
+          const auto state = api.context_get_state(context);
+          return state == PA_CONTEXT_FAILED || state == PA_CONTEXT_TERMINATED;
+        },
+        [this](int timeout_usec) { return poll_once(timeout_usec); });
+    switch (handshake) {
+      case micdrop::pulse::PulseWaitOutcome::kReady:
+        break;
+      case micdrop::pulse::PulseWaitOutcome::kCancelled:
+        return;
+      case micdrop::pulse::PulseWaitOutcome::kTimeout:
+        teardown();
+        fail_throw(kErrTimeout, "Connect to PipeWire/PulseAudio audio server");
+      case micdrop::pulse::PulseWaitOutcome::kFailed: {
         const int err = api.context_errno(context);
         teardown();
         fail_throw(err ? -err : kErrFail, "Connect to PipeWire/PulseAudio audio server");
-      }
-      if (api.mainloop_iterate(loop, 1, nullptr) < 0) {
-        teardown();
-        fail_throw(kErrFail, "Iterate PulseAudio context handshake");
       }
     }
   }
@@ -510,21 +525,35 @@ struct PulseSession {
       }
     } guard{api, op};
 
-    while (true) {
-      if (cancel && cancel->is_cancelled()) {
+    const auto deadline =
+        std::chrono::steady_clock::now() + std::chrono::milliseconds(micdrop::pulse::kPulseSetupTimeoutMs);
+    const auto waited = micdrop::pulse::WaitPulse(
+        [cancel]() { return cancel && cancel->is_cancelled(); },
+        [deadline]() {
+          return std::chrono::duration_cast<std::chrono::microseconds>(
+                     deadline - std::chrono::steady_clock::now())
+              .count();
+        },
+        [this, op]() { return api.operation_get_state(op) == PA_OPERATION_DONE; },
+        [this, op]() {
+          return api.operation_get_state(op) == PA_OPERATION_CANCELLED ||
+                 api.context_get_state(context) != PA_CONTEXT_READY;
+        },
+        [this](int timeout_usec) { return poll_once(timeout_usec); });
+    switch (waited) {
+      case micdrop::pulse::PulseWaitOutcome::kReady:
+        return true;
+      case micdrop::pulse::PulseWaitOutcome::kCancelled:
         api.operation_cancel(op);
         return false;
-      }
-      const auto st = api.operation_get_state(op);
-      if (st == PA_OPERATION_DONE) return true;
-      if (st == PA_OPERATION_CANCELLED) fail_throw(kErrFail, label);
-      const auto cst = api.context_get_state(context);
-      if (cst != PA_CONTEXT_READY) {
+      case micdrop::pulse::PulseWaitOutcome::kTimeout:
+        fail_throw(kErrTimeout, label);
+      case micdrop::pulse::PulseWaitOutcome::kFailed: {
         const int err = api.context_errno(context);
         fail_throw(err ? -err : kErrFail, label);
       }
-      if (api.mainloop_iterate(loop, 1, nullptr) < 0) fail_throw(kErrFail, label);
     }
+    fail_throw(kErrFail, label);
   }
 
   bool poll_once(int timeout_usec) {
@@ -786,15 +815,31 @@ void describe_mix_format(const pa_sample_spec& spec, mdw_bridge_report& report) 
 }
 
 void wait_stream_ready(PulseSession& session, pa_stream* stream, mdw_cancel* cancel, const char* label) {
-  while (true) {
-    if (cancel && cancel->is_cancelled()) return;
-    const auto st = session.api.stream_get_state(stream);
-    if (st == PA_STREAM_READY) return;
-    if (st == PA_STREAM_FAILED || st == PA_STREAM_TERMINATED) {
+  const auto deadline =
+      std::chrono::steady_clock::now() + std::chrono::milliseconds(micdrop::pulse::kPulseSetupTimeoutMs);
+  const auto waited = micdrop::pulse::WaitPulse(
+      [cancel]() { return cancel && cancel->is_cancelled(); },
+      [deadline]() {
+        return std::chrono::duration_cast<std::chrono::microseconds>(
+                   deadline - std::chrono::steady_clock::now())
+            .count();
+      },
+      [&session, stream]() { return session.api.stream_get_state(stream) == PA_STREAM_READY; },
+      [&session, stream]() {
+        const auto st = session.api.stream_get_state(stream);
+        return st == PA_STREAM_FAILED || st == PA_STREAM_TERMINATED;
+      },
+      [&session](int timeout_usec) { return session.poll_once(timeout_usec); });
+  switch (waited) {
+    case micdrop::pulse::PulseWaitOutcome::kReady:
+    case micdrop::pulse::PulseWaitOutcome::kCancelled:
+      return;
+    case micdrop::pulse::PulseWaitOutcome::kTimeout:
+      fail_throw(kErrTimeout, label);
+    case micdrop::pulse::PulseWaitOutcome::kFailed: {
       const int err = session.api.context_errno(session.context);
       fail_throw(err ? -err : kErrFail, label);
     }
-    if (session.api.mainloop_iterate(session.loop, 1, nullptr) < 0) fail_throw(kErrFail, label);
   }
 }
 
@@ -1005,7 +1050,7 @@ int run_capture_stream(
       if (dispatched > 0) continue;
 
       if (!timed) {
-        if (api.mainloop_iterate(session.loop, 1, nullptr) < 0) {
+        if (!session.poll_once(micdrop::pulse::kDrainPollSliceUsec)) {
           fail_throw(kErrFail, "Wait for desktop loopback audio");
         }
       } else {
@@ -1466,7 +1511,9 @@ extern "C" int mdw_bridge_live(
       status(context, &report);
 
       if (writable_frames == 0) {
-        require_state(api.mainloop_iterate(session.loop, 1, nullptr) >= 0, "Wait for microphone cable renderer");
+        require_state(
+            session.poll_once(micdrop::pulse::kDrainPollSliceUsec),
+            "Wait for microphone cable renderer");
       } else {
         require_state(api.mainloop_iterate(session.loop, 0, nullptr) >= 0, "Service microphone cable renderer");
       }

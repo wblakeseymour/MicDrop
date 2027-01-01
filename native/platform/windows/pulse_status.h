@@ -33,7 +33,10 @@ inline ListStep ClassifyListCallback(int eol, bool has_info) {
 
 enum class DrainOutcome { kSucceeded, kCancelled, kTimeout, kUnavailable, kFailed };
 
+enum class PulseWaitOutcome { kReady, kCancelled, kTimeout, kFailed };
+
 constexpr int kDrainPollSliceUsec = 50000;
+constexpr int kPulseSetupTimeoutMs = 5000;
 
 // Bounds the microsecond timeout passed to pa_mainloop_prepare so stalled
 // playback writes and drains always wake to enforce deadlines and cancellation.
@@ -67,6 +70,27 @@ DrainOutcome WaitStreamDrain(
     const int64_t rem = remaining_usec();
     if (rem <= 0) return DrainOutcome::kTimeout;
     if (!poll_once(BoundedPollTimeoutUsec(rem))) return DrainOutcome::kFailed;
+  }
+}
+
+// Drives a PulseAudio wait (handshake, introspection, stream ready) in bounded
+// poll slices so cancellation and deadlines can fire even when the server
+// produces no further events.
+template <typename IsCancelled, typename RemainingUsec, typename IsReady,
+          typename IsFailed, typename PollOnce>
+PulseWaitOutcome WaitPulse(
+    IsCancelled&& is_cancelled,
+    RemainingUsec&& remaining_usec,
+    IsReady&& is_ready,
+    IsFailed&& is_failed,
+    PollOnce&& poll_once) {
+  while (true) {
+    if (is_cancelled()) return PulseWaitOutcome::kCancelled;
+    if (is_failed()) return PulseWaitOutcome::kFailed;
+    if (is_ready()) return PulseWaitOutcome::kReady;
+    const int64_t rem = remaining_usec();
+    if (rem <= 0) return PulseWaitOutcome::kTimeout;
+    if (!poll_once(BoundedPollTimeoutUsec(rem))) return PulseWaitOutcome::kFailed;
   }
 }
 

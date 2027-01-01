@@ -192,6 +192,56 @@ static bool test_pulse_status_contracts() {
         });
     ok = ok && out == DrainOutcome::kCancelled;
   }
+
+  using micdrop::pulse::PulseWaitOutcome;
+  using micdrop::pulse::WaitPulse;
+
+  // Stalled Pulse wait: poll wakes periodically until the deadline hits.
+  {
+    int64_t remaining = 120000;
+    int polls = 0;
+    const auto out = WaitPulse(
+        []() { return false; },
+        [&]() { return remaining; },
+        []() { return false; },
+        []() { return false; },
+        [&](int timeout_usec) {
+          ++polls;
+          if (timeout_usec <= 0 || timeout_usec > kDrainPollSliceUsec) return false;
+          remaining -= timeout_usec;
+          return true;
+        });
+    ok = ok && out == PulseWaitOutcome::kTimeout && polls == 3 && remaining == 0;
+  }
+
+  // Ready, failed, and cancelled waits stop without another poll.
+  {
+    const auto ready = WaitPulse(
+        []() { return false; },
+        []() { return int64_t{500000}; },
+        []() { return true; },
+        []() { return false; },
+        [](int) { return false; });
+    ok = ok && ready == PulseWaitOutcome::kReady;
+    const auto failed = WaitPulse(
+        []() { return false; },
+        []() { return int64_t{500000}; },
+        []() { return false; },
+        []() { return true; },
+        [](int) { return false; });
+    ok = ok && failed == PulseWaitOutcome::kFailed;
+    bool cancelled = false;
+    const auto cancelled_out = WaitPulse(
+        [&]() { return cancelled; },
+        []() { return int64_t{500000}; },
+        []() { return false; },
+        []() { return false; },
+        [&](int) {
+          cancelled = true;
+          return true;
+        });
+    ok = ok && cancelled_out == PulseWaitOutcome::kCancelled;
+  }
   return ok;
 }
 
