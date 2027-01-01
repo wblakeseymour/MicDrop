@@ -5,6 +5,7 @@ package desktop
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -103,6 +104,9 @@ func TestLinuxAutostartAndLauncherPersistence(t *testing.T) {
 }
 
 func TestLinuxAutostartRewritesMissingExecutableAfterMove(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Linux autostart records Unix absolute paths")
+	}
 	configDir := filepath.Join(t.TempDir(), "config")
 	original := filepath.Join(t.TempDir(), "opt", "micdrop-host")
 	moved := filepath.Join(t.TempDir(), "home", "micdrop-host")
@@ -130,6 +134,9 @@ func TestLinuxAutostartRewritesMissingExecutableAfterMove(t *testing.T) {
 }
 
 func TestLinuxAutostartLeavesExistingCopyAlone(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Linux autostart records Unix absolute paths")
+	}
 	configDir := filepath.Join(t.TempDir(), "config")
 	original := filepath.Join(t.TempDir(), "opt", "micdrop-host")
 	copyPath := filepath.Join(t.TempDir(), "home", "micdrop-host")
