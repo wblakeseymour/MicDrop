@@ -185,16 +185,43 @@ uint32_t count_device_channels(AudioObjectID device, AudioObjectPropertyScope sc
   return channels;
 }
 
+std::vector<AudioDeviceID> all_hal_devices();
+
+bool device_in_hal_list(AudioObjectID device) {
+  try {
+    for (AudioDeviceID id : all_hal_devices()) {
+      if (id == device) return true;
+    }
+  } catch (...) {
+    return false;
+  }
+  return false;
+}
+
 bool device_is_alive(AudioObjectID device) {
+  if (device == kAudioObjectUnknown) return false;
   UInt32 alive = 0;
   UInt32 size = sizeof(alive);
   AudioObjectPropertyAddress addr{
       kAudioDevicePropertyDeviceIsAlive,
       kAudioObjectPropertyScopeGlobal,
       kAudioObjectPropertyElementMain};
-  if (!AudioObjectHasProperty(device, &addr)) return true;
+  // A removed CoreAudio object has no DeviceIsAlive property. Keep a listed
+  // device that simply lacks the property, but never treat a vanished ID as live.
+  if (!AudioObjectHasProperty(device, &addr)) return device_in_hal_list(device);
   if (AudioObjectGetPropertyData(device, &addr, 0, nullptr, &size, &alive) != noErr) return false;
   return alive != 0;
+}
+
+bool pinned_output_alive(AudioObjectID device, const char* uid) {
+  if (!device_is_alive(device) || !uid || !*uid) return false;
+  try {
+    return read_device_string(
+               device, kAudioDevicePropertyDeviceUID, sizeof(mdw_device{}.id),
+               "Read CoreAudio device UID") == uid;
+  } catch (...) {
+    return false;
+  }
 }
 
 AudioDeviceID query_default_device(bool output) {
@@ -616,7 +643,7 @@ int run_macos_capture(
 
     while (true) {
       if (cancel->is_cancelled()) return 2;
-      if (alive.is_invalidated() || !device_is_alive(target.id)) {
+      if (alive.is_invalidated() || !pinned_output_alive(target.id, target.info.id)) {
         fail_throw(kErrFail, "Pinned desktop output endpoint became unavailable");
       }
       if (cb_state.callback_failed.load(std::memory_order_acquire)) {
@@ -923,6 +950,10 @@ extern "C" void mdw_cancel_free(mdw_cancel* cancel) {
   delete cancel;
 }
 
+extern "C" int micdrop_macos_output_id_is_alive(uint32_t device) {
+  return device_is_alive(static_cast<AudioObjectID>(device)) ? 1 : 0;
+}
+
 extern "C" int mdw_devices_list(mdw_devices** out, mdw_error* error) {
   if (!out) return fail_out(error, kErrInvalidArg, "Output device list pointer is null");
   *out = nullptr;
@@ -1052,7 +1083,7 @@ extern "C" int mdw_bridge_check(
 
     while (state.frames_written.load(std::memory_order_acquire) < state.total_frames) {
       if (cancel->wait_ms(15)) return 2;
-      if (alive.is_invalidated() || !device_is_alive(target.id)) {
+      if (alive.is_invalidated() || !pinned_output_alive(target.id, target.info.id)) {
         fail_throw(kErrFail, "Selected bridge endpoint became unavailable");
       }
       if (state.failed.load(std::memory_order_acquire)) {
@@ -1137,7 +1168,7 @@ extern "C" int mdw_bridge_live(
 
     while (true) {
       if (cancel->wait_ms(20)) return 2;
-      if (alive.is_invalidated() || !device_is_alive(target.id)) {
+      if (alive.is_invalidated() || !pinned_output_alive(target.id, target.info.id)) {
         fail_throw(kErrFail, "Selected microphone cable became unavailable");
       }
       if (state.failed.load(std::memory_order_acquire)) {
