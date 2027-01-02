@@ -47,6 +47,7 @@ final class MicrophoneControl: @unchecked Sendable {
     private var restoringEpisode: Int64?
     private var restorationHostMuted = false
     private var restorationInputUID: String?
+    private var restorationPinRejectedAt: Int64?
     private var restorationRecording = false
     private var restorationReportedMute: Bool?
 
@@ -235,7 +236,14 @@ final class MicrophoneControl: @unchecked Sendable {
             }
         } else {
             let port = try routing.activate(timeoutMs: Timing.unmuteActivationMs, cancelled: { self.hooks.closed })
-            try routing.setPreferredInput(port)
+            do {
+                try routing.setPreferredInput(port)
+            } catch {
+                guard selection.isBluetooth else { throw error }
+                // `activate` skips its own pin when the communication route already matches; report the same
+                // route error so `loopStep` can start headset recovery.
+                throw MicrophoneRouteError(.unverified)
+            }
             if duplex { try routing.validateDuplexOutput() }
             try hooks.checkpoint()
             let started = hooks.nowMs()
@@ -372,6 +380,7 @@ final class MicrophoneControl: @unchecked Sendable {
             capture.pause()
             restorationRecording = false
             restorationInputUID = nil
+            restorationPinRejectedAt = nil
             restorationHostMuted = false
             restorationReportedMute = nil
             restoringEpisode = ticket.episode
@@ -424,7 +433,22 @@ final class MicrophoneControl: @unchecked Sendable {
                 capture.pause()
                 restorationRecording = false
             }
-            try routing.setPreferredInput(chosen)
+            // A rejected pin keeps waiting inside the recovery window, as in `restoreInput`. Recovery steps run
+            // every 20 ms, so retry at the reselection spacing or right after `restoreInput` pinned successfully.
+            let now = hooks.nowMs()
+            if !reselect, let rejectedAt = restorationPinRejectedAt,
+                now &- rejectedAt < HeadsetRecovery.requestSpacingMs
+            {
+                recovery.observe(HeadsetRecovery.Check.selectionRejected)
+                return
+            }
+            do { try routing.setPreferredInput(chosen) } catch {
+                restorationPinRejectedAt = now
+                recovery.observe(HeadsetRecovery.Check.selectionRejected)
+                stopProbe()
+                return
+            }
+            restorationPinRejectedAt = nil
             restorationInputUID = chosen.uid
         }
         let muted = hooks.desiredMuted
