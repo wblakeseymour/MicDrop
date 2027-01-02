@@ -256,7 +256,7 @@ func (p *nativePeer) localOffer(operation *syscall.Proc) (string, error) {
 	if p.iceProvider != nil {
 		config, err := p.iceProvider(p.localSignaling)
 		if err != nil {
-			return "", &offerError{stage: "ice_configuration_fetch", cause: err}
+			return "", ICEConfigurationFetchError(err)
 		}
 		if err = p.applyICE(config); err != nil {
 			return "", &offerError{stage: "ice_configuration_apply", cause: err}

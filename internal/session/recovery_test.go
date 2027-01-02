@@ -17,6 +17,7 @@ type restartPeer struct {
 	restarts    int
 	controls    []bool
 	failRestart bool
+	fetchErr    error
 }
 
 type recoveryAuthority struct {
@@ -36,6 +37,11 @@ func (p *restartPeer) RestartOffer() (string, error) {
 	p.restarts++
 	if p.failRestart {
 		return "", errors.New("synthetic restart failure")
+	}
+	if p.fetchErr != nil {
+		err := p.fetchErr
+		p.fetchErr = nil
+		return "", rtc.ICEConfigurationFetchError(err)
 	}
 	return "synthetic restart offer", nil
 }
@@ -243,6 +249,28 @@ func TestRestartFailureStopsTheSessionWithoutOpeningAnotherPeer(t *testing.T) {
 	p.failRestart = true
 	if call(s, "/recover-offer", token, firstRestart).Code != 500 || s.EndReason() != "audio_session_lost" || p.offers != 1 || !p.status.MicrophoneMuted {
 		t.Fatal("failed restart continued or opened capture")
+	}
+}
+
+func TestTransientICEFetchFailureKeepsPairedRecoveryRetryable(t *testing.T) {
+	s, p, _, token := recoverySession(t, true)
+	p.fetchErr = errors.New("cannot reach remote ICE service")
+	first := call(s, "/recover-offer", token, firstRestart)
+	if first.Code != 500 || first.Body.String() != "Recovery offer failed\n" {
+		t.Fatalf("transient ICE fetch got %d %q", first.Code, first.Body.String())
+	}
+	if s.EndReason() != "" || p.restarts != 1 || p.offers != 1 || !p.status.MicrophoneMuted {
+		t.Fatal("transient ICE fetch ended the paired session")
+	}
+	if call(s, "/status", token, "").Code != 200 {
+		t.Fatal("status after transient ICE fetch")
+	}
+	retry := call(s, "/recover-offer", token, firstRestart)
+	if retry.Code != 200 || p.restarts != 2 || s.EndReason() != "" || !s.recovery.pending {
+		t.Fatalf("retry after transient ICE fetch: code=%d restarts=%d reason=%q pending=%v", retry.Code, p.restarts, s.EndReason(), s.recovery.pending)
+	}
+	if call(s, "/recover-answer", token, restartAnswer).Code != 200 {
+		t.Fatal("recovery answer after retried ICE fetch")
 	}
 }
 

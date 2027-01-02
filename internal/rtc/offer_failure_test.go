@@ -32,6 +32,9 @@ func TestOfferFailureExplainsNativeGatheringWithoutCopyingPrivateErrors(t *testi
 	if got := DescribeOfferFailure(&offerError{stage: "ice_configuration_fetch", cause: private}); got.Code != "ice_configuration_unavailable" {
 		t.Fatal("configuration fetch failure lost its stage")
 	}
+	if !ICEConfigurationFetchFailed(ICEConfigurationFetchError(private)) || ICEConfigurationFetchFailed(errors.New("synthetic restart failure")) {
+		t.Fatal("ICE credential fetch failures were not distinguished from native restart errors")
+	}
 	clock := DescribeOfferFailure(&offerError{stage: "ice_configuration_fetch", cause: ErrICEClock})
 	if clock.Stage != "ice_configuration_fetch" || clock.Code != "ice_configuration_clock" || !strings.Contains(clock.Message, "clock") {
 		t.Fatal("a clock problem was not told apart from an unreachable ICE service")
