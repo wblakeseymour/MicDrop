@@ -27,7 +27,7 @@ import WebRTC
 
 final class AudioSessionArbiter: @unchecked Sendable {
     /// The process-wide arbiter (one `RTCAudioSession` singleton exists per process).
-    static let shared = AudioSessionArbiter()
+    static let shared = AudioSessionArbiter(monitor: .shared)
 
     // MARK: - Nested types
 
@@ -134,6 +134,8 @@ final class AudioSessionArbiter: @unchecked Sendable {
 
     private let session: RTCAudioSession
     private let owner: AudioSessionOwner
+    private let monitor: AudioSessionEventMonitor?
+    private let activate: ((AudioSessionPlan) -> ActivationError?)?
     private let queue = DispatchQueue(label: "com.maskarauder.micdrop.audio-session", qos: .userInitiated)
     private let lock = NSLock()
     /// Outstanding activations → number of balanced `setActive(true)` calls they hold
@@ -143,9 +145,16 @@ final class AudioSessionArbiter: @unchecked Sendable {
     private var nextID: UInt64 = 0
     private var launchConfigured = false
 
-    init(session: RTCAudioSession = RTCAudioSession.sharedInstance(), owner: AudioSessionOwner = .shared) {
+    /// `monitor` forgets an earlier interruption after each granted activation. `activate` replaces the
+    /// `RTCAudioSession` configuration in tests and returns nil on success.
+    init(
+        session: RTCAudioSession = RTCAudioSession.sharedInstance(), owner: AudioSessionOwner = .shared,
+        monitor: AudioSessionEventMonitor? = nil, activate: ((AudioSessionPlan) -> ActivationError?)? = nil
+    ) {
         self.session = session
         self.owner = owner
+        self.monitor = monitor
+        self.activate = activate
     }
 
     // MARK: - Launch hygiene
@@ -374,6 +383,20 @@ final class AudioSessionArbiter: @unchecked Sendable {
 
     /// Runs on the arbiter queue; see `prepare`.
     private func apply(_ plan: AudioSessionPlan) -> Result<Activation, ActivationError> {
+        let earlierInterruption = monitor?.focusLossCount
+        let failure = activate.map { $0(plan) } ?? configure(plan)
+        if let failure { return .failure(failure) }
+        if let earlierInterruption { monitor?.activationGranted(since: earlierInterruption) }
+        lock.lock()
+        nextID += 1
+        let activation = Activation(id: nextID, plan: plan)
+        outstanding[activation.id] = (plan: plan, count: 1)
+        order.append(activation.id)
+        lock.unlock()
+        return .success(activation)
+    }
+
+    private func configure(_ plan: AudioSessionPlan) -> ActivationError? {
         RTCAudioSessionConfiguration.setWebRTC(Self.webRTCConfiguration(for: plan))
         session.lockForConfiguration()
         do {
@@ -387,7 +410,7 @@ final class AudioSessionArbiter: @unchecked Sendable {
             try session.setActive(true)
         } catch {
             session.unlockForConfiguration()
-            return .failure(ActivationError.classify(error))
+            return ActivationError.classify(error)
         }
         session.unlockForConfiguration()
 
@@ -399,15 +422,9 @@ final class AudioSessionArbiter: @unchecked Sendable {
             session.lockForConfiguration()
             try? session.setActive(false)
             session.unlockForConfiguration()
-            return .failure(ActivationError(kind: .configurationMismatch, code: nil))
+            return ActivationError(kind: .configurationMismatch, code: nil)
         }
 
-        lock.lock()
-        nextID += 1
-        let activation = Activation(id: nextID, plan: plan)
-        outstanding[activation.id] = (plan: plan, count: 1)
-        order.append(activation.id)
-        lock.unlock()
-        return .success(activation)
+        return nil
     }
 }

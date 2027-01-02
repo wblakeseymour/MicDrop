@@ -40,6 +40,32 @@ final class AudioSessionInterruptionTests: XCTestCase {
         XCTAssertFalse(monitor.isInterrupted)
     }
 
+    /// iOS may never send `.ended`. A new engine inherits `isInterrupted`, which would disable its playout watchdog
+    /// and playout-stop handling for the whole session.
+    @MainActor
+    func testGrantedActivationRetiresAnInterruptionThatNeverEnded() throws {
+        let monitor = AudioSessionEventMonitor(center: NotificationCenter())
+        let busy = AudioSessionArbiter.ActivationError(kind: .busy, code: nil)
+        let outcome = Locked<AudioSessionArbiter.ActivationError?>(busy)
+        let interruptDuringActivation = Locked(false)
+        let arbiter = AudioSessionArbiter(owner: AudioSessionOwner(), monitor: monitor) { _ in
+            if interruptDuringActivation.value { monitor.deliver(.interruptionBegan(.default)) }
+            return outcome.value
+        }
+
+        monitor.deliver(.interruptionBegan(.default))
+        XCTAssertThrowsError(try arbiter.prepareNow(.localTool).get())
+        XCTAssertTrue(monitor.isInterrupted, "a refused activation leaves the interruption in place")
+
+        outcome.value = nil
+        _ = try arbiter.prepareNow(.localTool).get()
+        XCTAssertFalse(monitor.isInterrupted, "the next engine must not inherit the earlier interruption")
+
+        interruptDuringActivation.value = true
+        _ = try arbiter.prepareNow(.localTool).get()
+        XCTAssertTrue(monitor.isInterrupted, "an interruption that began during activation still applies")
+    }
+
     func testRouteDisconnectionDoesNotLatchMonitorInterruptedFlag() {
         let monitor = AudioSessionEventMonitor(center: NotificationCenter())
         XCTAssertFalse(monitor.isInterrupted)

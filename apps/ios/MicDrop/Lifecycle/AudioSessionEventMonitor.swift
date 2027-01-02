@@ -170,6 +170,7 @@ final class AudioSessionEventMonitor: NSObject, RTCAudioSessionDelegate, @unchec
     private let lock = NSLock()
     private var observers: [NSObjectProtocol] = []
     private var started = false
+    private var focusLosses: UInt64 = 0
     private var interrupted = false
     private var bluetoothGeneration: UInt64 = 0
     private var nextID: UInt64 = 0
@@ -277,8 +278,8 @@ final class AudioSessionEventMonitor: NSObject, RTCAudioSessionDelegate, @unchec
     }
 
     /// true between an interruption `.began` that is a focus loss (not `.appWasSuspended` or `.routeDisconnected`,
-    /// which has no matching `.ended`) and the next `.ended` or media-services reset. Read by the engine's
-    /// `OutputPlayoutEngine.interrupted` and by local tools.
+    /// which has no matching `.ended`) and the next `.ended`, media-services reset or newly granted activation
+    /// (`activationGranted(since:)`). Read by the engine's `OutputPlayoutEngine.interrupted` and by local tools.
     var isInterrupted: Bool {
         lock.lock()
         defer { lock.unlock() }
@@ -305,6 +306,7 @@ final class AudioSessionEventMonitor: NSObject, RTCAudioSessionDelegate, @unchec
         case .routeChanged(let change) where change.currentOutputs.contains(where: { $0.kind?.isBluetooth == true }):
             bluetoothGeneration &+= 1
         case .interruptionBegan(let reason) where reason.isFocusLoss:
+            focusLosses &+= 1
             interrupted = true
         case .interruptionEnded, .mediaServicesWereReset:
             interrupted = false
@@ -342,6 +344,22 @@ final class AudioSessionEventMonitor: NSObject, RTCAudioSessionDelegate, @unchec
         default:
             break
         }
+    }
+
+    /// Number of focus losses observed; read before an activation starts and passed to `activationGranted(since:)`.
+    var focusLossCount: UInt64 {
+        lock.lock()
+        defer { lock.unlock() }
+        return focusLosses
+    }
+
+    /// iOS does not promise an `.ended` for every `.began`. Once iOS grants a new activation, an interruption that
+    /// began earlier is over, so the engine created next must not inherit it and suppress playout-loss detection.
+    /// A focus loss observed during the activation stays latched. No event is delivered to sinks.
+    func activationGranted(since count: UInt64) {
+        lock.lock()
+        defer { lock.unlock() }
+        if count == focusLosses { interrupted = false }
     }
 
     private func removeSink(_ id: UInt64) {
