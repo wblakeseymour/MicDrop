@@ -235,7 +235,14 @@ final class MicrophoneControl: @unchecked Sendable {
             }
         } else {
             let port = try routing.activate(timeoutMs: Timing.unmuteActivationMs, cancelled: { self.hooks.closed })
-            try routing.setPreferredInput(port)
+            do {
+                try routing.setPreferredInput(port)
+            } catch {
+                guard selection.isBluetooth else { throw error }
+                // `activate` skips its own pin when the communication route already matches; report the same
+                // route error so `loopStep` can start headset recovery.
+                throw MicrophoneRouteError(.unverified)
+            }
             if duplex { try routing.validateDuplexOutput() }
             try hooks.checkpoint()
             let started = hooks.nowMs()
@@ -424,7 +431,12 @@ final class MicrophoneControl: @unchecked Sendable {
                 capture.pause()
                 restorationRecording = false
             }
-            try routing.setPreferredInput(chosen)
+            do { try routing.setPreferredInput(chosen) } catch {
+                // Same outcome as a rejected pin in `restoreInput`: keep waiting inside the recovery window.
+                recovery.observe(HeadsetRecovery.Check.selectionRejected)
+                stopProbe()
+                return
+            }
             restorationInputUID = chosen.uid
         }
         let muted = hooks.desiredMuted

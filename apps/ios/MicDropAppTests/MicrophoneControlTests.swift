@@ -27,7 +27,14 @@ final class MicrophoneControlTests: XCTestCase {
         var categoryRawValue: String { AudioSessionPlan.Category.playAndRecord.rawValue }
         var modeRawValue: String { AudioSessionPlan.Mode.default.rawValue }
         var categoryOptionsRawValue: UInt { options }
-        func setPreferredInput(uid: String?) throws {}
+        /// Rejects these 1-based pin calls, as when the headset drops right after it was resolved.
+        var pinCalls = 0
+        var rejectedPinCalls: Set<Int> = []
+        func setPreferredInput(uid: String?) throws {
+            guard uid != nil else { return }
+            pinCalls += 1
+            if rejectedPinCalls.contains(pinCalls) { throw AudioSessionArbiter.ConfigurationError.portUnavailable }
+        }
         func reactivate() throws {}
     }
 
@@ -62,7 +69,8 @@ final class MicrophoneControlTests: XCTestCase {
         func holdOutputForHeadset() {}
         func verifyOutputForHeadset() {}
         func checkpoint() throws {}
-        func sleep(ms: Int) throws {}
+        var advancesOnSleep = false
+        func sleep(ms: Int) throws { if advancesOnSleep { now += Int64(ms) } }
         func nowMs() -> Int64 { now }
         func notifyControl() {}
         var keepMicrophoneActiveWhileMuted: Bool { true }
@@ -165,5 +173,48 @@ final class MicrophoneControlTests: XCTestCase {
         defer { try? startFailRouting.close() }
         try startFailControl.restoreHeadset(token: "test-token")
         XCTAssertEqual(startFailHooks.failures, [.microphoneStart])
+    }
+
+    func testHeadsetLostBeforePinningStaysInHeadsetRecovery() throws {
+        defer { MicrophoneCapture.setApplicationInputMuted(false) }
+        let selection = try XCTUnwrap(MicrophoneSelection(port: Self.headset))
+        let session = Session()
+        session.available = [Self.headset]
+        session.inputs = [Self.headset]
+        session.outputs = [Self.headsetOutput]
+        session.options = AudioSessionPlan.CategoryOptions.allowBluetooth.rawValue
+        let routing = MicrophoneRouting(
+            selection: selection, session: session, calls: Calls(), clock: SystemMonotonicClock(),
+            lost: {}, monitor: nil)
+        defer { try? routing.close() }
+        let recovery = HeadsetRecovery()
+        let host = Host()
+        let hooks = Hooks()
+        hooks.desiredMuted = false
+        hooks.appliedMuted = true
+        let control = MicrophoneControl(
+            mode: .microphone, selection: selection, routing: routing,
+            capture: MicrophoneCapture(input: MicrophoneCapture.InputInitialization()),
+            recovery: recovery, host: host, hooks: hooks)
+
+        hooks.advancesOnSleep = true
+
+        // Call 1 is the Unmute pin: the communication route already matches, so `activate` does not pin. Its
+        // rejection starts recovery. Call 2 is `restoreInput`; call 3 is the recovery pin, which must keep waiting.
+        session.rejectedPinCalls = [1, 3]
+        XCTAssertNoThrow(try control.loopStep(token: "test-token"))
+        XCTAssertEqual(session.pinCalls, 3)
+        XCTAssertTrue(recovery.pending())
+        XCTAssertTrue(recovery.text().hasSuffix(HeadsetRecovery.Check.selectionRejected))
+        XCTAssertEqual(host.muted, [true])
+        XCTAssertTrue(hooks.failures.isEmpty)
+
+        // The next step retries the pin and completes the muted restoration.
+        hooks.desiredMuted = true
+        hooks.now += 100
+        let calls = session.pinCalls
+        try control.restoreHeadset(token: "test-token")
+        XCTAssertEqual(session.pinCalls, calls + 1)
+        XCTAssertFalse(recovery.pending())
     }
 }
