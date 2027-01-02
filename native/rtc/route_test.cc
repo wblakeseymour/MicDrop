@@ -73,8 +73,53 @@ static void Descriptions(mdr_peer* host, mdr_peer* phone, bool continuous = fals
   Check(!mdr_answer(host, WithoutCandidates(answer).c_str(), error, sizeof(error)), error);
 }
 
+// A microphone-only phone that resumed muted sends no RTP, so WebRTC reports
+// no inbound stream. Phones keep capture off until the host confirms the new
+// generation, which therefore cannot depend on received audio.
+static void SilentMicrophoneDescriptions(mdr_peer* host, mdr_peer* phone, bool restart) {
+  char error[512]{}, offer[65537]{}, answer[65537]{};
+  Check(!(restart ? mdr_restart_offer(host, offer, sizeof(offer), error, sizeof(error)) :
+      mdr_trickle_offer(host, offer, sizeof(offer), error, sizeof(error))), error);
+  // The receive-only test peer supplies real ICE and DTLS credentials. Present
+  // its answer as the send-only, signalled stream of a phone that stays muted.
+  std::string offered = offer;
+  auto at = offered.find("a=recvonly"); Check(at != std::string::npos, "Expected a receive-only offer");
+  offered.replace(at, 10, "a=sendonly");
+  Check(!mdr_test_accept(phone, offered.c_str(), answer, sizeof(answer), error, sizeof(error)), error);
+  std::string answered = answer;
+  at = answered.find("a=recvonly"); Check(at != std::string::npos, "Expected a receive-only test answer");
+  answered.replace(at, 10, "a=sendonly");
+  answered += "a=msid:silent phone-microphone\r\na=ssrc:1234567 cname:silent\r\n"
+      "a=ssrc:1234567 msid:silent phone-microphone\r\n";
+  Check(!mdr_answer(host, answered.c_str(), error, sizeof(error)), error);
+}
+static void SilentMicrophoneRecovery() {
+  char error[512]{}; mdr_peer* raw = nullptr;
+  // ICE recovery is independent of the cable; a missing one only fails playout.
+  Check(!mdr_create_configured(3, "explicit-nonexistent-cable", 1, 1, &raw, error, sizeof(error)), error);
+  Peer host(raw, mdr_destroy);
+  auto phone = Create(2, true, false, true);
+  for (bool restart : {false, true}) {
+    SilentMicrophoneDescriptions(host.get(), phone.get(), restart);
+    if (restart) Check(Has(Status(host.get()), "\"ice_generation_current\":false"),
+        "Previous pair was accepted for the new generation");
+    Deliver(host.get(), phone.get(), "udp"); Deliver(phone.get(), host.get(), "udp");
+    bool ready = false;
+    for (int i = 0; i < 100 && !ready; ++i) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(100));
+      const auto status = Status(host.get());
+      Check(Number(status, "return_packets_received") == 0, "Silent microphone sent audio");
+      ready = Has(status, "\"state\":\"connected\"") && Has(status, "\"ice_generation_current\":true");
+    }
+    Check(ready, restart ? "Muted microphone session never confirmed its recovered ICE generation" :
+        "Muted microphone session did not connect");
+  }
+  std::puts("Muted microphone-only peer confirmed its recovered ICE generation without RTP.");
+}
+
 int main(int argc, char**) {
   const bool continuous = argc > 1;
+  if (continuous) SilentMicrophoneRecovery();
   // A legacy/default peer must still advertise no support, and mixed versions
   // must connect normally with negotiated=false.
   {

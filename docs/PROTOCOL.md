@@ -70,6 +70,11 @@ returned early. The same authenticated recovery answer commits a new exchange
 for that generation; status snapshots are rejected while the answer is pending.
 The recovery deadlines, throttles and gates below still apply.
 
+After a continuous restart, `ice_generation_current` is true only when the
+selected pair carries both new ICE usernames. If WebRTC reports no audio RTP
+stream yet, as for a microphone-only session resumed while muted, the host
+reads that pair from the peer's single transport.
+
 During a status update, each native candidate change, local ICE read and
 statistics request must start within the session's remaining time. If an
 operation runs past that limit, the host skips the rest of the exchange,

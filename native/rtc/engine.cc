@@ -143,7 +143,7 @@ class StatsDone : public webrtc::RTCStatsCollectorCallback {
         opus = codec && codec->mime_type.value_or("") == "audio/opus";
       }
     }
-    const auto* pair = micdrop::SelectedAudioPair(*report);
+    const auto* pair = micdrop::SelectedGenerationPair(*report);
     const auto* local = pair && pair->local_candidate_id ?
         report->GetAs<webrtc::RTCLocalIceCandidateStats>(*pair->local_candidate_id) : nullptr;
     const auto* remote = pair && pair->remote_candidate_id ?
