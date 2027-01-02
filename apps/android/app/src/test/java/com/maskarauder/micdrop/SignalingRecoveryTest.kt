@@ -104,4 +104,52 @@ class SignalingRecoveryTest {
         repeat(5) { assertTrue(recovery.signalingFailed(SignalingRoutesUnavailable(), 1000L + it * 4000)) }
         assertEquals(10_100L, recovery.remaining(20000))
     }
+
+    private fun restarted() = LanRecovery(true).apply {
+        observe(true, 0); networkChanged(100); begin(100); accepted(200)
+        assertTrue(observe(true, 300))
+    }
+
+    @Test fun unmuteHeldByHostAfterContinuousRestartWaitsForHealthyMedia() {
+        val recovery = restarted()
+        // The host watchdog saw media drop after the last healthy status poll.
+        assertTrue(recovery.microphoneControlFailed(HttpFailure(409), continuous = true, attemptedAt = 1000, refusedAt = 1000))
+        assertTrue(recovery.active)
+        assertEquals(31_000L, recovery.deadlineMs)
+        assertTrue(recovery.microphoneControlFailed(HttpFailure(409), continuous = true, attemptedAt = 5000, refusedAt = 5000))
+        assertEquals(31_000L, recovery.deadlineMs)
+        assertEquals("connected", recovery.exchangeStatus({ 1500 }, { fail("early restart") },
+            { fail("early restart") }, { "connected" }))
+        assertTrue(recovery.observe(true, 1500))
+        assertEquals(1L, recovery.generation)
+    }
+
+    @Test fun routePreparationBeforeHeldUnmuteIsNotChargedToRecovery() {
+        val recovery = restarted()
+        // Bluetooth route activation and verification took three seconds.
+        assertTrue(recovery.microphoneControlFailed(HttpFailure(409), continuous = true,
+            attemptedAt = 10_000, refusedAt = 13_000))
+        assertEquals("connected", recovery.exchangeStatus({ 13_000 }, { fail("restart before status poll") },
+            { fail("restart before status poll") }, { "connected" }))
+        assertEquals(43_000L, recovery.deadlineMs)
+        assertTrue(recovery.observe(true, 13_000))
+        assertEquals(1L, recovery.generation)
+        // Transport failures keep their original start time.
+        assertTrue(recovery.microphoneControlFailed(HttpFailure(503), continuous = true,
+            attemptedAt = 20_000, refusedAt = 23_000))
+        assertEquals(50_000L, recovery.deadlineMs)
+    }
+
+    @Test fun otherMicrophoneControlRejectionsStayTerminal() {
+        val initial = LanRecovery(true).apply { observe(true, 0) }
+        assertFalse(initial.microphoneControlFailed(HttpFailure(409), continuous = true, attemptedAt = 10, refusedAt = 10))
+        val recovery = restarted()
+        assertFalse(recovery.microphoneControlFailed(HttpFailure(409), continuous = false, attemptedAt = 1000, refusedAt = 1000))
+        assertFalse(recovery.microphoneControlFailed(HttpFailure(409), continuous = true, attemptedAt = 1000, refusedAt = 1000, stopped = true))
+        for (status in listOf(400, 401, 403, 410))
+            assertFalse(recovery.microphoneControlFailed(HttpFailure(status), continuous = true, attemptedAt = 1000, refusedAt = 1000))
+        assertFalse(recovery.signalingFailed(HttpFailure(409), 1000))
+        assertFalse(recovery.active)
+        assertTrue(recovery.microphoneControlFailed(HttpFailure(503), continuous = false, attemptedAt = 1000, refusedAt = 1000))
+    }
 }
