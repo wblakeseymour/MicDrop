@@ -697,7 +697,8 @@ internal class StreamReceiver(
                         if (closed.get()) break
                     } catch (error: Exception) {
                         if (!retrySignaling(error, controlStartedAt) &&
-                            !lanRecovery.microphoneControlFailed(error, continuousEnabled, controlStartedAt, closed.get())) throw error
+                            !lanRecovery.microphoneControlFailed(error, continuousEnabled, controlStartedAt,
+                                android.os.SystemClock.elapsedRealtime(), closed.get())) throw error
                         holdNetworkAudio(); suspendNetworkAudio(connection, module)
                     }
                     // Route probing runs in short worker steps while the usual
