@@ -696,7 +696,8 @@ internal class StreamReceiver(
                         if (headsetRecovery.pending()) restoreHeadset(connection, module, token)
                         if (closed.get()) break
                     } catch (error: Exception) {
-                        if (!retrySignaling(error, controlStartedAt)) throw error
+                        if (!retrySignaling(error, controlStartedAt) &&
+                            !lanRecovery.microphoneControlFailed(error, continuousEnabled, controlStartedAt, closed.get())) throw error
                         holdNetworkAudio(); suspendNetworkAudio(connection, module)
                     }
                     // Route probing runs in short worker steps while the usual

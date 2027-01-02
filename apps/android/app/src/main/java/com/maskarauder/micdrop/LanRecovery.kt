@@ -31,6 +31,17 @@ internal class LanRecovery(val supported: Boolean,
         observe(false, attemptedAt)
         return true
     }
+    // After a continuous ICE restart the host refuses Unmute with 409 while its
+    // latest media sample is not ready. Its watchdog can take that sample between
+    // a healthy status poll and the Unmute, so wait for healthy media again.
+    fun microphoneControlFailed(error: Throwable, continuous: Boolean, attemptedAt: Long, stopped: Boolean = false): Boolean {
+        if (!stopped && continuous && established && generation > 0 && !pending &&
+            error is HttpFailure && error.status == 409) {
+            observe(false, attemptedAt)
+            return true
+        }
+        return signalingFailed(error, attemptedAt, stopped)
+    }
     fun observe(healthy: Boolean, now: Long): Boolean {
         if (expired(now)) return false
         if (!healthy || pending || restartRequested) { if (failedAt == null) failedAt = now; return false }
