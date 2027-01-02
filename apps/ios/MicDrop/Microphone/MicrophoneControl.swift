@@ -47,6 +47,7 @@ final class MicrophoneControl: @unchecked Sendable {
     private var restoringEpisode: Int64?
     private var restorationHostMuted = false
     private var restorationInputUID: String?
+    private var restorationPinRejectedAt: Int64?
     private var restorationRecording = false
     private var restorationReportedMute: Bool?
 
@@ -379,6 +380,7 @@ final class MicrophoneControl: @unchecked Sendable {
             capture.pause()
             restorationRecording = false
             restorationInputUID = nil
+            restorationPinRejectedAt = nil
             restorationHostMuted = false
             restorationReportedMute = nil
             restoringEpisode = ticket.episode
@@ -431,12 +433,22 @@ final class MicrophoneControl: @unchecked Sendable {
                 capture.pause()
                 restorationRecording = false
             }
+            // A rejected pin keeps waiting inside the recovery window, as in `restoreInput`. Recovery steps run
+            // every 20 ms, so retry at the reselection spacing or right after `restoreInput` pinned successfully.
+            let now = hooks.nowMs()
+            if !reselect, let rejectedAt = restorationPinRejectedAt,
+                now &- rejectedAt < HeadsetRecovery.requestSpacingMs
+            {
+                recovery.observe(HeadsetRecovery.Check.selectionRejected)
+                return
+            }
             do { try routing.setPreferredInput(chosen) } catch {
-                // Same outcome as a rejected pin in `restoreInput`: keep waiting inside the recovery window.
+                restorationPinRejectedAt = now
                 recovery.observe(HeadsetRecovery.Check.selectionRejected)
                 stopProbe()
                 return
             }
+            restorationPinRejectedAt = nil
             restorationInputUID = chosen.uid
         }
         let muted = hooks.desiredMuted

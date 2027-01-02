@@ -209,12 +209,28 @@ final class MicrophoneControlTests: XCTestCase {
         XCTAssertEqual(host.muted, [true])
         XCTAssertTrue(hooks.failures.isEmpty)
 
-        // The next step retries the pin and completes the muted restoration.
-        hooks.desiredMuted = true
-        hooks.now += 100
+        // Spend the remaining reselections, then keep rejecting the pin.
+        for _ in 0..<2 {
+            hooks.now += HeadsetRecovery.requestSpacingMs
+            session.rejectedPinCalls = [session.pinCalls + 1]
+            try control.restoreHeadset(token: "test-token")
+        }
         let calls = session.pinCalls
+        session.rejectedPinCalls = Set((calls + 1)...(calls + 100))
+        hooks.desiredMuted = true
+        for _ in 0..<50 {
+            hooks.now += Int64(MicrophoneControl.Timing.pollMs)
+            try control.restoreHeadset(token: "test-token")
+        }
+        XCTAssertEqual(session.pinCalls, calls + 2, "a rejected pin is retried at most every 500 ms")
+        XCTAssertTrue(recovery.pending())
+        XCTAssertTrue(recovery.text().hasSuffix(HeadsetRecovery.Check.selectionRejected))
+
+        // The next spaced retry completes the muted restoration.
+        session.rejectedPinCalls = []
+        hooks.now += HeadsetRecovery.requestSpacingMs
         try control.restoreHeadset(token: "test-token")
-        XCTAssertEqual(session.pinCalls, calls + 1)
+        XCTAssertEqual(session.pinCalls, calls + 3)
         XCTAssertFalse(recovery.pending())
     }
 }
