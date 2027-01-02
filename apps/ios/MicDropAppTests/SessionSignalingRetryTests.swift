@@ -336,6 +336,46 @@ final class SessionSignalingRetryTests: XCTestCase {
         }
     }
 
+    func testUnmuteHeldByHostAfterContinuousRestartWaitsForHealthyStatus() throws {
+        let clock = Clock()
+        let fake = Transport { _ in throw HTTPFailure(409) }
+        let probe = Probe()
+        let controller = try session(local: fake, remote: fake, probe: probe, clock: clock, mode: .duplex)
+        established(controller)
+        controller.continuousEnabledFlag.value = true
+        controller.peerStateStorage.value = "Connected"
+        controller.iceConnectedFlag.value = true
+        let unmute = { try controller.setHostMicrophoneGate(token: Self.token, muted: false) }
+        XCTAssertThrowsError(try controller.runMicrophoneControl(unmute), "no recovery hold before a restart") {
+            XCTAssertEqual($0 as? HTTPFailure, HTTPFailure(409))
+        }
+        let recovery = controller.lanRecovery
+        recovery.networkChanged(clock.nowMs())
+        try recovery.begin(clock.nowMs())
+        try recovery.accepted(clock.nowMs())
+        XCTAssertTrue(recovery.observe(healthy: true, now: clock.nowMs()))
+        clock.advance(10_000)
+
+        try controller.runMicrophoneControl {
+            clock.advance(3_000)  // Microphone route preparation before the host refused Unmute.
+            try unmute()
+        }
+        XCTAssertFalse(controller.isClosed)
+        XCTAssertTrue(controller.networkHeld)
+        XCTAssertEqual(recovery.remaining(clock.nowMs()), recovery.limitMs)
+        XCTAssertFalse(recovery.restartDue(clock.nowMs()))
+        XCTAssertTrue(probe.timeouts.value.isEmpty, "an answered refusal needs no route recovery")
+
+        let response: ControlJSON = ["state": .string("connected"), "ice_generation_current": .bool(true)]
+        let healthy = SessionController.StatusExchange(
+            response: response, host: HostStatus(response), uploaded: nil,
+            sentReport: false, sentTrickle: false, sentContinuous: false)
+        XCTAssertEqual(try controller.processHostStatus(healthy, attemptedAt: clock.nowMs()), .proceed)
+        XCTAssertFalse(controller.networkHeld)
+        XCTAssertFalse(recovery.active)
+        XCTAssertTrue(controller.microphoneControlDirty.value, "the next step reapplies the latest mute choice")
+    }
+
     func testNetworkReleaseKeepsTheMicrophoneHeldUntilCaptureOrMuteIsConfirmed() throws {
         let fake = Transport { _ in Self.response() }
         let session = try session(local: fake, remote: fake, mode: .duplex)

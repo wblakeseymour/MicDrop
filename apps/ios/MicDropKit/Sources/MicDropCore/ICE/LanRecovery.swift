@@ -98,6 +98,21 @@ public final class LanRecovery: CustomStringConvertible, CustomReflectable {
         return true
     }
 
+    /// After a continuous ICE restart the host refuses Unmute with HTTP 409 while its latest media sample is not
+    /// ready (`internal/session/server.go`). Its watchdog can take that sample between a healthy status poll and the
+    /// Unmute, so that refusal opens the recovery window at `now` and the next status poll decides. Time spent
+    /// preparing the microphone route is not charged, so with the default delay the poll precedes another restart.
+    /// Every other error follows `signalingFailed`.
+    public func microphoneControlFailed(
+        _ error: Error, continuous: Bool, attemptedAt: Int64, now: Int64, stopped: Bool = false
+    ) -> Bool {
+        if !stopped, continuous, established, generation > 0, !pending, (error as? HTTPFailure)?.status == 409 {
+            observe(healthy: false, now: now)
+            return true
+        }
+        return signalingFailed(error, attemptedAt: attemptedAt, stopped: stopped)
+    }
+
     /// Records one health observation; returns true when an interruption just recovered
     /// (`LanRecovery.kt:91-98`). A stale "connected" while a restart is requested or pending counts
     /// as unhealthy.

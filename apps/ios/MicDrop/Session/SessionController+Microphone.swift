@@ -51,13 +51,19 @@ extension SessionController {
     }
 
     /// The microphone block's catch: `retrySignaling(error, controlStartedAt)`, so a failure is charged to
-    /// the recovery window from the control step's start, then network audio is held and suspended.
+    /// the recovery window from the control step's start, then network audio is held and suspended. An Unmute the
+    /// host holds after a continuous ICE restart (HTTP 409) takes the same hold on the current signaling route.
     func runMicrophoneControl(_ step: () throws -> Void) throws {
         let controlStartedAt = nowMs()
         do {
             try step()
         } catch {
-            guard try retrySignaling(error, attemptedAt: controlStartedAt) else { throw error }
+            guard
+                try retrySignaling(error, attemptedAt: controlStartedAt)
+                    || lanRecovery.microphoneControlFailed(
+                        error, continuous: continuousEnabledFlag.value, attemptedAt: controlStartedAt, now: nowMs(),
+                        stopped: isClosed)
+            else { throw error }
             holdNetworkAudio()
             suspendNetworkAudio()
         }
