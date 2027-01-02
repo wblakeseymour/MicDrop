@@ -309,6 +309,65 @@ final class SignalingRecoveryTests: XCTestCase {
         XCTAssertEqual(recovery.remaining(7_000), recovery.limitMs - 6_000)
     }
 
+    private func restarted() throws -> LanRecovery {
+        let recovery = LanRecovery(supported: true)
+        recovery.observe(healthy: true, now: 0)
+        recovery.networkChanged(100)
+        try recovery.begin(100)
+        try recovery.accepted(200)
+        XCTAssertTrue(recovery.observe(healthy: true, now: 300))
+        return recovery
+    }
+
+    func testUnmuteHeldByHostAfterContinuousRestartWaitsForHealthyMedia() throws {
+        let recovery = try restarted()
+        // The host watchdog saw media drop while the phone spent 3 s preparing its microphone route.
+        XCTAssertTrue(
+            recovery.microphoneControlFailed(HTTPFailure(409), continuous: true, attemptedAt: 10_000, now: 13_000))
+        XCTAssertTrue(recovery.active)
+        XCTAssertEqual(recovery.deadlineMs, 43_000)
+        XCTAssertTrue(
+            recovery.microphoneControlFailed(HTTPFailure(409), continuous: true, attemptedAt: 13_100, now: 13_200))
+        XCTAssertEqual(recovery.deadlineMs, 43_000, "a repeated refusal keeps the original window")
+        let state = try recovery.exchangeStatus(
+            now: { 13_300 }, beforeRestart: { XCTFail("restart before the status poll") },
+            restore: { XCTFail("restart before the status poll") }, poll: { "connected" })
+        XCTAssertEqual(state, "connected")
+        XCTAssertTrue(recovery.observe(healthy: true, now: 13_300))
+        XCTAssertFalse(recovery.active)
+        XCTAssertEqual(recovery.generation, 1)
+
+        // Media that stays down follows the ordinary restart delay and deadline.
+        XCTAssertTrue(
+            recovery.microphoneControlFailed(HTTPFailure(409), continuous: true, attemptedAt: 20_000, now: 20_000))
+        XCTAssertFalse(recovery.observe(healthy: false, now: 20_500))
+        XCTAssertTrue(recovery.restartDue(21_000))
+        XCTAssertTrue(recovery.expired(50_000))
+    }
+
+    func testOtherMicrophoneControlRejectionsStayTerminal() throws {
+        let initial = LanRecovery(supported: true)
+        initial.observe(healthy: true, now: 0)
+        XCTAssertFalse(initial.microphoneControlFailed(HTTPFailure(409), continuous: true, attemptedAt: 10, now: 10))
+        XCTAssertFalse(initial.active)
+        let recovery = try restarted()
+        XCTAssertFalse(
+            recovery.microphoneControlFailed(HTTPFailure(409), continuous: false, attemptedAt: 1_000, now: 1_000))
+        XCTAssertFalse(
+            recovery.microphoneControlFailed(
+                HTTPFailure(409), continuous: true, attemptedAt: 1_000, now: 1_000, stopped: true))
+        for status in [400, 401, 403, 410] {
+            XCTAssertFalse(
+                recovery.microphoneControlFailed(
+                    HTTPFailure(status), continuous: true, attemptedAt: 1_000, now: 1_000))
+        }
+        XCTAssertFalse(recovery.signalingFailed(HTTPFailure(409), attemptedAt: 1_000))
+        XCTAssertFalse(recovery.active)
+        XCTAssertTrue(
+            recovery.microphoneControlFailed(HTTPFailure(503), continuous: false, attemptedAt: 1_000, now: 1_500))
+        XCTAssertEqual(recovery.deadlineMs, 31_000)
+    }
+
     func testRecoveryTextAndExhaustedRouteLabelMatchAndroid() {
         XCTAssertEqual(
             LanRecovery(supported: true, limitMs: 7_500).text(),
