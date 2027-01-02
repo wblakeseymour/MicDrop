@@ -86,8 +86,37 @@ void SelectedPair(bool sending, const std::string& hop) {
   video->kind = "audio"; // Two audio transports cannot be summarized as one.
   Check(selected().local == "unavailable");
 }
+// Before any RTP arrives, only an unambiguous transport can prove the generation.
+void GenerationPairWithoutRTP() {
+  auto report = webrtc::RTCStatsReport::Create(now);
+  Check(micdrop::SelectedGenerationPair(*report) == nullptr);
+  auto* transport = Add<webrtc::RTCTransportStats>(*report, "only-transport");
+  auto* pair = Add<webrtc::RTCIceCandidatePairStats>(*report, "selected");
+  pair->state = "succeeded";
+  Check(micdrop::SelectedGenerationPair(*report) == nullptr);
+  transport->selected_candidate_pair_id = "selected";
+  Check(micdrop::SelectedGenerationPair(*report) == pair);
+  Check(micdrop::SelectedAudioPair(*report) == nullptr);
+  Check(micdrop::SelectedMediaTransport(*report).local == "unavailable");
+  pair->state = "in-progress";
+  Check(micdrop::SelectedGenerationPair(*report) == pair);
+  pair->state = "failed";
+  Check(micdrop::SelectedGenerationPair(*report) == nullptr);
+  pair->state = "succeeded";
+  Add<webrtc::RTCTransportStats>(*report, "second-transport")->selected_candidate_pair_id = "selected";
+  Check(micdrop::SelectedGenerationPair(*report) == nullptr);
+  auto* audio = Add<webrtc::RTCInboundRtpStreamStats>(*report, "audio");
+  audio->kind = "audio"; audio->transport_id = "only-transport";
+  Check(micdrop::SelectedGenerationPair(*report) == pair);
+  audio->transport_id = "missing-transport";
+  Check(micdrop::SelectedGenerationPair(*report) == nullptr);
+  auto* other = Add<webrtc::RTCOutboundRtpStreamStats>(*report, "other");
+  other->kind = "audio"; other->transport_id = "only-transport";
+  Check(micdrop::SelectedGenerationPair(*report) == nullptr);
+}
 }  // namespace
 int main() {
+  GenerationPairWithoutRTP();
   micdrop::RouteSelection routes;
   auto first = routes.Observe("private-first", 0, true, false);
   Check(first.find("\"negotiated\":false") != std::string::npos);
