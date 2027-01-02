@@ -10,6 +10,22 @@ type offerError struct {
 func (e *offerError) Error() string { return e.cause.Error() }
 func (e *offerError) Unwrap() error { return e.cause }
 
+// ICEConfigurationFetchError marks a restart/offer failure that happened while
+// retrieving remote ICE credentials, before the native peer was changed.
+func ICEConfigurationFetchError(cause error) error {
+	if cause == nil {
+		cause = errors.New("remote ICE configuration could not be retrieved")
+	}
+	return &offerError{stage: "ice_configuration_fetch", cause: cause}
+}
+
+// ICEConfigurationFetchFailed reports whether err left the native peer unchanged
+// because remote ICE credentials could not be retrieved.
+func ICEConfigurationFetchFailed(err error) bool {
+	var setup *offerError
+	return errors.As(err, &setup) && setup.stage == "ice_configuration_fetch"
+}
+
 type OfferFailure struct {
 	Stage   string `json:"stage"`
 	Code    string `json:"code"`

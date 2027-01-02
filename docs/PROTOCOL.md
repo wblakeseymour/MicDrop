@@ -96,6 +96,9 @@ answer retry recovers a lost HTTP reply without another native operation;
 conflicting/stale/skipped generations are rejected. Restarts are separated by at
 least five seconds; clients default to at most two restarts in one interruption
 window (configurable from `1` to `10` in [Advanced settings](ADVANCED_SETTINGS.md)).
+A transient remote ICE credential fetch failure returns HTTP 500 without ending
+the paired session, so the same generation can be retried. A native restart
+failure still ends the session.
 Recovery neither renews the original media deadline nor creates another session.
 An accepted answer renews the control heartbeat. Cached replies do not.
 

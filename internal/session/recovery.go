@@ -99,6 +99,12 @@ func (s *Server) recoverOffer(w http.ResponseWriter, r *http.Request) {
 	}
 	selectSignalingRoute(s.peer, r)
 	offer, err := s.peer.(rtc.RestartPeer).RestartOffer()
+	if rtc.ICEConfigurationFetchFailed(err) {
+		// Credential fetch runs before native restart. Keep the paired session so
+		// the phone can retry the same generation after a transient ICE outage.
+		http.Error(w, "Recovery offer failed", 500)
+		return
+	}
 	if err != nil || len(offer) == 0 || len(offer) > 65536 || strings.ContainsRune(offer, 0) {
 		s.stop("audio_session_lost")
 		http.Error(w, "Recovery offer failed", 500)
